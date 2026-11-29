@@ -10,7 +10,8 @@
     "noUnusedParameters": true,
     "skipLibCheck": true,
     "isolatedModules": true,
-    "types": ["@cloudflare/workers-types", "vite/client"]
+    "allowImportingTsExtensions": true,
+    "types": ["@cloudflare/workers-types", "vite/client", "node"]
   },
-  "include": ["web/src", "worker/src", "tests", "vite.config.ts", "vitest.config.ts"]
+  "include": ["web/src", "worker/src", "tests", "scripts", "vite.config.ts", "vitest.config.ts"]
 }

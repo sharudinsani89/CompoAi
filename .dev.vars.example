@@ -1,2 +1,5 @@
 # Copy to .dev.vars for local development. .dev.vars is never committed.
 ANTHROPIC_API_KEY=sk-ant-your-key-here
+# Generate both of these with: npm run make-users -- users.csv
+USERS={"teacher1":"pbkdf2$..."}
+SESSION_SECRET=replace-with-a-long-random-string

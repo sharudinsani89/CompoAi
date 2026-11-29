@@ -1,17 +1,47 @@
 import { Hono } from "hono";
+import {
+  checkCredentials,
+  clearSessionCookie,
+  createSessionToken,
+  loadUsers,
+  requireAuth,
+  setSessionCookie,
+} from "./auth";
+import type { AppEnv, Env } from "./types";
 
-export interface Env {
-  ASSETS: Fetcher;
-  ANTHROPIC_API_KEY?: string;
-}
+export type { Env } from "./types";
 
-export const app = new Hono<{ Bindings: Env }>().basePath("/api");
+export const app = new Hono<AppEnv>().basePath("/api");
 
-app.get("/health", (c) =>
+app.get("/health", (c) => c.json({ ok: true, service: "compoai" }));
+
+app.post("/login", async (c) => {
+  if (!loadUsers(c.env) || !c.env.SESSION_SECRET) {
+    return c.json({ error: "Login is not set up yet. Add the USERS and SESSION_SECRET secrets." }, 503);
+  }
+  const body = await c.req.json<{ username?: unknown; password?: unknown }>().catch(() => ({}) as Record<string, unknown>);
+  const { username, password } = body;
+  if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
+    return c.json({ error: "Enter your username and password." }, 400);
+  }
+  const user = await checkCredentials(c.env, username, password);
+  if (!user) return c.json({ error: "Incorrect username or password." }, 401);
+  setSessionCookie(c, await createSessionToken(c.env.SESSION_SECRET, user));
+  return c.json({ username: user });
+});
+
+app.post("/logout", (c) => {
+  clearSessionCookie(c);
+  return c.json({ ok: true });
+});
+
+// Everything registered below this line requires a signed-in teacher.
+app.use("/*", requireAuth);
+
+app.get("/me", (c) =>
   c.json({
-    ok: true,
-    service: "compoai",
-    anthropicKeyConfigured: Boolean(c.env?.ANTHROPIC_API_KEY),
+    username: c.var.username,
+    anthropicKeyConfigured: Boolean(c.env.ANTHROPIC_API_KEY),
   }),
 );
 
