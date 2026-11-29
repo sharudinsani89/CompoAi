@@ -463,3 +463,27 @@ describe("report versions", () => {
     expect((await detail(projectId)).submissions[0].scripts[0].total).toBe(25);
   });
 });
+
+describe("restoring a saved report", () => {
+  it("adds it as an earlier version without changing the current marks (owner only)", async () => {
+    const { projectId } = await submitUpload(1);
+    await tick();
+    fake.finish(fake.pending()[0][0], { pupils: [{ name: "Ann", class: null, pages: [1], confidence: "high", evidence: "" }], unassigned_pages: [], notes: "" });
+    await tick();
+    fake.finish(fake.pending()[0][0], report("Ann", 12, 12));
+    await tick();
+    const sid = (await detail(projectId)).submissions[0].scripts[0].id;
+    const saved = { model: "claude-haiku-5-5", markedAt: "2026-11-29T16:24:00Z", report: report("Ann", 15, 14) };
+    expect((await call("POST", `/scripts/${sid}/versions`, { ...saved, report: { nope: 1 } })).status).toBe(400);
+    await call("POST", `/projects/${projectId}/members`, { username: "bob" });
+    expect((await call("POST", `/scripts/${sid}/versions`, saved, "bob")).status).toBe(403);
+    expect((await call("POST", `/scripts/${sid}/versions`, saved)).status).toBe(201);
+    expect((await call("POST", `/scripts/${sid}/versions`, saved)).status).toBe(409);
+    const { versions } = (await (await call("GET", `/scripts/${sid}/versions`)).json()) as { versions: { model: string; content: number; current: boolean }[] };
+    expect(versions.map((v) => [v.model, v.content, v.current])).toEqual([
+      ["claude-haiku-5-5", 12, true],
+      ["claude-haiku-5-5", 15, false],
+    ]);
+    expect((await detail(projectId)).submissions[0].scripts[0].total).toBe(24);
+  });
+});

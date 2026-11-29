@@ -38,6 +38,7 @@ export type Script = {
   summary: string | null;
   approved: boolean;
 };
+export type ReportVersion = { version: string; model: string; markedAt: string; content: number; language: number; current: boolean };
 export type ScriptDetail = {
   script: {
     id: string;
@@ -91,7 +92,9 @@ export const fileUrl = (submissionId: string, kind: FileKind, index: number) =>
 export const scriptPageUrl = (scriptId: string, n: number) => `/api/scripts/${encodeURIComponent(scriptId)}/pages/${n}`;
 
 export const api = {
-  script: (id: string) => request<ScriptDetail>(`/scripts/${encodeURIComponent(id)}`),
+  script: (id: string, version?: string) =>
+    request<ScriptDetail>(`/scripts/${encodeURIComponent(id)}${version ? `?version=${encodeURIComponent(version)}` : ""}`),
+  versions: (id: string) => request<{ versions: ReportVersion[] }>(`/scripts/${encodeURIComponent(id)}/versions`).then((r) => r.versions),
   remark: (id: string) => request<{ status: string }>(`/scripts/${encodeURIComponent(id)}/remark`, { method: "POST" }),
   retry: (id: string) => request<{ status: string }>(`/scripts/${encodeURIComponent(id)}/retry`, { method: "POST" }),
   approve: (id: string, approved: boolean) =>

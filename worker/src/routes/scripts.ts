@@ -1,6 +1,7 @@
 import { Hono, type Context } from "hono";
 import { getGuide } from "../marking/guides";
 import { reportPrefix } from "../marking/pipeline";
+import { MarkingReport } from "../marking/schema";
 import type { AppEnv } from "../types";
 import { CAN_ACCESS } from "./projects";
 import { deleteScriptFiles } from "./submissions";
@@ -183,4 +184,33 @@ scripts.get("/:id/versions", async (c) => {
   );
   versions.sort((a, b) => b.markedAt.localeCompare(a.markedAt));
   return c.json({ versions });
+});
+
+/**
+ * Restore a saved report as an earlier version (project owner only), e.g. one downloaded before re-marking.
+ * It never becomes the current report; marks on the results page are unchanged.
+ */
+scripts.post("/:id/versions", async (c) => {
+  const row = await getOwnedScript(c.env.DB, c.var.username, c.req.param("id"));
+  if (!row) return c.json({ error: "Not found" }, 404);
+  if (row.project_owner !== c.var.username) return c.json({ error: "Only the project's owner can restore reports." }, 403);
+  const body = await c.req.json<{ model?: unknown; markedAt?: unknown; report?: unknown; [k: string]: unknown }>().catch(() => null);
+  const parsed = MarkingReport.safeParse(body?.report);
+  const markedAt = typeof body?.markedAt === "string" && !Number.isNaN(Date.parse(body.markedAt)) ? new Date(body.markedAt).toISOString() : null;
+  if (!body || !parsed.success || typeof body.model !== "string" || !markedAt) {
+    return c.json({ error: "Send a saved report: { model, markedAt, report, ... }." }, 400);
+  }
+  const key = `${reportPrefix(row.project_id, row.id)}/${markedAt.replace(/[:.]/g, "-")}.json`;
+  if (await c.env.FILES.head(key)) return c.json({ error: "That version is already stored." }, 409);
+  await c.env.FILES.put(key, JSON.stringify({ ...body, markedAt, report: parsed.data, restored: true }), {
+    httpMetadata: { contentType: "application/json" },
+    customMetadata: {
+      owner: row.project_owner,
+      model: body.model,
+      markedAt,
+      content: String(parsed.data.content.mark),
+      language: String(parsed.data.language.mark),
+    },
+  });
+  return c.json({ version: key.slice(reportPrefix(row.project_id, row.id).length + 1).replace(/\.json$/, "") }, 201);
 });
