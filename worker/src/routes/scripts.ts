@@ -1,5 +1,6 @@
 import { Hono, type Context } from "hono";
 import { getGuide } from "../marking/guides";
+import { reportPrefix } from "../marking/pipeline";
 import type { AppEnv } from "../types";
 import { CAN_ACCESS } from "./projects";
 import { deleteScriptFiles } from "./submissions";
@@ -60,7 +61,12 @@ scripts.get("/:id", async (c) => {
     model: row.model,
     role: row.project_owner === c.var.username ? "owner" : "member",
   };
-  const obj = row.file_key ? await c.env.FILES.get(row.file_key) : null;
+  // ?version=<name> shows an earlier report; otherwise the latest.
+  const version = c.req.query("version");
+  if (version && !/^[\w.-]+$/.test(version)) return c.json({ error: "Unknown version" }, 400);
+  const key = version ? versionKey(row.project_id, row.id, version) : row.file_key;
+  const obj = key ? await c.env.FILES.get(key) : null;
+  if (version && !obj) return c.json({ error: "Unknown version" }, 404);
   // The stored report is passed through as-is (no parse/re-encode: saves Worker CPU).
   const stored = obj ? await obj.text() : "null";
   return new Response(`{"script":${JSON.stringify(script)},"marking":${stored}}`, {
@@ -143,4 +149,38 @@ scripts.delete("/:id", async (c) => {
     ).bind(now, row.submission_id, row.submission_id),
   ]);
   return c.json({ ok: true });
+});
+
+/** "legacy" is the single report file from before versioning; other names are files in the pupil's report folder. */
+const versionKey = (projectId: string, scriptId: string, version: string) =>
+  version === "legacy" ? `${reportPrefix(projectId, scriptId)}.json` : `${reportPrefix(projectId, scriptId)}/${version}.json`;
+
+/** Every report version for this pupil, newest first. */
+scripts.get("/:id/versions", async (c) => {
+  const row = await getOwnedScript(c.env.DB, c.var.username, c.req.param("id"));
+  if (!row) return c.json({ error: "Not found" }, 404);
+  const prefix = reportPrefix(row.project_id, row.id);
+  const listed = await c.env.FILES.list({ prefix, limit: 1000, include: ["customMetadata"] });
+  const versions = await Promise.all(
+    listed.objects.map(async (o) => {
+      const name = o.key === `${prefix}.json` ? "legacy" : o.key.slice(prefix.length + 1).replace(/\.json$/, "");
+      let meta = o.customMetadata ?? {};
+      if (!meta.model) {
+        // Older files have no metadata: read it from the report itself.
+        const obj = await c.env.FILES.get(o.key);
+        const d = obj ? ((await obj.json()) as { model?: string; markedAt?: string; report?: { content: { mark: number }; language: { mark: number } } }) : {};
+        meta = { model: d.model ?? "", markedAt: d.markedAt ?? "", content: String(d.report?.content.mark ?? ""), language: String(d.report?.language.mark ?? "") };
+      }
+      return {
+        version: name,
+        model: meta.model,
+        markedAt: meta.markedAt,
+        content: Number(meta.content),
+        language: Number(meta.language),
+        current: o.key === row.file_key,
+      };
+    }),
+  );
+  versions.sort((a, b) => b.markedAt.localeCompare(a.markedAt));
+  return c.json({ versions });
 });

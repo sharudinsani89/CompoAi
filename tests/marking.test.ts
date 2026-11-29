@@ -434,3 +434,32 @@ describe("sharing and deleting", () => {
     expect(files().filter((k) => k.includes(id) || k.startsWith("reports/"))).toEqual([]);
   });
 });
+
+describe("report versions", () => {
+  it("keeps every marking as a version and can show an earlier one", async () => {
+    const { projectId } = await submitUpload(1);
+    await tick();
+    fake.finish(fake.pending()[0][0], { pupils: [{ name: "Ann", class: null, pages: [1], confidence: "high", evidence: "" }], unassigned_pages: [], notes: "" });
+    await tick();
+    fake.finish(fake.pending()[0][0], report("Ann", 10, 11));
+    await tick();
+    const sid = (await detail(projectId)).submissions[0].scripts[0].id;
+    await call("POST", `/scripts/${sid}/remark`);
+    await tick();
+    fake.finish(fake.pending()[0][0], report("Ann", 13, 12));
+    await tick();
+
+    const { versions } = (await (await call("GET", `/scripts/${sid}/versions`)).json()) as {
+      versions: { version: string; content: number; language: number; current: boolean; model: string }[];
+    };
+    expect(versions.map((v) => [v.content, v.language, v.current])).toEqual([
+      [13, 12, true],
+      [10, 11, false],
+    ]);
+    const old = (await (await call("GET", `/scripts/${sid}?version=${versions[1].version}`)).json()) as { marking: { report: MarkingReport } };
+    expect(old.marking.report.content.mark).toBe(10);
+    expect((await call("GET", `/scripts/${sid}?version=../x`)).status).toBe(400);
+    expect((await call("GET", `/scripts/${sid}/versions`, undefined, "bob")).status).toBe(404);
+    expect((await detail(projectId)).submissions[0].scripts[0].total).toBe(25);
+  });
+});
