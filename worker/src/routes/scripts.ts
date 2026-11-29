@@ -105,3 +105,11 @@ scripts.post("/:id/retry", async (c) => {
     .run();
   return c.json({ status: "queued" });
 });
+
+/** The raw reply of this pupil's last failed marking attempt, for diagnosing failures (owner only). */
+scripts.get("/:id/debug", async (c) => {
+  const row = await getOwnedScript(c.env.DB, c.var.username, c.req.param("id"));
+  const obj = row ? await c.env.FILES.get(`debug/scripts/${row.id}.txt`) : null;
+  if (!obj) return c.json({ error: "No failed attempt recorded." }, 404);
+  return new Response(obj.body, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "private, no-store" } });
+});

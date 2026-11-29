@@ -8,6 +8,7 @@
 //   script:     queued ──mark batch──▶ marking ──results──▶ done | (retry) queued | failed
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { jsonrepair } from "jsonrepair";
 import { ensureSchema } from "../db/schema";
 import type { Env } from "../types";
 import { getGuide, type Guide } from "./guides";
@@ -297,11 +298,34 @@ function readOutput(r: BatchResult): { ok: true; json: unknown } | { ok: false; 
   if (msg.stop_reason === "refusal") return { ok: false, error: "Claude declined to process these pages.", retry: false };
   if (msg.stop_reason === "max_tokens") return { ok: false, error: "Claude's answer was cut off (too long).", retry: true };
   const text = msg.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+  return parseJsonReply(text);
+}
+
+/** Parses the JSON in a reply; small slips (e.g. an unescaped quote) are repaired before giving up. */
+export function parseJsonReply(text: string): { ok: true; json: unknown } | { ok: false; error: string; retry: boolean } {
+  const body = extractJson(text);
   try {
-    return { ok: true, json: JSON.parse(extractJson(text)) };
+    return { ok: true, json: JSON.parse(body) };
   } catch {
+    try {
+      const json: unknown = JSON.parse(jsonrepair(body));
+      if (json && typeof json === "object") return { ok: true, json };
+    } catch {
+      // not repairable
+    }
     return { ok: false, error: "Claude's answer was not valid JSON.", retry: true };
   }
+}
+
+/** Keeps the raw reply of a failed attempt, so failures can be diagnosed (GET /api/scripts/:id/debug). */
+async function saveFailedReply(env: Env, scriptId: string, owner: string, r: BatchResult, error: string) {
+  const res = r.result;
+  const meta = res.type === "succeeded" ? { stop_reason: res.message.stop_reason, usage: res.message.usage } : { result: res.type };
+  const text = res.type === "succeeded" ? res.message.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("") : "";
+  await env.FILES.put(`debug/scripts/${scriptId}.txt`, `${new Date().toISOString()}\n${error}\n${JSON.stringify(meta)}\n\n${text}`, {
+    httpMetadata: { contentType: "text/plain; charset=utf-8" },
+    customMetadata: { owner },
+  });
 }
 
 async function applySplit(db: D1Database, sub: SubmissionRow, r: BatchResult, at: string) {
@@ -386,6 +410,7 @@ async function applyMark(env: Env, cfg: MarkingConfig, script: ScriptRow, r: Bat
     }
   }
   if (error || !report) {
+    await saveFailedReply(env, script.id, script.owner, r, error ?? "Unknown error").catch(() => {});
     if (out.ok || out.retry) await retryOrFail(db, "scripts", script.id, script.batch_id, error ?? "Unknown error", at);
     else await failRow(db, "scripts", script.id, error ?? "Unknown error", at);
     return;

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { app } from "../worker/src/index";
 import type { BatchClient, BatchRequest, BatchResult, MarkingConfig } from "../worker/src/marking/pipeline";
-import { MAX_ATTEMPTS, runMarkingTick } from "../worker/src/marking/pipeline";
+import { MAX_ATTEMPTS, parseJsonReply, runMarkingTick } from "../worker/src/marking/pipeline";
 import type { MarkingReport, SplitResult } from "../worker/src/marking/schema";
 import { signedFileUrl, verifyFileToken } from "../worker/src/marking/signed-url";
 import type { Env } from "../worker/src/types";
@@ -299,5 +299,27 @@ describe("retry", () => {
     fake.finish(fake.pending()[0][0], "```json\n" + JSON.stringify(report("Ann", 12, 11)) + "\n```");
     await tick();
     expect((await detail(projectId)).submissions[0]).toMatchObject({ status: "done", scripts: [expect.objectContaining({ status: "done", total: 23 })] });
+  });
+});
+
+describe("reading replies", () => {
+  it("repairs a pupil's unescaped speech marks and ignores a code fence", () => {
+    const bad = '```json\n{"quote": "Lily asked "Is this yours?" softly", "n": 1}\n```';
+    expect(parseJsonReply(bad)).toMatchObject({ ok: true, json: { n: 1 } });
+    expect(parseJsonReply("no json here")).toMatchObject({ ok: false, retry: true });
+  });
+
+  it("keeps the raw reply of a failed attempt for the owner to inspect", async () => {
+    const { projectId } = await submitUpload(1);
+    await tick();
+    fake.finish(fake.pending()[0][0], { pupils: [{ name: "Ann", class: null, pages: [1], confidence: "high", evidence: "" }], unassigned_pages: [], notes: "" });
+    await tick();
+    fake.finish(fake.pending()[0][0], '{"content": {"mark": ');
+    await tick();
+    const sid = (await detail(projectId)).submissions[0].scripts[0].id;
+    const res = await call("GET", `/scripts/${sid}/debug`);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toMatch(/report did not match|not valid JSON[\s\S]*"content"/);
+    expect((await call("GET", `/scripts/${sid}/debug`, undefined, "bob")).status).toBe(404);
   });
 });

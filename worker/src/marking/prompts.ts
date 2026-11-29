@@ -54,6 +54,8 @@ Output rules:
 - Reply with ONE JSON object and nothing else (no code fence, no commentary). It must match the JSON Schema in
   <report_schema> exactly: every required field present, correct types, whole-number marks. It mirrors the guide's
   required output (Section 9).
+- Inside JSON strings, quote the pupil's words with single quotes ('like this'). If a double quote is needed, escape it as \\".
+  Pupils' own speech marks become single quotes in your JSON.
 - Marks: ${marks}. Choose the band first, then the mark within the band, as the guide describes.
 - The transcript must cover every line of the pupil's final writing in order, using the guide's P/L references.
 - Use annotation IDs exactly as the guide defines: L+NN positive, ENN confirmed error, CNN content gap, ONN optional, UNN uncertain.
@@ -103,7 +105,8 @@ export function buildMarkRequest(args: {
   });
   return {
     model: args.model,
-    max_tokens: 32000,
+    // Thinking counts towards this too; a 4-page script's report alone can run past 10k tokens.
+    max_tokens: 64000,
     system: [{ type: "text" as const, text: markingSystem(args.guide), cache_control: { type: "ephemeral" as const } }],
     output_config: { effort: args.effort ?? "medium" },
     messages: [{ role: "user" as const, content }],
