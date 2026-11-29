@@ -22,8 +22,8 @@
   "triggers": { "crons": ["* * * * *"] },
   "vars": {
     "PUBLIC_URL": "https://compoai.maviseng.workers.dev",
-    // Cheapest first. Switch to claude-sonnet-5-5 if calibration shows Haiku isn't close enough.
-    "MARKING_MODEL": "claude-haiku-5-5",
+    // Haiku 5.5 marked 1-4 marks above the teacher and varied between runs; comparing Sonnet 5.5 (calibration, 29 Nov 2026).
+    "MARKING_MODEL": "claude-sonnet-5-5",
     "MARKING_EFFORT": "medium"
   }
   // Secrets such as ANTHROPIC_API_KEY are set in the Cloudflare dashboard, never here.
