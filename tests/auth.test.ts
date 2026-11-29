@@ -78,3 +78,15 @@ describe("login flow", () => {
     expect(res.status).toBe(503);
   });
 });
+
+describe("basic-header login", () => {
+  it("signs in with an Authorization: Basic header and rejects a wrong password", async () => {
+    const e = await env();
+    const basic = (u: string, p: string) => ({ method: "POST", headers: { authorization: `Basic ${btoa(`${u}:${p}`)}` } });
+    const ok = await app.request("/api/login", basic("Cikgu1", "correct horse"), e);
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get("set-cookie")).toMatch(/compoai_session=/);
+    expect((await app.request("/api/login", basic("cikgu1", "nope"), e)).status).toBe(401);
+    expect((await app.request("/api/login", { method: "POST", headers: { authorization: "Basic !!!" } }, e)).status).toBe(400);
+  });
+});
