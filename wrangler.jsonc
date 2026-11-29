@@ -16,7 +16,15 @@
   // Private bucket for question papers, script photos and report files. Created on first deploy.
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "compoai-files" }],
   // Marking guides (marking-guides/*.md) are bundled into the Worker as text.
-  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }]
-  // Phase 5 adds the marking queue.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  // Marking runs in the background: every minute the Worker sends new pages to Claude as
+  // Message Batches and collects finished ones (free plan: no Queues needed).
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": {
+    "PUBLIC_URL": "https://compoai.maviseng.workers.dev",
+    // Cheapest first. Switch to claude-sonnet-5-5 if calibration shows Haiku isn't close enough.
+    "MARKING_MODEL": "claude-haiku-5-5",
+    "MARKING_EFFORT": "medium"
+  }
   // Secrets such as ANTHROPIC_API_KEY are set in the Cloudflare dashboard, never here.
 }

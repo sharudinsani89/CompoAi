@@ -5,14 +5,19 @@ export function fakeR2() {
   const store = new Map<string, Obj>();
   const bucket = {
     store,
-    async put(key: string, body: ArrayBuffer, opts?: { httpMetadata?: { contentType?: string } }) {
-      store.set(key, { key, body: new Uint8Array(body), contentType: opts?.httpMetadata?.contentType });
+    async put(key: string, body: ArrayBuffer | string, opts?: { httpMetadata?: { contentType?: string } }) {
+      const bytes = typeof body === "string" ? new TextEncoder().encode(body) : new Uint8Array(body);
+      store.set(key, { key, body: bytes, contentType: opts?.httpMetadata?.contentType });
       return { key };
     },
     async get(key: string) {
       const o = store.get(key);
       if (!o) return null;
-      return { body: new Blob([o.body as BlobPart]).stream(), httpMetadata: { contentType: o.contentType } };
+      return {
+        body: new Blob([o.body as BlobPart]).stream(),
+        httpMetadata: { contentType: o.contentType },
+        text: async () => new TextDecoder().decode(o.body),
+      };
     },
     async delete(keys: string | string[]) {
       for (const k of Array.isArray(keys) ? keys : [keys]) store.delete(k);

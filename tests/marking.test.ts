@@ -1,0 +1,279 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { app } from "../worker/src/index";
+import type { BatchClient, BatchRequest, BatchResult, MarkingConfig } from "../worker/src/marking/pipeline";
+import { MAX_ATTEMPTS, runMarkingTick } from "../worker/src/marking/pipeline";
+import type { MarkingReport, SplitResult } from "../worker/src/marking/schema";
+import { signedFileUrl, verifyFileToken } from "../worker/src/marking/signed-url";
+import type { Env } from "../worker/src/types";
+import { as, SECRET, testEnv } from "./helpers/session";
+
+const P56 = "p5-p6-continuous-writing";
+const cfg: MarkingConfig = { model: "claude-haiku-5-5", effort: "medium", publicUrl: "https://compo.test", secret: SECRET };
+
+/** In-memory Message Batches API. Tests decide each batch's outcome with `finish`. */
+class FakeBatches implements BatchClient {
+  batches = new Map<string, { requests: BatchRequest[]; ended: boolean; results: BatchResult[] }>();
+  n = 0;
+  failNextCreate: Error | null = null;
+  async create(requests: BatchRequest[]) {
+    if (this.failNextCreate) {
+      const e = this.failNextCreate;
+      this.failNextCreate = null;
+      throw e;
+    }
+    const id = `batch_${++this.n}`;
+    this.batches.set(id, { requests, ended: false, results: [] });
+    return { id };
+  }
+  async status(id: string) {
+    return this.batches.get(id)!.ended ? ("ended" as const) : ("in_progress" as const);
+  }
+  async results(id: string) {
+    const results = this.batches.get(id)!.results;
+    return (async function* () {
+      yield* results;
+    })();
+  }
+  pending() {
+    return [...this.batches.entries()].filter(([, b]) => !b.ended);
+  }
+  finish(id: string, output: unknown, stop: "end_turn" | "max_tokens" = "end_turn") {
+    const b = this.batches.get(id)!;
+    b.ended = true;
+    b.results = [
+      {
+        custom_id: b.requests[0].custom_id,
+        result: {
+          type: "succeeded",
+          message: {
+            id: "msg",
+            type: "message",
+            role: "assistant",
+            model: cfg.model,
+            stop_reason: stop,
+            stop_sequence: null,
+            content: [{ type: "text", text: typeof output === "string" ? output : JSON.stringify(output), citations: null }],
+            usage: { input_tokens: 10, output_tokens: 20 },
+          },
+        },
+      } as unknown as BatchResult,
+    ];
+  }
+  error(id: string) {
+    const b = this.batches.get(id)!;
+    b.ended = true;
+    b.results = [
+      { custom_id: b.requests[0].custom_id, result: { type: "errored", error: { type: "error", error: { type: "overloaded_error", message: "busy" } } } } as unknown as BatchResult,
+    ];
+  }
+}
+
+const report = (name: string, content: number, language: number): MarkingReport => ({
+  pupil_name: name,
+  summary: "A complete story held back by tense slips.",
+  provisional_note: null,
+  transcript: [{ ref: "P1 L1", text: "Once upon a time", annotation_ids: [] }],
+  content: { mark: content, band: "B3", reason: "r", student_comment: "Good plot.", theme_and_requirements: "t", picture_use: "wallet", strengths: [], gaps: [] },
+  language: { mark: language, band: "B3", reason: "r", student_comment: "Watch tenses." },
+  positives: [],
+  corrections: [
+    {
+      id: "E01",
+      refs: ["P1 L2"],
+      original: "walk",
+      correction: "walked",
+      category: "tense",
+      severity: "M",
+      effect: "e",
+      student_note: "'walk' → 'walked'.",
+      locations: [{ page: 1, x0: 100, y0: 200, x1: 300, y1: 230 }],
+    },
+  ],
+  optional_refinements: [],
+  uncertain_readings: [],
+  feedback: { does_well: "Clear plot.", priorities: ["Check tenses."], suggested_wording: null },
+});
+
+let env: Partial<Env>;
+let fake: FakeBatches;
+beforeEach(async () => {
+  env = await testEnv();
+  fake = new FakeBatches();
+});
+
+const tick = () => runMarkingTick(env as Env, fake, cfg);
+async function call(method: string, path: string, body?: unknown, user = "alice") {
+  return app.request(`/api${path}`, await as(user, { method, body: body === undefined ? undefined : JSON.stringify(body) }), env);
+}
+async function submitUpload(pages: number) {
+  const open = (await (await call("POST", "/submissions", { newProjectTitle: "5A Honesty", guideId: P56 })).json()) as {
+    submission: { id: string; projectId: string };
+  };
+  const { id, projectId } = open.submission;
+  const put = async (kind: string, i: number) =>
+    app.request(`/api/submissions/${id}/files/${kind}/${i}`, await as("alice", { method: "PUT", body: new Uint8Array([0xff, 0xd8, i]), headers: { "content-type": "image/jpeg" } }), env);
+  await put("question", 1);
+  for (let i = 1; i <= pages; i++) await put("page", i);
+  expect((await call("POST", `/submissions/${id}/submit`, { questionPages: 1, scriptPages: pages })).status).toBe(200);
+  return { id, projectId };
+}
+type Detail = {
+  project: { compositionCount: number };
+  submissions: {
+    status: string;
+    splitNotes: string | null;
+    error: string | null;
+    scripts: { id: string; name: string; pages: number[]; status: string; total: number | null; error: string | null; scores: { content: { mark: number } } | null; approved?: boolean; summary?: string | null }[];
+  }[];
+};
+const detail = async (projectId: string) => (await (await call("GET", `/projects/${projectId}`)).json()) as Detail;
+
+describe("marking pipeline", () => {
+  it("splits a shuffled upload into pupils, marks each, and stores reports", async () => {
+    const { projectId } = await submitUpload(7);
+
+    // Tick 1: the split batch goes out with every page as a signed link.
+    expect(await tick()).toMatchObject({ splitsStarted: 1, marksStarted: 0 });
+    const [[splitId, splitBatch]] = fake.pending();
+    const req = splitBatch.requests[0].params;
+    expect(req.model).toBe("claude-haiku-5-5");
+    expect(req.output_config).toMatchObject({ effort: "medium", format: { type: "json_schema" } });
+    const images = (req.messages[0].content as { type: string; source?: { type: string; url: string } }[]).filter((b) => b.type === "image");
+    expect(images).toHaveLength(7);
+    expect(images[0].source!.url).toMatch(/^https:\/\/compo\.test\/api\/signed\//);
+    expect((await detail(projectId)).submissions[0].status).toBe("splitting");
+
+    // Nothing changes while the batch runs.
+    expect(await tick()).toMatchObject({ splitsStarted: 0, splitsFinished: 0 });
+
+    const split: SplitResult = {
+      pupils: [
+        { name: "Alishah", class: "5RP", pages: [6, 2, 5], confidence: "high", evidence: "header on 6" },
+        { name: "Genevieve", class: "5RP", pages: [4, 3, 1, 7, 99, 3], confidence: "low", evidence: "header on 4" },
+      ],
+      unassigned_pages: [],
+      notes: "",
+    };
+    fake.finish(splitId, split);
+
+    // Tick 2: the split is applied and both scripts go out for marking.
+    expect(await tick()).toMatchObject({ splitsFinished: 1, marksStarted: 2 });
+    let d = await detail(projectId);
+    expect(d.project.compositionCount).toBe(2);
+    expect(d.submissions[0].status).toBe("split");
+    // Invalid (99) and repeated (3) page numbers are dropped.
+    expect(d.submissions[0].scripts.map((s) => [s.name, s.pages, s.status])).toEqual([
+      ["Alishah", [6, 2, 5], "marking"],
+      ["Genevieve", [4, 3, 1, 7], "marking"],
+    ]);
+    expect(d.submissions[0].splitNotes).toMatch(/1 pupil's pages or name need checking/);
+
+    // Marking request: question paper first (cached), then the pupil's pages in reading order.
+    const markBatches = fake.pending();
+    const markReq = markBatches.find(([, b]) => b.requests[0].custom_id === d.submissions[0].scripts[0].id)![1].requests[0].params;
+    const urls = (markReq.messages[0].content as { type: string; source?: { url: string } }[]).flatMap((b) => (b.type === "image" ? [b.source!.url] : []));
+    const keys = await Promise.all(urls.map((u) => verifyFileToken(SECRET, u.split("/api/signed/")[1])));
+    expect(keys.map((k) => k!.split("/").slice(-2).join("/"))).toEqual(["question/001.jpg", "page/006.jpg", "page/002.jpg", "page/005.jpg"]);
+
+    for (const [bid, b] of markBatches) {
+      const name = d.submissions[0].scripts.find((s) => s.id === b.requests[0].custom_id)!.name;
+      fake.finish(bid, name === "Alishah" ? report(name, 14, 14) : report(name, 13, 12));
+    }
+    expect(await tick()).toMatchObject({ marksFinished: 2 });
+    d = await detail(projectId);
+    expect(d.submissions[0].status).toBe("done");
+    expect(d.submissions[0].scripts.map((s) => [s.name, s.status, s.total, s.scores?.content.mark])).toEqual([
+      ["Alishah", "done", 28, 14],
+      ["Genevieve", "done", 25, 13],
+    ]);
+
+    // The full report, page photos and approval are available to the owner only.
+    const sid = d.submissions[0].scripts[0].id;
+    const res = await call("GET", `/scripts/${sid}`);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      script: { name: string; pageCount: number; uploadedPages: number[]; guide: { totalMarks: number }; approvedAt: string | null };
+      marking: { report: MarkingReport; model: string };
+    };
+    expect(body.script).toMatchObject({ name: "Alishah", pageCount: 3, uploadedPages: [6, 2, 5], guide: { totalMarks: 36 }, approvedAt: null });
+    expect(body.marking.report.content.mark).toBe(14);
+    expect(body.marking.report.corrections[0].locations[0]).toEqual({ page: 1, x0: 100, y0: 200, x1: 300, y1: 230 });
+    expect(body.marking.model).toBe("claude-haiku-5-5");
+
+    const page1 = await call("GET", `/scripts/${sid}/pages/1`); // reading order: uploaded page 6
+    expect(new Uint8Array(await page1.arrayBuffer())).toEqual(new Uint8Array([0xff, 0xd8, 6]));
+    expect((await call("GET", `/scripts/${sid}/pages/4`)).status).toBe(404);
+
+    expect((await call("POST", `/scripts/${sid}/approve`, { approved: true }, "bob")).status).toBe(404);
+    expect((await call("POST", `/scripts/${sid}/approve`, { approved: true })).status).toBe(200);
+    expect((await detail(projectId)).submissions[0].scripts[0]).toMatchObject({ approved: true, summary: expect.stringMatching(/complete story/) });
+    for (const path of [`/scripts/${sid}`, `/scripts/${sid}/pages/1`]) expect((await call("GET", path, undefined, "bob")).status).toBe(404);
+  });
+
+  it("retries bad or failed results, then gives up after the attempt limit", async () => {
+    const { projectId } = await submitUpload(1);
+    await tick();
+    fake.finish(fake.pending()[0][0], { pupils: [{ name: "Ann", class: null, pages: [1], confidence: "high", evidence: "" }], unassigned_pages: [], notes: "" });
+    await tick();
+
+    // Attempt 1: invalid JSON. Attempt 2: cut off. Attempt 3: mark out of range.
+    const outcomes: ((id: string) => void)[] = [
+      (id) => fake.finish(id, "not json"),
+      (id) => fake.finish(id, report("Ann", 10, 10), "max_tokens"),
+      (id) => fake.finish(id, report("Ann", 30, 10)),
+    ];
+    for (const [i, outcome] of outcomes.entries()) {
+      const pending = fake.pending();
+      expect(pending).toHaveLength(1);
+      outcome(pending[0][0]);
+      await tick();
+      const s = (await detail(projectId)).submissions[0].scripts[0];
+      expect(s.status).toBe(i + 1 >= MAX_ATTEMPTS ? "failed" : "marking"); // re-queued and re-sent in the same tick
+    }
+    const s = (await detail(projectId)).submissions[0].scripts[0];
+    expect(s.error).toMatch(/outside the allowed range/);
+    expect(fake.pending()).toHaveLength(0);
+  });
+
+  it("re-queues after a Claude error and keeps going after a temporary send failure", async () => {
+    const { projectId } = await submitUpload(1);
+    fake.failNextCreate = new Error("network down");
+    expect(await tick()).toMatchObject({ splitsStarted: 0 });
+    expect((await detail(projectId)).submissions[0].status).toBe("submitted");
+
+    await tick();
+    fake.error(fake.pending()[0][0]);
+    await tick(); // errored → re-queued → re-sent
+    expect(fake.pending()).toHaveLength(1);
+    expect((await detail(projectId)).submissions[0]).toMatchObject({ status: "splitting", error: expect.stringMatching(/overloaded/) });
+  });
+
+  it("does nothing for uploads that are still in progress", async () => {
+    await call("POST", "/submissions", { newProjectTitle: "Unfinished", guideId: P56 });
+    expect(await tick()).toEqual({ splitsStarted: 0, marksStarted: 0, splitsFinished: 0, marksFinished: 0, errors: [] });
+  });
+});
+
+describe("signed photo links", () => {
+  it("serve the photo without a login, and reject tampered or expired links", async () => {
+    const { id } = await submitUpload(1);
+    const key = `submissions/${id}/page/001.jpg`;
+    const url = await signedFileUrl("https://compo.test/", SECRET, key);
+    const token = url.split("/api/signed/")[1];
+    const ok = await app.request(`/api/signed/${token}`, {}, env);
+    expect(ok.status).toBe(200);
+    expect(new Uint8Array(await ok.arrayBuffer())).toEqual(new Uint8Array([0xff, 0xd8, 1]));
+
+    const [k, exp, sig] = token.split(".");
+    const other = btoa(`submissions/${id}/question/001.jpg`).replace(/=+$/, "");
+    expect((await app.request(`/api/signed/${other}.${exp}.${sig}`, {}, env)).status).toBe(403);
+    expect((await app.request(`/api/signed/${k}.${Number(exp) + 1}.${sig}`, {}, env)).status).toBe(403);
+    expect(await verifyFileToken(SECRET, token, Number(exp) + 1)).toBeNull();
+  });
+
+  it("refuses more script pages than Claude can sort in one go", async () => {
+    const open = (await (await call("POST", "/submissions", { newProjectTitle: "Big", guideId: P56 })).json()) as { submission: { id: string } };
+    const res = await call("POST", `/submissions/${open.submission.id}/submit`, { questionPages: 1, scriptPages: 101 });
+    expect(res.status).toBe(400);
+  });
+});

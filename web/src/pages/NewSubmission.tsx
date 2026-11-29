@@ -7,7 +7,7 @@ type Page = { id: string; url: string; blob: Blob | null; error?: string };
 type Phase = { step: "idle" } | { step: "uploading"; done: number; total: number } | { step: "submitting" };
 
 const UPLOAD_CONCURRENCY = 3;
-const MAX_PAGES = 200;
+const MAX_PAGES = 100; // Claude sorts all of an upload's script pages in one request
 
 /** A list of photographed/selected pages, resized on the phone as soon as they're added. */
 function usePages() {

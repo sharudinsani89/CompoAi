@@ -1,91 +1,243 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
-import { api, fileUrl, type Guide, type Project, type Submission } from "../api";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { api, fileUrl, type Guide, type Project, type Script, type Submission } from "../api";
+import { Avatar, Chip, type ChipKind } from "../components/StudentBits";
 
 const when = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
-const STATUS: Record<string, { label: string; tone: string }> = {
+const UPLOAD_STATUS: Record<string, { label: string; tone: string }> = {
   uploading: { label: "Upload not finished", tone: "bg-amber-100 text-amber-900" },
-  submitted: { label: "Waiting for marking", tone: "bg-blue-100 text-blue-900" },
+  submitted: { label: "Waiting to start", tone: "bg-blue-100 text-blue-900" },
+  splitting: { label: "Sorting pages into pupils", tone: "bg-blue-100 text-blue-900" },
+  split: { label: "Marking", tone: "bg-blue-100 text-blue-900" },
+  done: { label: "Marked", tone: "bg-emerald-100 text-emerald-900" },
+  failed: { label: "Couldn't sort pages", tone: "bg-red-100 text-red-900" },
 };
+const IN_PROGRESS = new Set(["submitted", "splitting", "split"]);
+const POLL_MS = 15_000;
 const PREVIEW = 8;
 
+type Data = { project: Project; submissions: Submission[] };
+
+/** Results for one project ("class"): pupils to review, the marking queue, and approved reports. */
 export function ProjectDetail() {
   const { id = "" } = useParams();
-  const [data, setData] = useState<{ project: Project; submissions: Submission[] } | null>(null);
+  const navigate = useNavigate();
+  const [data, setData] = useState<Data | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [guides, setGuides] = useState<Guide[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setData(null);
     api.project(id).then(setData, (e: Error) => setError(e.message));
-    api.guides().then(setGuides, () => {});
   }, [id]);
+  useEffect(() => {
+    api.projects().then(setProjects, () => {});
+    api.guides().then(setGuides, () => {});
+  }, []);
 
-  const guideName = (gid: string | null) => guides.find((g) => g.id === gid)?.name ?? "No guide chosen yet";
+  // Marking runs in the background; refresh while anything is still in progress.
+  const busy = data?.submissions.some((s) => IN_PROGRESS.has(s.status)) ?? false;
+  useEffect(() => {
+    if (!busy) return;
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") api.project(id).then(setData, () => {});
+    }, POLL_MS);
+    return () => clearInterval(t);
+  }, [id, busy]);
+
+  const groups = useMemo(() => {
+    const g = { review: [] as Script[], progress: [] as Script[], approved: [] as Script[], failed: [] as Script[] };
+    for (const sub of data?.submissions ?? []) {
+      for (const s of sub.scripts) {
+        if (s.status === "done") (s.approved ? g.approved : g.review).push(s);
+        else if (s.status === "failed") g.failed.push(s);
+        else g.progress.push(s);
+      }
+    }
+    return g;
+  }, [data]);
+
+  const guide = guides.find((g) => g.id === data?.project.guideId);
+  const sorting = data?.submissions.filter((s) => s.status === "submitted" || s.status === "splitting") ?? [];
+  const failedUploads = data?.submissions.filter((s) => s.status === "failed") ?? [];
 
   return (
     <>
       <Link to="/" className="text-sm font-medium text-blue-900 hover:underline">← Projects</Link>
       {error && <p role="alert" className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-red-800">{error}</p>}
+
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-2xl font-semibold">Results</h1>
+        <Link
+          to={`/new?project=${id}`}
+          className="rounded-lg bg-blue-900 px-4 py-2.5 font-semibold text-white shadow-sm hover:bg-blue-800"
+        >
+          + Add scripts
+        </Link>
+      </div>
+
+      <label className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200">
+        <span className="font-medium text-slate-700">Class</span>
+        <select
+          value={id}
+          onChange={(e) => navigate(`/projects/${e.target.value}`)}
+          className="min-w-0 flex-1 truncate bg-transparent text-right text-slate-900 focus:outline-none"
+        >
+          {projects.length === 0 && data && <option value={id}>{data.project.title}</option>}
+          {projects.map((p) => (
+            <option key={p.id} value={p.id}>{p.title}</option>
+          ))}
+        </select>
+      </label>
+      {data && (
+        <p className="mt-2 text-sm text-slate-600">
+          {guide?.name ?? "No guide chosen yet"} · {data.project.compositionCount} {data.project.compositionCount === 1 ? "pupil" : "pupils"}
+        </p>
+      )}
+
+      {!data && !error && <p className="mt-8 text-slate-500">Loading…</p>}
       {data && (
         <>
-          <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-semibold">{data.project.title}</h1>
-              <p className="mt-1 text-slate-600">
-                {guideName(data.project.guideId)} · {data.project.compositionCount}{" "}
-                {data.project.compositionCount === 1 ? "composition" : "compositions"}
-              </p>
-            </div>
-            <Link
-              to={`/new?project=${data.project.id}`}
-              className="rounded-lg bg-blue-900 px-4 py-2.5 font-semibold text-white shadow-sm hover:bg-blue-800"
-            >
-              + Add scripts
-            </Link>
-          </div>
-
-          <h2 className="mt-8 text-lg font-semibold">Uploads</h2>
-          {data.submissions.length === 0 && <p className="mt-2 text-slate-600">Nothing uploaded yet.</p>}
-          <ul className="mt-3 space-y-4">
-            {data.submissions.map((s) => {
-              const status = STATUS[s.status] ?? { label: s.status, tone: "bg-slate-100 text-slate-800" };
-              return (
-                <li key={s.id} className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-medium">{when.format(new Date(s.submittedAt ?? s.createdAt))}</p>
-                    <span className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${status.tone}`}>{status.label}</span>
-                  </div>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {s.questionPages} question page{s.questionPages === 1 ? "" : "s"} · {s.scriptPages} script page
-                    {s.scriptPages === 1 ? "" : "s"}
-                  </p>
-                  {s.status !== "uploading" && (
-                    <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-                      {Array.from({ length: s.questionPages }, (_, i) => (
-                        <Thumb key={`q${i}`} src={fileUrl(s.id, "question", i + 1)} label={`Q${i + 1}`} />
-                      ))}
-                      {Array.from({ length: Math.min(PREVIEW, s.scriptPages) }, (_, i) => (
-                        <Thumb key={`p${i}`} src={fileUrl(s.id, "page", i + 1)} label={String(i + 1)} />
-                      ))}
-                      {s.scriptPages > PREVIEW && (
-                        <span className="flex h-24 w-[72px] shrink-0 items-center justify-center rounded-md bg-slate-100 text-sm text-slate-600">
-                          +{s.scriptPages - PREVIEW}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          {data.submissions.some((s) => s.status === "submitted") && (
-            <p className="mt-6 rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-900">
-              Automatic marking is being built next. Uploaded scripts are stored safely and will be marked once it's ready.
+          {data.submissions.length === 0 && (
+            <p className="mt-8 rounded-xl bg-white p-6 text-center text-slate-600 ring-1 ring-slate-200">
+              Nothing uploaded yet. Tap <strong>+ Add scripts</strong> to photograph the question paper and the pupils' scripts.
             </p>
           )}
+
+          <Section title="To Review" count={groups.review.length}>
+            {groups.review.map((s) => <PupilCard key={s.id} s={s} chip="review" />)}
+          </Section>
+
+          <Section title="In Progress" count={groups.progress.length + sorting.length}>
+            {sorting.map((u) => (
+              <li key={u.id} className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+                <Avatar name="…" tone="slate" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{u.scriptPages} script page{u.scriptPages === 1 ? "" : "s"}</p>
+                  <p className="text-sm text-slate-600">Uploaded {when.format(new Date(u.submittedAt ?? u.createdAt))}</p>
+                </div>
+                <Chip kind={u.status === "splitting" ? "sorting" : "queued"} />
+              </li>
+            ))}
+            {groups.progress.map((s) => <PupilCard key={s.id} s={s} chip={s.status === "marking" ? "marking" : "queued"} />)}
+          </Section>
+          {busy && (
+            <p className="mt-3 text-sm text-slate-600">
+              Marking runs in the background, usually within a few minutes (occasionally up to an hour). You can close this page.
+            </p>
+          )}
+
+          <Section title="Needs Attention" count={groups.failed.length + failedUploads.length}>
+            {failedUploads.map((u) => (
+              <li key={u.id} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-red-200">
+                <p className="font-semibold">Upload of {when.format(new Date(u.submittedAt ?? u.createdAt))}</p>
+                <p className="mt-1 text-sm text-red-800">{u.error ?? "The pages couldn't be sorted into pupils."}</p>
+              </li>
+            ))}
+            {groups.failed.map((s) => <PupilCard key={s.id} s={s} chip="failed" />)}
+          </Section>
+
+          <Section title="Approved" count={groups.approved.length}>
+            {groups.approved.map((s) => <PupilCard key={s.id} s={s} chip="approved" />)}
+          </Section>
+
+          <details className="mt-10">
+            <summary className="cursor-pointer text-lg font-semibold">Uploads ({data.submissions.length})</summary>
+            <ul className="mt-3 space-y-4">
+              {data.submissions.map((s) => <UploadCard key={s.id} s={s} />)}
+            </ul>
+          </details>
         </>
       )}
     </>
+  );
+}
+
+function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+  if (count === 0) return null;
+  return (
+    <section className="mt-8">
+      <h2 className="flex items-center justify-between px-1 text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <span>{title}</span>
+        <span>{count}</span>
+      </h2>
+      <ul className="mt-3 space-y-3">{children}</ul>
+    </section>
+  );
+}
+
+function PupilCard({ s, chip }: { s: Script; chip: ChipKind }) {
+  const outOf = s.scores ? s.scores.content.outOf + s.scores.language.outOf : null;
+  const tone = chip === "review" ? "amber" : chip === "approved" ? "emerald" : chip === "failed" ? "red" : "slate";
+  const body = (
+    <>
+      <Avatar name={s.name} tone={tone} />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-lg font-semibold">
+          {s.name}
+          {s.splitConfidence === "low" && (
+            <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 align-middle text-xs font-medium text-amber-900" title="Check the name and pages">
+              check
+            </span>
+          )}
+        </p>
+        <p className="truncate text-sm text-slate-600">
+          {s.status === "failed" ? s.error : s.summary ?? `${s.pages.length} page${s.pages.length === 1 ? "" : "s"}${s.classLabel ? ` · ${s.classLabel}` : ""}`}
+        </p>
+      </div>
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        {s.total != null && outOf != null && (
+          <p className="text-2xl font-bold tabular-nums">
+            {s.total}
+            <span className="text-base font-medium text-slate-500">/{outOf}</span>
+          </p>
+        )}
+        <Chip kind={chip} />
+      </div>
+    </>
+  );
+  const cls = "flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200";
+  return (
+    <li>
+      {s.status === "done" ? (
+        <Link to={`/scripts/${s.id}`} className={`${cls} hover:ring-blue-300`}>{body}</Link>
+      ) : (
+        <div className={cls}>{body}</div>
+      )}
+    </li>
+  );
+}
+
+function UploadCard({ s }: { s: Submission }) {
+  const status = UPLOAD_STATUS[s.status] ?? { label: s.status, tone: "bg-slate-100 text-slate-800" };
+  return (
+    <li className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-medium">{when.format(new Date(s.submittedAt ?? s.createdAt))}</p>
+        <span className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${status.tone}`}>{status.label}</span>
+      </div>
+      <p className="mt-1 text-sm text-slate-600">
+        {s.questionPages} question page{s.questionPages === 1 ? "" : "s"} · {s.scriptPages} script page{s.scriptPages === 1 ? "" : "s"}
+        {s.scripts.length > 0 && ` · ${s.scripts.length} pupil${s.scripts.length === 1 ? "" : "s"}`}
+      </p>
+      {s.splitNotes && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Check: {s.splitNotes}</p>}
+      {s.status !== "uploading" && (
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+          {Array.from({ length: s.questionPages }, (_, i) => (
+            <Thumb key={`q${i}`} src={fileUrl(s.id, "question", i + 1)} label={`Q${i + 1}`} />
+          ))}
+          {Array.from({ length: Math.min(PREVIEW, s.scriptPages) }, (_, i) => (
+            <Thumb key={`p${i}`} src={fileUrl(s.id, "page", i + 1)} label={String(i + 1)} />
+          ))}
+          {s.scriptPages > PREVIEW && (
+            <span className="flex h-24 w-[72px] shrink-0 items-center justify-center rounded-md bg-slate-100 text-sm text-slate-600">
+              +{s.scriptPages - PREVIEW}
+            </span>
+          )}
+        </div>
+      )}
+    </li>
   );
 }
 

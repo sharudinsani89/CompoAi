@@ -6,6 +6,7 @@ import { Login } from "./pages/Login";
 import { NewSubmission } from "./pages/NewSubmission";
 import { ProjectDetail } from "./pages/ProjectDetail";
 import { Projects } from "./pages/Projects";
+import { ScriptReport } from "./pages/ScriptReport";
 
 type State = { status: "loading" } | { status: "signedOut" } | { status: "signedIn"; me: Me } | { status: "error" };
 
@@ -53,6 +54,7 @@ export function App() {
               <Route index element={<Projects />} />
               <Route path="new" element={<NewSubmission />} />
               <Route path="projects/:id" element={<ProjectDetail />} />
+              <Route path="scripts/:id" element={<ScriptReport />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
