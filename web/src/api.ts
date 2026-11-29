@@ -46,7 +46,7 @@ export type ScriptDetail = {
     approvedAt: string | null;
     model: string | null;
   };
-  marking: { model: string; markedAt: string; guideVersion: string; report: MarkingReport } | null;
+  marking: { model: string; markedAt: string; guideVersion: string; coordinates?: "px" | "permille"; report: MarkingReport } | null;
 };
 export type FileKind = "question" | "page";
 

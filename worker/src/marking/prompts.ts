@@ -63,8 +63,9 @@ Output rules:
 - Be concise in explanations; completeness of the correction log matters more than long prose.
 - Annotated script: every correction (E), optional refinement (O) and content gap (C) is drawn on the photos as a numbered margin note.
   - student_note: the margin note itself, one short sentence to the pupil, as a teacher would write it.
-  - locations: where those words are on the photo. page = script page number (1 = P1). The box is in thousandths of that photo's
-    width and height: (0,0) top-left, (1000,1000) bottom-right. Box the pupil's exact words tightly, on one line where possible.
+  - locations: where those words are on the photo. page = script page number (1 = P1). The box is in PIXELS of that photo, using
+    the size given before each page: (0,0) is the top-left corner, (width,height) the bottom-right. Box the pupil's exact words
+    tightly, on one line where possible.
     For a point about a whole sentence or passage (most content gaps), box the whole passage. A repeated error gets one box per
     occurrence. Use an empty list only if you cannot find the words on the photo.
 - summary, content.student_comment and language.student_comment are what the teacher and pupil read first: specific, quoting
@@ -87,6 +88,8 @@ export function buildMarkRequest(args: {
   guide: GuideForPrompt;
   questionPages: ImageSource[];
   scriptPages: ImageSource[];
+  /** Pixel size of each script page, when known; locations are then asked for in pixels. */
+  scriptPageSizes?: ({ width: number; height: number } | null)[];
   pupilName: string | null;
   model: string;
   effort?: "low" | "medium" | "high";
@@ -98,7 +101,10 @@ export function buildMarkRequest(args: {
     content.push(block);
   });
   content.push({ type: "text", text: `PUPIL'S SCRIPT${args.pupilName ? ` (${args.pupilName})` : ""}, pages in order:` });
-  args.scriptPages.forEach((src, i) => content.push({ type: "text", text: `Script page P${i + 1}:` }, image(src)));
+  args.scriptPages.forEach((src, i) => {
+    const size = args.scriptPageSizes?.[i];
+    content.push({ type: "text", text: `Script page P${i + 1}${size ? ` (${size.width} × ${size.height} pixels)` : ""}:` }, image(src));
+  });
   content.push({
     type: "text",
     text: "Mark this composition using the marking guide. Read the whole script for meaning first, then follow the guide's passes and produce the full report.",

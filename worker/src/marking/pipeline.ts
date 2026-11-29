@@ -14,6 +14,7 @@ import type { Env } from "../types";
 import { getGuide, type Guide } from "./guides";
 import { buildMarkRequest, buildSplitRequest } from "./prompts";
 import { MarkingReport, SplitResult } from "./schema";
+import { storedImageSize } from "./image-size";
 import { signedFileUrl } from "./signed-url";
 
 export type Effort = "low" | "medium" | "high";
@@ -183,6 +184,7 @@ export async function runMarkingTick(env: Env, client: BatchClient, cfg: Marking
       guide,
       questionPages: await Promise.all((JSON.parse(script.question_paper_keys) as string[]).map(url)),
       scriptPages: await Promise.all((JSON.parse(script.image_keys) as string[]).map(url)),
+      scriptPageSizes: await Promise.all((JSON.parse(script.image_keys) as string[]).map((k) => storedImageSize(env.FILES, k).catch(() => null))),
       pupilName: script.student_label,
       model: cfg.model,
       effort: cfg.effort,
@@ -421,7 +423,7 @@ async function applyMark(env: Env, cfg: MarkingConfig, script: ScriptRow, r: Bat
   const fileKey = `reports/${script.project_id}/${script.id}.json`;
   await env.FILES.put(
     fileKey,
-    JSON.stringify({ model: cfg.model, effort: cfg.effort, guideId: guide.id, guideVersion: guide.version, markedAt: at, usage, report }),
+    JSON.stringify({ model: cfg.model, effort: cfg.effort, guideId: guide.id, guideVersion: guide.version, markedAt: at, coordinates: "px", usage, report }),
     { httpMetadata: { contentType: "application/json" }, customMetadata: { owner: script.owner } },
   );
   const scores = {
