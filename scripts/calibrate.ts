@@ -15,6 +15,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
+import { extractJson } from "../worker/src/marking/pipeline";
 import { buildMarkRequest, buildSplitRequest, type ImageSource } from "../worker/src/marking/prompts";
 import { MarkingReport, SplitResult } from "../worker/src/marking/schema";
 
@@ -111,7 +112,7 @@ async function main() {
   const rows = await Promise.all(
     manifest.expected.map(async (exp) => {
       const t = Date.now();
-      const res = await client.messages.parse({
+      const res = await client.messages.create({
         ...buildMarkRequest({
           guide,
           questionPages,
@@ -120,10 +121,14 @@ async function main() {
           model,
           effort,
         }),
-        output_config: { effort, format: zodOutputFormat(MarkingReport) },
+        output_config: { effort },
       });
       addUsage(res.usage);
-      const report = unwrap(res, `mark ${exp.name}`);
+      // Same as the live pipeline: the report schema is in the prompt, the reply is validated here.
+      const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+      const parsed = MarkingReport.safeParse((() => { try { return JSON.parse(extractJson(text)); } catch { return null; } })());
+      if (!parsed.success) throw new Error(`mark ${exp.name}: invalid report (stop_reason=${res.stop_reason}). ${text.slice(0, 500)}`);
+      const report = parsed.data;
       writeFileSync(join(outDir, `${exp.name}.json`), JSON.stringify(report, null, 2));
       writeFileSync(join(outDir, `${exp.name}.md`), renderMarkdown(report, guide.components));
       return { exp, report, secs: (Date.now() - t) / 1000, usage: res.usage };

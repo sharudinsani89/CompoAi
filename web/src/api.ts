@@ -83,6 +83,7 @@ export const scriptPageUrl = (scriptId: string, n: number) => `/api/scripts/${en
 
 export const api = {
   script: (id: string) => request<ScriptDetail>(`/scripts/${encodeURIComponent(id)}`),
+  retry: (id: string) => request<{ status: string }>(`/scripts/${encodeURIComponent(id)}/retry`, { method: "POST" }),
   approve: (id: string, approved: boolean) =>
     request<{ approved: boolean }>(`/scripts/${encodeURIComponent(id)}/approve`, { method: "POST", body: JSON.stringify({ approved }) }),
   me: () => request<Me>("/me"),

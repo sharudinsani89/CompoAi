@@ -85,3 +85,23 @@ scripts.post("/:id/approve", async (c) => {
   if ((res.meta?.changes ?? 0) === 0) return c.json({ error: "This script hasn't been marked yet." }, 404);
   return c.json({ approved });
 });
+
+/** Send a failed pupil back to the marking queue with a fresh set of attempts. */
+scripts.post("/:id/retry", async (c) => {
+  const now = new Date().toISOString();
+  const res = await c.env.DB.prepare(
+    `UPDATE scripts SET status = 'queued', attempts = 0, error = NULL, batch_id = NULL, updated_at = ?
+     WHERE id = ? AND owner = ? AND status = 'failed'`,
+  )
+    .bind(now, c.req.param("id"), c.var.username)
+    .run();
+  if ((res.meta?.changes ?? 0) === 0) return c.json({ error: "Only a failed script can be retried." }, 409);
+  // Its upload is "in progress" again until this pupil is marked.
+  await c.env.DB.prepare(
+    `UPDATE submissions SET status = 'split', updated_at = ?
+     WHERE id = (SELECT submission_id FROM scripts WHERE id = ?) AND status = 'done'`,
+  )
+    .bind(now, c.req.param("id"))
+    .run();
+  return c.json({ status: "queued" });
+});

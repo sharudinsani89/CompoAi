@@ -53,7 +53,8 @@ const STALE_CLAIM_MS = 10 * 60_000;
 
 // JSON schemas for structured output, built once per Worker instance.
 const SPLIT_FORMAT = (({ type, schema }) => ({ type, schema }))(zodOutputFormat(SplitResult));
-const REPORT_FORMAT = (({ type, schema }) => ({ type, schema }))(zodOutputFormat(MarkingReport));
+// The marking report is too large for strict structured output ("compiled grammar is too large"), so its
+// JSON schema goes in the prompt instead (see buildMarkRequest) and the reply is validated here.
 
 export type TickSummary = { splitsStarted: number; marksStarted: number; splitsFinished: number; marksFinished: number; errors: string[] };
 
@@ -185,7 +186,7 @@ export async function runMarkingTick(env: Env, client: BatchClient, cfg: Marking
       model: cfg.model,
       effort: cfg.effort,
     });
-    if (await startBatch("scripts", script.id, { ...req, output_config: { effort: cfg.effort, format: REPORT_FORMAT } })) summary.marksStarted++;
+    if (await startBatch("scripts", script.id, { ...req, output_config: { effort: cfg.effort } })) summary.marksStarted++;
   }
 
   return summary;
@@ -276,6 +277,13 @@ async function finishSubmissionIfDone(db: D1Database, submissionId: string, at: 
     .run();
 }
 
+/** The JSON object in a reply, ignoring any code fence or stray text around it. */
+export function extractJson(text: string) {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  return start >= 0 && end > start ? text.slice(start, end + 1) : text;
+}
+
 /** Pulls the structured JSON out of a batch result, or explains why there isn't any. */
 function readOutput(r: BatchResult): { ok: true; json: unknown } | { ok: false; error: string; retry: boolean } {
   const res = r.result;
@@ -290,7 +298,7 @@ function readOutput(r: BatchResult): { ok: true; json: unknown } | { ok: false; 
   if (msg.stop_reason === "max_tokens") return { ok: false, error: "Claude's answer was cut off (too long).", retry: true };
   const text = msg.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
   try {
-    return { ok: true, json: JSON.parse(text) };
+    return { ok: true, json: JSON.parse(extractJson(text)) };
   } catch {
     return { ok: false, error: "Claude's answer was not valid JSON.", retry: true };
   }

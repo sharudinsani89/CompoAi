@@ -277,3 +277,27 @@ describe("signed photo links", () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe("retry", () => {
+  it("re-queues a failed pupil and sends it again, and marking prompts carry the report schema", async () => {
+    const { projectId } = await submitUpload(1);
+    await tick();
+    fake.finish(fake.pending()[0][0], { pupils: [{ name: "Ann", class: null, pages: [1], confidence: "high", evidence: "" }], unassigned_pages: [], notes: "" });
+    await tick();
+    const markReq = fake.pending()[0][1].requests[0].params;
+    expect(markReq.output_config).toEqual({ effort: "medium" }); // no strict format: schema too large
+    expect(JSON.stringify(markReq.system)).toContain("report_schema");
+    for (let i = 0; i < MAX_ATTEMPTS; i++) {
+      fake.finish(fake.pending()[0][0], "nope");
+      await tick();
+    }
+    const sid = (await detail(projectId)).submissions[0].scripts[0].id;
+    expect((await detail(projectId)).submissions[0].scripts[0].status).toBe("failed");
+    expect((await call("POST", `/scripts/${sid}/retry`, undefined, "bob")).status).toBe(409);
+    expect((await call("POST", `/scripts/${sid}/retry`)).status).toBe(200);
+    await tick();
+    fake.finish(fake.pending()[0][0], "```json\n" + JSON.stringify(report("Ann", 12, 11)) + "\n```");
+    await tick();
+    expect((await detail(projectId)).submissions[0]).toMatchObject({ status: "done", scripts: [expect.objectContaining({ status: "done", total: 23 })] });
+  });
+});
