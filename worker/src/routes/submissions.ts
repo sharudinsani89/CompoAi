@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { getGuide } from "../marking/guides";
-import { MAX_SPLIT_PAGES } from "../marking/pipeline";
+import { MAX_SPLIT_PAGES, reportPrefix } from "../marking/pipeline";
 import type { AppEnv } from "../types";
 import { CAN_ACCESS, createProject, getAccessibleProject } from "./projects";
 
@@ -193,6 +193,10 @@ submissions.delete("/:id", async (c) => {
 
 /** Removes a pupil's stored report and debug files. */
 export async function deleteScriptFiles(bucket: R2Bucket, scripts: { id: string; project_id: string }[]) {
-  const keys = scripts.flatMap((s) => [`reports/${s.project_id}/${s.id}.json`, `debug/scripts/${s.id}.txt`]);
-  if (keys.length) await bucket.delete(keys);
+  for (const s of scripts) {
+    // Every report version (and the pre-versioning file) shares this prefix.
+    const listed = await bucket.list({ prefix: reportPrefix(s.project_id, s.id), limit: 1000 });
+    const keys = [...listed.objects.map((o) => o.key), `debug/scripts/${s.id}.txt`];
+    await bucket.delete(keys);
+  }
 }

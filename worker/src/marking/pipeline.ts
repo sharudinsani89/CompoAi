@@ -286,6 +286,9 @@ async function finishSubmissionIfDone(db: D1Database, submissionId: string, at: 
     .run();
 }
 
+/** Where a pupil's report versions are stored. Reports from before versioning sit at `${prefix}.json`. */
+export const reportPrefix = (projectId: string, scriptId: string) => `reports/${projectId}/${scriptId}`;
+
 /** The JSON object in a reply, ignoring any code fence or stray text around it. */
 export function extractJson(text: string) {
   const start = text.indexOf("{");
@@ -426,11 +429,21 @@ async function applyMark(env: Env, cfg: MarkingConfig, script: ScriptRow, r: Bat
 
   const [c, l] = guide.components;
   const usage = r.result.type === "succeeded" ? r.result.message.usage : null;
-  const fileKey = `reports/${script.project_id}/${script.id}.json`;
+  // Every marking is kept as its own version; the reports row points at the latest.
+  const fileKey = `${reportPrefix(script.project_id, script.id)}/${at.replace(/[:.]/g, "-")}.json`;
   await env.FILES.put(
     fileKey,
     JSON.stringify({ model: cfg.model, effort: cfg.effort, guideId: guide.id, guideVersion: guide.version, markedAt: at, coordinates: script.coord_unit ?? undefined, usage, report }),
-    { httpMetadata: { contentType: "application/json" }, customMetadata: { owner: script.owner } },
+    {
+      httpMetadata: { contentType: "application/json" },
+      customMetadata: {
+        owner: script.owner,
+        model: cfg.model,
+        markedAt: at,
+        content: String(report.content.mark),
+        language: String(report.language.mark),
+      },
+    },
   );
   const scores = {
     content: { mark: report.content.mark, outOf: c.marks, band: report.content.band },
