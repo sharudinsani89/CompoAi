@@ -3,11 +3,13 @@ import { app } from "../worker/src/index";
 import { createSessionToken, readSessionToken } from "../worker/src/auth";
 import { hashPassword, verifyPassword } from "../worker/src/password";
 import type { Env } from "../worker/src/types";
+import { fakeD1 } from "./helpers/fake-d1";
 
 const SECRET = "test-secret";
 const env = async (): Promise<Partial<Env>> => ({
   USERS: JSON.stringify({ cikgu1: await hashPassword("correct horse") }),
   SESSION_SECRET: SECRET,
+  DB: fakeD1(),
 });
 
 const login = async (e: Partial<Env>, username: string, password: string) =>

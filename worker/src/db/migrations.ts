@@ -1,0 +1,58 @@
+// Database schema, applied automatically on first use (see schema.ts).
+// Never edit a migration that has shipped. Add a new one with the next id instead.
+export const MIGRATIONS: { id: string; statements: string[] }[] = [
+  {
+    id: "0001_init",
+    statements: [
+      `CREATE TABLE IF NOT EXISTS projects (
+        id          TEXT PRIMARY KEY,
+        owner       TEXT NOT NULL,                -- teacher username
+        title       TEXT NOT NULL,
+        title_key   TEXT NOT NULL,                -- lower-cased title, for duplicate checks
+        created_at  TEXT NOT NULL,
+        UNIQUE (owner, title_key)
+      )`,
+      `CREATE TABLE IF NOT EXISTS submissions (
+        id                   TEXT PRIMARY KEY,
+        project_id           TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        owner                TEXT NOT NULL,
+        question_paper_keys  TEXT NOT NULL DEFAULT '[]',   -- JSON array of R2 keys
+        status               TEXT NOT NULL DEFAULT 'uploading',
+        created_at           TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS scripts (
+        id             TEXT PRIMARY KEY,
+        submission_id  TEXT NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
+        project_id     TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        owner          TEXT NOT NULL,
+        student_label  TEXT NOT NULL,
+        image_keys     TEXT NOT NULL DEFAULT '[]',          -- JSON array of R2 keys
+        status         TEXT NOT NULL DEFAULT 'queued'
+                       CHECK (status IN ('queued', 'marking', 'done', 'failed')),
+        error          TEXT,
+        created_at     TEXT NOT NULL,
+        updated_at     TEXT NOT NULL
+      )`,
+      `CREATE TABLE IF NOT EXISTS reports (
+        id                 TEXT PRIMARY KEY,
+        script_id          TEXT NOT NULL UNIQUE REFERENCES scripts(id) ON DELETE CASCADE,
+        project_id         TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        owner              TEXT NOT NULL,
+        student_label      TEXT NOT NULL,
+        transcription      TEXT,
+        scores             TEXT NOT NULL DEFAULT '{}',      -- JSON per-criterion scores
+        total              REAL,
+        feedback_md        TEXT,
+        edited_by_teacher  INTEGER NOT NULL DEFAULT 0,
+        file_key           TEXT,                            -- report file in R2
+        model              TEXT,
+        rubric_version     TEXT,
+        created_at         TEXT NOT NULL,
+        updated_at         TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_projects_owner ON projects(owner, created_at)`,
+      `CREATE INDEX IF NOT EXISTS idx_scripts_project ON scripts(project_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_reports_project ON reports(project_id)`,
+    ],
+  },
+];

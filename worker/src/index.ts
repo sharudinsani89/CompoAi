@@ -7,6 +7,8 @@ import {
   requireAuth,
   setSessionCookie,
 } from "./auth";
+import { ensureSchema } from "./db/schema";
+import { projects } from "./routes/projects";
 import type { AppEnv, Env } from "./types";
 
 export type { Env } from "./types";
@@ -37,6 +39,10 @@ app.post("/logout", (c) => {
 
 // Everything registered below this line requires a signed-in teacher.
 app.use("/*", requireAuth);
+app.use("/*", async (c, next) => {
+  await ensureSchema(c.env.DB);
+  await next();
+});
 
 app.get("/me", (c) =>
   c.json({
@@ -44,6 +50,8 @@ app.get("/me", (c) =>
     anthropicKeyConfigured: Boolean(c.env.ANTHROPIC_API_KEY),
   }),
 );
+
+app.route("/projects", projects);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 
