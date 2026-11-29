@@ -20,6 +20,18 @@ export type { Env } from "./types";
 
 export const app = new Hono<AppEnv>().basePath("/api");
 
+function basicCredentials(header: string | undefined): { username: string; password: string } | null {
+  const m = /^Basic\s+([A-Za-z0-9+/=]+)$/i.exec(header ?? "");
+  if (!m) return null;
+  try {
+    const decoded = new TextDecoder().decode(Uint8Array.from(atob(m[1]), (ch) => ch.charCodeAt(0)));
+    const i = decoded.indexOf(":");
+    return i > 0 ? { username: decoded.slice(0, i), password: decoded.slice(i + 1) } : null;
+  } catch {
+    return null;
+  }
+}
+
 app.get("/health", (c) => c.json({ ok: true, service: "compoai" }));
 
 app.post("/login", async (c) => {
@@ -27,7 +39,8 @@ app.post("/login", async (c) => {
     return c.json({ error: "Login is not set up yet. Add the USERS and SESSION_SECRET secrets." }, 503);
   }
   const body = await c.req.json<{ username?: unknown; password?: unknown }>().catch(() => ({}) as Record<string, unknown>);
-  const { username, password } = body;
+  // Scripts and automated tests may sign in with an HTTP Basic header instead of a JSON body.
+  const { username, password } = typeof body.username === "string" ? body : (basicCredentials(c.req.header("authorization")) ?? body);
   if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
     return c.json({ error: "Enter your username and password." }, 400);
   }
