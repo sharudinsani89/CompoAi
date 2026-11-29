@@ -1,6 +1,8 @@
-# CompoAI: Project Plan
+# CompoAI: Project Plan (Cloudflare edition)
 
-A progressive web app (PWA) that lets authorised teachers photograph a composition question paper and a batch of student scripts. Claude then marks each script against an agreed rubric and files one report per student into a project folder.
+CompoAI is a progressive web app (PWA). Signed-in teachers photograph a composition question paper and a batch of student scripts. Claude marks each script against the agreed rubric and saves one report per student in a project folder.
+
+Everything is hosted on **your Cloudflare account**.
 
 ---
 
@@ -8,11 +10,11 @@ A progressive web app (PWA) that lets authorised teachers photograph a compositi
 
 ```
 ┌──────────────┐     ┌────────────────────────────┐     ┌──────────────────────────────┐
-│  /login      │ ──▶ │  /  (Projects)             │ ──▶ │  /projects/[id]              │
-│  email +     │     │  [ + New ]  (top right)    │     │  list of student reports     │
-│  password /  │     │  ┌──────────┐ ┌──────────┐ │     │  status: queued / marking /  │
-│  magic link  │     │  │ Title    │ │ Title    │ │     │  done / failed               │
-└──────────────┘     │  │ 24 comps │ │ 31 comps │ │     │  tap → report view / PDF     │
+│  /login      │ ──▶ │  /  (Projects)             │ ──▶ │  /projects/:id               │
+│  email +     │     │  [ + New ]  (top)          │     │  one row per student report  │
+│  one-time    │     │  ┌──────────┐ ┌──────────┐ │     │  status: queued / marking /  │
+│  code        │     │  │ Title    │ │ Title    │ │     │  done / failed               │
+└──────────────┘     │  │ 24 comps │ │ 31 comps │ │     │  tap → report / print PDF    │
                      │  └──────────┘ └──────────┘ │     └──────────────────────────────┘
                      └─────────────┬──────────────┘
                                    │ New
@@ -27,57 +29,67 @@ A progressive web app (PWA) that lets authorised teachers photograph a compositi
                      │  [ Submit ]                            │
                      └─────────────┬──────────────────────────┘
                                    ▼
-                     redirect to /projects/[id], with live progress
+                     redirect to /projects/:id, with live progress
 ```
 
-| # | Requirement | Where it lives |
+| # | Your requirement | How it's built |
 |---|---|---|
-| 1 | Login, authorised users only | `/login`, Supabase Auth, invite-only (public sign-up disabled), middleware guards every route |
-| 2 | Mark compositions | Background marking job → Claude API (vision) |
-| 3 | Landing page: project title + composition count, **New** button | `/`, a `projects` query with count of `scripts` |
-| 4 | Input page: existing/new project, title, question paper upload/camera, scripts upload/camera | `/new`, using `<input type="file" accept="image/*" capture="environment">` plus a library picker |
-| 5 | Claude processes on Submit using the agreed rubric | `/api/submissions` → queue → worker calls Claude using a **rubric prompt you supply** (see §6) |
-| 6 | Create folder if needed, place individual reports in it | `projects` row = folder; each `report` stored as DB row + PDF in `reports/{project_id}/{student}.pdf` |
+| 1 | Login, authorised users only | `/login` page. Email one-time code or password. Only emails on an allow-list can sign in (see §6, decision 5) |
+| 2 | Help teachers mark compositions | Background marking job calls the Claude API with images (vision) |
+| 3 | Landing page: project title + number of compositions, **New** button at top | `/` reads `projects` joined to a count of `scripts` from D1 |
+| 4 | Input page: existing or new project, title, question paper camera/upload, separate scripts camera/upload | `/new`. Two file inputs, each with **Camera** (`capture="environment"`) and **Library** buttons |
+| 5 | On Submit, Claude marks using the rubric agreed in Cowork | API Worker → Cloudflare Queue → consumer Worker calls Claude with **your rubric** (see §6) |
+| 6 | Create the folder if it doesn't exist, put individual reports in it | A new project row is created on submit. Each report is saved in D1 and as a file at `reports/{projectId}/{student}.html` (and `.pdf`) in R2 |
 
 ---
 
-## 2. Recommended tech stack
+## 2. Tech stack (all on Cloudflare)
 
 | Layer | Choice | Why |
 |---|---|---|
-| Frontend + API | **Next.js (App Router, TypeScript)** | One codebase for UI and server routes; easy to make a PWA |
-| PWA | `manifest.webmanifest` + service worker (Serwist) | Installable on phones; camera access via file input |
-| Styling | Tailwind CSS + shadcn/ui | Fast, accessible, mobile-first |
-| Auth, DB, file storage | **Supabase** (Postgres + Auth + Storage) | Login, row-level security so teachers only see their own projects, image/PDF storage |
-| AI | **Claude API** (Anthropic SDK), vision input | Reads handwriting from photos and marks against the rubric |
-| Background jobs | Supabase Edge Function + DB queue, **or** Inngest | Marking 30 scripts takes minutes, which is too long for one web request |
-| Reports | Stored as structured JSON → rendered as web page + PDF export | Viewable in the app, printable/shareable |
-| Hosting | Vercel (app) + Supabase (backend) | Free tiers are enough to start |
+| Frontend | **React + Vite + TypeScript**, Tailwind CSS | Fast, mobile-first, simple to host as static files |
+| PWA | `vite-plugin-pwa` (manifest + service worker) | Installs on iPhone/Android home screens; camera via file input |
+| API | **Cloudflare Worker** with **Hono** router, same Worker serves the static app (Workers Static Assets) | One deploy, one domain, no CORS |
+| Auth | **Option A (recommended): in-app login**, email one-time code or password, sessions in D1, allow-list of teacher emails. **Option B: Cloudflare Access** (Zero Trust, free up to 50 users) in front of the whole site | A gives you your own branded login page. B needs no auth code, but uses Cloudflare's login screen |
+| Database | **Cloudflare D1** (SQLite) | Projects, scripts, reports, users |
+| File storage | **Cloudflare R2** (private bucket) | Question-paper photos, script photos, report files |
+| Background jobs | **Cloudflare Queues** (or Workflows) | Marking 30 scripts takes minutes, too long for one web request. One message per student, retried on failure |
+| AI | **Claude API** via the Anthropic TypeScript SDK, image input, structured JSON output | Reads handwriting and marks against the rubric |
+| Reports | Structured JSON → HTML report page → "Print / Save as PDF". Server-side PDF via Cloudflare Browser Rendering is optional | Viewable in the app, printable and shareable |
+| Deploy | `wrangler` + GitHub Actions (deploy on merge to `main`) | Every merged change goes live automatically |
+
+> **Cloudflare plan:** Queues and Browser Rendering need the **Workers Paid plan** (about US$5/month). Everything else fits the free tier at pilot volume.
 
 ---
 
-## 3. Data model
+## 3. Data model (D1)
 
 ```
-teachers        (id, email, name, created_at)                  ← Supabase auth.users
-projects        (id, teacher_id, title, created_at)            ← the "folder"
-submissions     (id, project_id, question_paper_paths[], status, created_at)
-scripts         (id, submission_id, project_id, student_label,
-                 image_paths[], status: queued|marking|done|failed, error)
-reports         (id, script_id, project_id, student_label,
-                 transcription, scores_json, total, feedback_md,
-                 pdf_path, model, created_at)
+users        (id, email, name, role: teacher|admin, created_at)
+sessions     (id, user_id, expires_at)                       ← only for auth option A
+projects     (id, user_id, title, created_at)                ← the "folder"
+submissions  (id, project_id, question_paper_keys JSON, status, created_at)
+scripts      (id, submission_id, project_id, student_label,
+              image_keys JSON, status: queued|marking|done|failed, error, updated_at)
+reports      (id, script_id, project_id, student_label,
+              transcription, scores JSON, total, feedback_md,
+              edited_by_teacher BOOL, r2_key, model, rubric_version, created_at)
 ```
 
-- **Composition count** on the landing page = `count(scripts) where project_id = …`.
-- Storage buckets (private): `question-papers/`, `scripts/`, `reports/{project_id}/`.
-- Row-level security: every table filtered by `teacher_id = auth.uid()`.
+- **Composition count** on the landing page is `SELECT COUNT(*) FROM scripts WHERE project_id = ?`.
+- R2 layout (private bucket `compoai-files`):
+  ```
+  question-papers/{submissionId}/p1.jpg …
+  scripts/{scriptId}/p1.jpg …
+  reports/{projectId}/{studentLabel}.html | .pdf
+  ```
+- Every query is filtered by the signed-in user's `user_id`, so teachers only ever see their own projects.
 
 ---
 
-## 4. Key design decision: one student = many photos
+## 4. Key design decision: one student = several photos
 
-A composition is often 2–4 pages. On the input page, scripts are entered **per student**:
+A composition is often 2–4 pages, so scripts are entered **per student** on the input page:
 
 ```
 Student 1  [name/ID optional]  [📷 add page] [🖼 add pages]   p1 p2 p3
@@ -85,88 +97,98 @@ Student 2  …
 [ + Add student ]
 ```
 
-Alternatives (pick one, see Inputs §6):
+Alternatives (pick one in §6):
 - **A. Per-student grouping in the UI** (recommended, most reliable)
-- B. Upload everything in order and insert a "next student" divider
-- C. Let Claude detect where each script starts (convenient but error-prone)
+- B. Upload everything in order, tapping "next student" between scripts
+- C. Let Claude detect where each script starts (convenient, but error-prone)
 
-Images are compressed client-side (max ~1600px long edge, JPEG) before upload, so they upload quickly on school Wi-Fi and stay within API limits.
+Images are compressed on the phone (about 1600px long edge, JPEG) before upload, so they upload quickly on school Wi-Fi and stay within API limits. Uploads go straight to R2 from the browser.
 
 ---
 
-## 5. Marking pipeline (backend)
+## 5. Marking pipeline
 
 ```
-Submit
+Submit (browser)
   │
-  ├─ 1. Create project (if "new") ─────────────── projects row
-  ├─ 2. Upload question paper + script images ─── Storage
-  ├─ 3. Insert submission + one scripts row per student (status = queued)
-  └─ 4. Enqueue one job per script; redirect to project page
+  ├─ 1. POST /api/submissions  { projectId | newTitle, students[] }
+  │      → creates project if new  (requirement 6: "create the folder")
+  │      → creates submission + one scripts row per student (status = queued)
+  │      → returns upload URLs
+  ├─ 2. Browser uploads question paper + script images to R2
+  ├─ 3. POST /api/submissions/:id/start → one Queue message per script
+  └─ 4. Redirect to /projects/:id (polls status every few seconds)
                      │
-         Worker (per script, run in parallel with a concurrency limit)
+        Queue consumer Worker (per script, limited concurrency, auto-retry)
                      │
-  ├─ a. Load rubric prompt (versioned) + question paper images + script images
+  ├─ a. Load rubric (versioned file in repo) + question paper + script images from R2
   ├─ b. Call Claude:
-  │       system = rubric + marking instructions + output JSON schema
+  │       system = rubric + marking instructions + output schema
   │       user   = [question paper images] + [script page images]
-  │       → returns: transcription, criterion scores, total, strengths,
-  │         areas to improve, annotated errors, teacher-facing comments
-  ├─ c. Validate JSON (retry once on failure)
-  ├─ d. Save report row + render PDF → reports/{project_id}/{student}.pdf
-  └─ e. Set script status = done (or failed + error); UI updates live
+  │       → transcription, per-criterion scores, total, strengths,
+  │         areas to improve, error annotations, teacher comments
+  ├─ c. Validate JSON against the schema (retry once if invalid)
+  ├─ d. Save report row in D1 + write report file to reports/{projectId}/ in R2
+  └─ e. Set script status = done (or failed + reason). The UI updates
 ```
 
 Notes:
-- Use **prompt caching** on the rubric + question paper so each student's call is cheaper and faster.
-- Use **structured output / tool-use JSON schema** so every report has the same shape.
-- Keep the teacher in control: reports are marked "AI draft" and the teacher can edit scores/comments before exporting.
+- **Prompt caching** on the rubric and question paper makes the 2nd to 30th student cheaper and faster.
+- **Structured output** (tool / JSON schema) gives every report the same shape.
+- Reports are labelled "AI draft". The teacher can adjust scores and comments before printing.
+- Model: Claude Sonnet for cost-effective batch marking, or Claude Opus for the best handwriting reading and judgement. The model is a config setting, so it's easy to switch after the pilot.
 
 ---
 
 ## 6. Inputs needed from you
 
-### Must-have (I can't build the marking step without these)
-1. **The marking rubric / instructions from your Cowork chats.** This session cannot see your Cowork conversations. Paste the final agreed version here (or export it as a file). It should cover:
-   - criteria and band descriptors (e.g. Content, Organisation, Language/Vocabulary, Grammar, Mechanics)
-   - marks per criterion and total
-   - level/syllabus (e.g. PSLE / O-Level / UPSR / SPM / IGCSE…) and language
-   - the exact report layout you want per student (sections, tone, length)
-   - anything special: word-count penalties, off-topic rules, error-code annotations
-2. **1–3 sample scripts with your own marks** (photos + your score/comments). Used to check that Claude's marking matches yours.
-3. **Anthropic API key** (console.anthropic.com), stored as an environment secret, never in the repo.
-4. **Supabase project** (free): URL + anon key + service-role key.
+### Must-have
+1. **The marking rubric from your Cowork chats.** I can't see Cowork conversations from here: they live in the Claude desktop app and aren't shared with this coding session. Copy the final agreed version into a message, or save it as `docs/rubric.md` in the repo. It should include:
+   - criteria and band descriptors (e.g. Content, Organisation, Language, Grammar, Mechanics)
+   - marks per criterion and the total
+   - exam level/syllabus and the language of instruction
+   - the exact report layout per student (sections, tone, length, whether comments are for the teacher or for the student)
+   - special rules (word-count limits, off-topic handling, error codes such as `SP` for spelling)
+2. **2–3 sample scripts you've already marked**: photos plus your marks and comments. I use them to check that Claude's marking matches yours.
+3. **Anthropic API key** from console.anthropic.com. You'll store it yourself with `wrangler secret put ANTHROPIC_API_KEY`. Never paste it in chat or commit it.
+4. **Cloudflare details**:
+   - Account ID (Cloudflare dashboard → Workers & Pages → right sidebar)
+   - An **API token** with *Workers Scripts: Edit*, *D1: Edit*, *R2: Edit*, *Queues: Edit* permissions, added as GitHub repository secret `CLOUDFLARE_API_TOKEN` (with `CLOUDFLARE_ACCOUNT_ID`) so GitHub Actions can deploy
+   - Upgrade to Workers Paid if you want Queues (recommended)
+   - The domain or subdomain to use (e.g. `compo.yourschool.com`), or use the free `*.workers.dev` URL
+5. **Email sending** (only for auth option A with one-time codes): a sender such as Resend or Cloudflare Email Routing, plus its API key stored as a secret. Not needed if you choose passwords or Cloudflare Access.
 
 ### Decisions
-5. **Who can log in?** Only you, a fixed list of teachers, or a whole school? (Determines invite flow / admin page.)
-6. **Script grouping**: option A, B or C from §4.
-7. **Student identity**: type the name, read it from the script, or anonymous "Student 1…"?
-8. **Report format**: in-app view only, or also PDF / Word download? Should one project export as a ZIP?
-9. **Can teachers edit** AI marks before finalising? (Recommended: yes.)
-10. **Data/privacy**: student work is personal data. Confirm where data may be hosted (region) and how long images are kept (e.g. delete photos after 30 days, keep reports).
+6. **Login method**: A (own login page, one-time code), A (own login page, password), or B (Cloudflare Access).
+7. **Who can log in**: just you, a fixed list of teachers (send me the emails), or a school-wide admin who invites teachers?
+8. **Script grouping**: option A, B or C from §4.
+9. **Student names**: typed by the teacher, read from the script by Claude, or anonymous "Student 1…"?
+10. **Report output**: in-app view + print to PDF, or also a downloadable PDF/Word per student? A ZIP of the whole project?
+11. **Teacher editing** of AI marks before finalising (recommended: yes)?
+12. **Privacy and retention**: student work is personal data. How long should photos be kept (e.g. delete after 30 days, keep reports)? Any rules your school or ministry sets on where data is stored?
 
 ### Nice-to-have
-11. App name, logo, colours (otherwise I'll design a clean default).
-12. Expected volume (teachers × scripts per month), which helps estimate API cost.
+13. App name, logo and colours (otherwise I'll design a clean default).
+14. Expected volume (teachers × scripts per month), so I can estimate Claude API cost.
 
 ---
 
-## 7. Build workflow (how I'd build it)
+## 7. Build workflow
 
-| Phase | Deliverable | Done when |
-|---|---|---|
-| **0. Setup** | Next.js + TS + Tailwind scaffold, Supabase project, env secrets, CI (lint/typecheck/test) | App deploys to a preview URL |
-| **1. Auth** | `/login`, invite-only users, route protection, logout | Unknown emails can't get in |
-| **2. Data + storage** | SQL migrations for tables above, RLS policies, private buckets | Teacher A can't see Teacher B's data (tested) |
-| **3. Landing page** | Projects grid with title + composition count, **New** button, empty state | Matches §1 on phone and desktop |
-| **4. Input page** | Existing/new project selector, title field, question-paper + per-student script capture, client compression, upload progress, validation | Can submit a 30-student batch from a phone |
-| **5. Marking engine** | Rubric prompt (from your input), Claude call with images, JSON schema, retries, job queue, status updates | Sample scripts marked within agreed tolerance of your marks |
-| **6. Reports** | Project page with live statuses, report view, teacher edit, PDF export, folder storage | Each student has a report in the project folder |
-| **7. PWA polish** | Manifest, icons, service worker, install prompt, offline shell, "upload resumes when back online" | Installs on iOS/Android home screen |
-| **8. Hardening** | Error states, rate limits, cost guard, data-retention job, accessibility pass, end-to-end tests (Playwright) | Full flow passes E2E test |
-| **9. Pilot** | You mark one real class; compare with your own marks; tune rubric prompt | You're happy with accuracy |
+Each phase is its own pull request, so you can review and test it on a preview URL before it goes live.
 
-Each phase goes in on its own branch/PR so you can review and test as it lands.
+| Phase | Deliverable | Done when | Needs from you |
+|---|---|---|---|
+| **0. Setup** | Vite + React + TS + Tailwind, Hono Worker, `wrangler.toml` with D1/R2/Queue bindings, lint/typecheck/test CI, GitHub Action deploy | "Hello" page live on your workers.dev URL | #4 |
+| **1. Auth** | `/login`, allow-list, sessions, logout, every route protected | An email not on the list can't get in | #5, #6, #7 |
+| **2. Data + storage** | D1 migrations, R2 bucket, access checks in every API route | Teacher A can't see Teacher B's projects (tested) | — |
+| **3. Landing page** | Project cards (title + composition count), **New** button at top, empty state | Matches §1 on phone and desktop | #13 |
+| **4. Input page** | Existing/new project selector, title, question paper + per-student script capture, compression, upload progress, validation | A 30-student batch can be submitted from a phone | #8, #9 |
+| **5. Marking engine** | Rubric prompt, Claude call with images, JSON schema, Queue consumer, retries, status updates | Sample scripts land within an agreed tolerance of your own marks | #1, #2, #3 |
+| **6. Reports + folders** | Project page with live status, report view, teacher edits, print/PDF, files in `reports/{projectId}/` | Each student has a report in the project folder | #10, #11 |
+| **7. PWA polish** | Manifest, icons, service worker, install prompt, offline shell, uploads resume after a dropped connection | Installs on iOS and Android home screens | — |
+| **8. Hardening** | Error states, rate limits, monthly cost cap, photo-retention cron job, accessibility pass, Playwright end-to-end tests | The full flow passes end-to-end tests | #12, #14 |
+| **9. Pilot** | You mark one real class with CompoAI and compare with your own marks; I tune the rubric prompt | You're happy with the accuracy | Your feedback |
 
 ---
 
@@ -174,22 +196,32 @@ Each phase goes in on its own branch/PR so you can review and test as it lands.
 
 ```
 compoai/
-├─ app/
-│  ├─ login/page.tsx
-│  ├─ (app)/page.tsx                 # projects landing
-│  ├─ (app)/new/page.tsx             # input page
-│  ├─ (app)/projects/[id]/page.tsx   # reports list
-│  ├─ (app)/reports/[id]/page.tsx    # single report
-│  └─ api/submissions/route.ts
-├─ lib/
-│  ├─ supabase/                      # client/server helpers
-│  ├─ marking/
-│  │  ├─ rubric.md                   # ← your Cowork rubric goes here
-│  │  ├─ prompt.ts                   # builds Claude request
-│  │  ├─ schema.ts                   # report JSON schema
-│  │  └─ mark-script.ts              # worker logic
-│  └─ pdf/render-report.tsx
-├─ supabase/migrations/*.sql
-├─ public/manifest.webmanifest, icons/
+├─ web/                              # React PWA (Vite)
+│  ├─ src/pages/Login.tsx
+│  ├─ src/pages/Projects.tsx         # landing
+│  ├─ src/pages/NewSubmission.tsx    # input page
+│  ├─ src/pages/Project.tsx          # reports list
+│  ├─ src/pages/Report.tsx           # single report (printable)
+│  └─ src/lib/compress-image.ts
+├─ worker/                           # Cloudflare Worker (Hono)
+│  ├─ src/index.ts                   # routes + static assets
+│  ├─ src/auth.ts
+│  ├─ src/routes/projects.ts
+│  ├─ src/routes/submissions.ts
+│  ├─ src/queue/mark-script.ts       # Queue consumer → Claude
+│  └─ src/marking/
+│     ├─ rubric.md                   # ← your Cowork rubric goes here
+│     ├─ prompt.ts
+│     └─ schema.ts                   # report JSON schema
+├─ migrations/*.sql                  # D1
+├─ wrangler.toml
+├─ .github/workflows/deploy.yml
 └─ tests/ (unit + e2e)
 ```
+
+---
+
+## 9. Rough running costs
+
+- **Cloudflare**: free tier, or about US$5/month on Workers Paid (needed for Queues).
+- **Claude API**: billed per script, based on the number of photo pages and the length of the report. I'll measure the real cost per script on your samples in Phase 5 and give you a per-class figure before the pilot.
