@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { api, scriptPageUrl, type ScriptDetail } from "../api";
+import { api, scriptPageUrl, type ReportVersion, type ScriptDetail } from "../api";
 import { Avatar, Chip } from "../components/StudentBits";
 import { canvasesToPdf, coordinateUnit, loadImage, renderScript, type Scores } from "../lib/annotate";
 
@@ -14,12 +14,19 @@ export function ScriptReport() {
   const [pages, setPages] = useState<HTMLCanvasElement[] | null>(null);
   const [pageError, setPageError] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [versions, setVersions] = useState<ReportVersion[]>([]);
+  /** null = the current (latest) report. */
+  const [version, setVersion] = useState<string | null>(null);
 
   useEffect(() => {
     setData(null);
     setPages(null);
-    api.script(id).then(setData, (e: Error) => setError(e.message));
+    api.script(id, version ?? undefined).then(setData, (e: Error) => setError(e.message));
+  }, [id, version]);
+  useEffect(() => {
+    api.versions(id).then(setVersions, () => setVersions([]));
   }, [id]);
+  const viewingOld = version !== null && !versions.find((v) => v.version === version)?.current;
 
   const s = data?.script;
   const report = data?.marking?.report;
@@ -133,6 +140,14 @@ export function ScriptReport() {
 
           {report && scores && (
             <>
+              {versions.length > 1 && (
+                <VersionPicker versions={versions} selected={version} total={scores.content.outOf + scores.language.outOf} onSelect={setVersion} />
+              )}
+              {viewingOld && (
+                <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                  You're viewing an earlier version. The results page, approval and re-marking use the current version.
+                </p>
+              )}
               <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
                 <div className="flex items-baseline justify-between">
                   <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Score</h2>
@@ -162,7 +177,7 @@ export function ScriptReport() {
               </button>
               {pageError && <p className="mt-2 text-sm text-red-800">{pageError}</p>}
 
-              <button
+              {!viewingOld && <button
                 onClick={toggleApprove}
                 disabled={saving}
                 className={`mt-4 w-full rounded-2xl px-4 py-4 text-xl font-semibold shadow-sm disabled:opacity-60 ${
@@ -170,7 +185,7 @@ export function ScriptReport() {
                 }`}
               >
                 {s.approvedAt ? "✓ Approved · tap to undo" : "Approve"}
-              </button>
+              </button>}
 
               <Comments title={`Content (${scores.content.mark}/${scores.content.outOf})`} body={report.content.student_comment} />
               <Comments title={`Language (${scores.language.mark}/${scores.language.outOf})`} body={report.language.student_comment} />
@@ -239,7 +254,7 @@ export function ScriptReport() {
               </Details>
               <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-slate-400">AI draft{data?.marking?.model ? ` by ${data.marking.model}` : ""}. Check before sharing with pupils.</p>
-                {(s.status === "done" || s.status === "failed") && (
+                {!viewingOld && (s.status === "done" || s.status === "failed") && (
                   <button
                     onClick={remark}
                     disabled={saving}
@@ -248,7 +263,7 @@ export function ScriptReport() {
                     Re-mark
                   </button>
                 )}
-                {s.role === "owner" && s.status !== "marking" && (
+                {!viewingOld && s.role === "owner" && s.status !== "marking" && (
                   <button onClick={remove} className="rounded-lg px-3 py-1.5 text-sm font-medium text-red-800 ring-1 ring-red-200 hover:bg-red-50">
                     Delete
                   </button>
@@ -306,4 +321,48 @@ function CanvasView({ canvas, label }: { canvas: HTMLCanvasElement; label: strin
     el.replaceChildren(canvas);
   }, [canvas, label]);
   return <div ref={ref} />;
+}
+
+const versionTime = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const modelName = (m: string) =>
+  m.replace(/^claude-/, "").replace(/-(\d+)-(\d+)$/, " $1.$2").replace(/^./, (ch) => ch.toUpperCase()) || "Unknown model";
+
+/** Switch between this pupil's report versions (e.g. Haiku vs Sonnet). */
+function VersionPicker({
+  versions,
+  selected,
+  total,
+  onSelect,
+}: {
+  versions: ReportVersion[];
+  selected: string | null;
+  total: number;
+  onSelect: (v: string | null) => void;
+}) {
+  return (
+    <div className="mt-6">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Versions</h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {versions.map((v) => {
+          const active = selected === null ? v.current : selected === v.version;
+          return (
+            <button
+              key={v.version}
+              onClick={() => onSelect(v.current ? null : v.version)}
+              aria-pressed={active}
+              className={`rounded-xl px-3 py-2 text-left text-sm ring-1 ${active ? "bg-blue-900 text-white ring-blue-900" : "bg-white ring-slate-300 hover:ring-blue-300"}`}
+            >
+              <span className="block font-semibold">
+                {modelName(v.model)} · {v.content + v.language}/{total}
+              </span>
+              <span className={`block text-xs ${active ? "text-blue-100" : "text-slate-500"}`}>
+                C {v.content} · L {v.language} · {v.markedAt ? versionTime.format(new Date(v.markedAt)) : "earlier"}
+                {v.current ? " · current" : ""}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }

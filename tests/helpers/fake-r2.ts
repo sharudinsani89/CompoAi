@@ -20,6 +20,9 @@ export function fakeR2() {
         json: async () => JSON.parse(new TextDecoder().decode(o.body)),
       };
     },
+    async head(key: string) {
+      return store.has(key) ? { key } : null;
+    },
     async delete(keys: string | string[]) {
       for (const k of Array.isArray(keys) ? keys : [keys]) store.delete(k);
     },
