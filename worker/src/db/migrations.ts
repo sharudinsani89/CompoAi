@@ -66,4 +66,26 @@ export const MIGRATIONS: { id: string; statements: string[] }[] = [
       `CREATE INDEX IF NOT EXISTS idx_submissions_project ON submissions(project_id, created_at)`,
     ],
   },
+  {
+    id: "0003_marking",
+    statements: [
+      // Splitting: one Claude batch per submission sorts its pages into pupils.
+      `ALTER TABLE submissions ADD COLUMN batch_id TEXT`,
+      `ALTER TABLE submissions ADD COLUMN split_notes TEXT`,
+      `ALTER TABLE submissions ADD COLUMN error TEXT`,
+      `ALTER TABLE submissions ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0`,
+      `ALTER TABLE submissions ADD COLUMN updated_at TEXT`,
+      `ALTER TABLE submissions ADD COLUMN checked_at TEXT`,
+      // Marking: one Claude batch per script.
+      `ALTER TABLE scripts ADD COLUMN class_label TEXT`,
+      `ALTER TABLE scripts ADD COLUMN page_numbers TEXT NOT NULL DEFAULT '[]'`, // uploaded page numbers, reading order
+      `ALTER TABLE scripts ADD COLUMN split_confidence TEXT`,
+      `ALTER TABLE scripts ADD COLUMN batch_id TEXT`,
+      `ALTER TABLE scripts ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0`,
+      `ALTER TABLE scripts ADD COLUMN checked_at TEXT`,
+      `CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status)`,
+      `CREATE INDEX IF NOT EXISTS idx_scripts_status ON scripts(status)`,
+      `CREATE INDEX IF NOT EXISTS idx_scripts_submission ON scripts(submission_id)`,
+    ],
+  },
 ];

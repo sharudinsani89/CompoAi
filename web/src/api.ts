@@ -1,4 +1,4 @@
-export type Me = { username: string; anthropicKeyConfigured: boolean };
+export type Me = { username: string; anthropicKeyConfigured: boolean; markingConfigured: boolean };
 export type Guide = { id: string; name: string; levels: string; totalMarks: number; version: string };
 export type Project = { id: string; title: string; guideId: string | null; createdAt: string; compositionCount: number };
 export type Submission = {
@@ -9,6 +9,21 @@ export type Submission = {
   scriptPages: number;
   createdAt: string;
   submittedAt: string | null;
+  splitNotes: string | null;
+  error: string | null;
+  scripts: Script[];
+};
+export type Score = { mark: number; outOf: number; band: string };
+export type Script = {
+  id: string;
+  name: string;
+  classLabel: string | null;
+  pages: number[];
+  splitConfidence: "high" | "medium" | "low" | null;
+  status: "queued" | "marking" | "done" | "failed";
+  error: string | null;
+  scores: { content: Score; language: Score } | null;
+  total: number | null;
 };
 export type FileKind = "question" | "page";
 

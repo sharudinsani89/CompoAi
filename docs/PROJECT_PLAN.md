@@ -238,3 +238,5 @@ compoai/
 | Marking guides | Three: **P3/P4 composition** (20 marks), **P5/P6 continuous writing** (36 marks), **situational writing** (rubric to come). See `marking-guides/` |
 | Splitting scripts | **Claude splits** the uploaded pages into individual scripts and **reads each pupil's name** from the paper |
 | Cost controls | Prompt caching of guide + question paper; images resized on the phone; model chosen after pilot comparison against teacher marks |
+| Background marking | Free plan: **Cron Trigger every minute** + Claude **Message Batches** (no Queues). Claude reads photos through signed links. Results in minutes, up to an hour; batches cost half price |
+| Default model | `claude-haiku-5-5` (cheapest first), to be confirmed by calibration against the teacher's marks |

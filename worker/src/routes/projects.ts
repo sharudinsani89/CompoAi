@@ -76,6 +76,20 @@ type SubmissionRow = {
   page_keys: string;
   created_at: string;
   submitted_at: string | null;
+  split_notes: string | null;
+  error: string | null;
+};
+type ScriptRow = {
+  id: string;
+  submission_id: string;
+  student_label: string;
+  class_label: string | null;
+  page_numbers: string;
+  split_confidence: string | null;
+  status: string;
+  error: string | null;
+  scores: string | null;
+  total: number | null;
 };
 
 export const projects = new Hono<AppEnv>();
@@ -91,11 +105,35 @@ projects.get("/:id", async (c) => {
   const project = await getOwnedProject(c.env.DB, c.var.username, c.req.param("id"));
   if (!project) return c.json({ error: "Project not found" }, 404);
   const { results } = await c.env.DB.prepare(
-    `SELECT id, status, guide_id, question_paper_keys, page_keys, created_at, submitted_at
+    `SELECT id, status, guide_id, question_paper_keys, page_keys, created_at, submitted_at, split_notes, error
      FROM submissions WHERE project_id = ? AND owner = ? ORDER BY created_at DESC`,
   )
     .bind(project.id, c.var.username)
     .all<SubmissionRow>();
+  const scriptRows = await c.env.DB.prepare(
+    `SELECT s.id, s.submission_id, s.student_label, s.class_label, s.page_numbers, s.split_confidence, s.status, s.error,
+            r.scores, r.total
+     FROM scripts s LEFT JOIN reports r ON r.script_id = s.id
+     WHERE s.project_id = ? AND s.owner = ? ORDER BY s.created_at`,
+  )
+    .bind(project.id, c.var.username)
+    .all<ScriptRow>();
+  const scriptsBySubmission = new Map<string, unknown[]>();
+  for (const r of scriptRows.results) {
+    const list = scriptsBySubmission.get(r.submission_id) ?? [];
+    list.push({
+      id: r.id,
+      name: r.student_label,
+      classLabel: r.class_label,
+      pages: JSON.parse(r.page_numbers) as number[],
+      splitConfidence: r.split_confidence,
+      status: r.status,
+      error: r.error,
+      scores: r.scores ? JSON.parse(r.scores) : null,
+      total: r.total,
+    });
+    scriptsBySubmission.set(r.submission_id, list);
+  }
   const submissions = results.map((s) => ({
     id: s.id,
     status: s.status,
@@ -104,6 +142,9 @@ projects.get("/:id", async (c) => {
     scriptPages: (JSON.parse(s.page_keys) as string[]).length,
     createdAt: s.created_at,
     submittedAt: s.submitted_at,
+    splitNotes: s.split_notes,
+    error: s.error,
+    scripts: scriptsBySubmission.get(s.id) ?? [],
   }));
   return c.json({ project, submissions });
 });

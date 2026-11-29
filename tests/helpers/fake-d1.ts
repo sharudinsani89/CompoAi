@@ -19,8 +19,8 @@ class Stmt {
     return { results: this.db.prepare(this.sql).all(...this.params) as T[], success: true };
   }
   async run() {
-    this.db.prepare(this.sql).run(...this.params);
-    return { success: true, results: [] };
+    const r = this.db.prepare(this.sql).run(...this.params);
+    return { success: true, results: [], meta: { changes: Number(r.changes) } };
   }
 }
 

@@ -63,7 +63,8 @@ const load = (p: string): ImageSource => {
 const questionPages = manifest.questionPages.map(load);
 const pages = manifest.pages.map(load);
 
-const client = new Anthropic();
+// An explicit timeout is required: without one the SDK refuses non-streaming calls with a large max_tokens.
+const client = new Anthropic({ timeout: 15 * 60 * 1000 });
 const usageTotals = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
 function addUsage(u: Anthropic.Usage) {
   usageTotals.input += u.input_tokens;

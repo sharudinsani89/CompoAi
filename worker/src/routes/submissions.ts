@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { getGuide } from "../marking/guides";
+import { MAX_SPLIT_PAGES } from "../marking/pipeline";
 import type { AppEnv } from "../types";
 import { createProject, getOwnedProject } from "./projects";
 
@@ -111,6 +112,9 @@ submissions.post("/:id/submit", async (c) => {
   const expected = { question: Number(body.questionPages), page: Number(body.scriptPages) };
   if (!Number.isInteger(expected.question) || expected.question < 1) return c.json({ error: "Add the question paper." }, 400);
   if (!Number.isInteger(expected.page) || expected.page < 1) return c.json({ error: "Add the pupils' scripts." }, 400);
+  if (expected.page > MAX_SPLIT_PAGES) {
+    return c.json({ error: `Up to ${MAX_SPLIT_PAGES} script pages per upload. Split the class into two uploads.` }, 400);
+  }
 
   const listed = await c.env.FILES.list({ prefix: keyPrefix(sub.id), limit: 1000 });
   const keys = { question: [] as string[], page: [] as string[] };
@@ -126,11 +130,12 @@ submissions.post("/:id/submit", async (c) => {
     }
   }
 
+  const now = new Date().toISOString();
   await c.env.DB.prepare(
-    `UPDATE submissions SET question_paper_keys = ?, page_keys = ?, status = 'submitted', submitted_at = ?
+    `UPDATE submissions SET question_paper_keys = ?, page_keys = ?, status = 'submitted', submitted_at = ?, updated_at = ?
      WHERE id = ? AND owner = ? AND status = 'uploading'`,
   )
-    .bind(JSON.stringify(keys.question), JSON.stringify(keys.page), new Date().toISOString(), sub.id, sub.owner)
+    .bind(JSON.stringify(keys.question), JSON.stringify(keys.page), now, now, sub.id, sub.owner)
     .run();
   return c.json({ submission: { id: sub.id, projectId: sub.project_id, status: "submitted" } });
 });

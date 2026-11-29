@@ -4,26 +4,58 @@ _Last updated: 29 Nov 2026_
 
 ## Where things stand
 - Live at `compoai.maviseng.workers.dev` (Cloudflare Workers **free plan**, deployed from `main` via Cloudflare Git integration).
-- Done and merged: Phase 0 (scaffold), 1 (username/password login), 2–3 (D1 database, projects page), marking guides.
-- Phase 4 (input page + R2 uploads) is on branch `claude/lucid-sagan-u495gu`, PR #4. Merge it before testing uploads live.
-- **Phase 5 (marking) is next.** Decisions:
-  - Stay on the **free plan**: background marking via a **Cron Trigger every minute** (no Queues). Claude fetches photos through **short-lived signed URLs** served by the Worker (avoids base64 CPU cost on the free plan's 10 ms CPU limit).
-  - **Claude splits** uploaded pages into pupils and **reads names** from the paper (`buildSplitRequest`).
-  - Default model: **`claude-haiku-5-5`** (teacher's request: cheapest first). Compare with `claude-sonnet-5-5` / `claude-opus-5-5` if Haiku isn't close to the teacher's marks.
-  - Situational writing guide comes later.
+- Done and merged: Phase 0 (scaffold), 1 (login), 2–3 (D1, projects page), 4 (input page + R2 uploads), marking guides.
+- **Phase 5 (marking engine) is built** on branch `claude/bold-cori-y142sl` (draft PR). **Calibration has NOT been run yet** (see below).
+- Situational writing guide comes later. Phase 6 (report view, teacher edits, print) is next after calibration.
 
-## Calibration (do this first in a session that has `ANTHROPIC_API_KEY`)
-The teacher added `ANTHROPIC_API_KEY` as an environment variable on the "Compo Ai marker" environment. Check with `echo ${ANTHROPIC_API_KEY:+set}`.
+## How marking works (Phase 5)
+- A **Cron Trigger every minute** (`wrangler.jsonc` → `triggers.crons`) runs `runMarkingTick` (`worker/src/marking/pipeline.ts`).
+- Each tick only does quick work: it sends Claude **Message Batches** and checks on earlier ones. It never waits for Claude, so it
+  fits the free plan's CPU and run-time limits whatever they are for crons, and batches cost **50% less**. Trade-off: results
+  usually take a few minutes, occasionally up to an hour.
+- Flow: submission `submitted → splitting → split → done`; each pupil's script `queued → marking → done | failed`.
+  - Split: one batch per upload; Claude sorts pages into pupils and reads names (`buildSplitRequest`). Bad page numbers and
+    duplicates are dropped; left-over pages and low-confidence pupils go into `split_notes` (shown to the teacher as "Check: …").
+  - Mark: one batch per pupil (`buildMarkRequest`, guide + question paper are prompt-cached).
+  - Report JSON → R2 `reports/{projectId}/{scriptId}.json`; marks/bands/feedback summary → D1 `reports`.
+  - Errors (invalid JSON, cut off, mark out of range, Claude error, expired) retry up to 3 attempts; send failures from
+    rate limits/network don't use an attempt.
+- Claude fetches photos through **signed links** `/api/signed/<token>` (HMAC with `SESSION_SECRET`, valid 48 h because a batch
+  can wait up to 24 h).
+- Max **100 script pages per upload** (Claude's image limit for one split request).
+- Settings in `wrangler.jsonc` `vars`: `PUBLIC_URL`, `MARKING_MODEL` (default `claude-haiku-5-5`), `MARKING_EFFORT` (default `medium`).
+- Cloudflare dashboard needs the **`ANTHROPIC_API_KEY` secret** on the Worker, or the cron logs "Marking skipped".
 
-Harness: `scripts/calibrate.ts` (shared prompt/schema code in `worker/src/marking/`).
+## Calibration (still to do: needs `ANTHROPIC_API_KEY` in the session)
+The previous session could not run it: the `ANTHROPIC_API_KEY` env var on the "Compo Ai marker" environment is only loaded
+when a session **starts**, and it wasn't present in that session's shell. Start a **new** session on that environment and check
+`echo ${ANTHROPIC_API_KEY:+set}` first. (Network secrets can't be used for api.anthropic.com.)
 
 ```bash
 npx tsx scripts/calibrate.ts <folder>/manifest.json --model claude-haiku-5-5 --effort medium
+npx tsx scripts/calibrate.ts <folder>/manifest.json --model claude-sonnet-5-5 --effort medium   # only if Haiku isn't close
 ```
 
-Sample set (photos are pupils' work, so they are NOT in the repo; the teacher re-attaches them in chat):
-- Question: P5 continuous writing, "at least 150 words about being honest", pictures: wallet with money, exam answer sheet, broken skateboard; one or more pictures.
-- Pupil A: 3 pages. Teacher marks **C 14 / L 14** (28/36).
-- Pupil B: 4 pages. Teacher marks **C 14 / L 12** (26/36).
+(Fixed: the script now sets an explicit SDK timeout. Without it the SDK refuses non-streaming calls with `max_tokens: 32000`.)
+
+Sample set (photos are pupils' work, NOT in the repo; the teacher re-attaches them in chat):
+- Question: P5 continuous writing, "at least 150 words about being honest"; pictures: wallet with money, exam answer sheet, broken skateboard.
+- Pupil A **Alishah**: 3 pages. Teacher marks **C 14 / L 14** (28/36). **Photos still needed** (not attached last time).
+- Pupil B **Genevieve**: 4 pages. Teacher marks **C 14 / L 12** (26/36). If attached in the same order as last time
+  (images 1–4 = her P4, P3, P2, P1, then the question paper as image 5), the expected page order is `[4, 3, 2, 1]`.
+- Shuffle the pages of both pupils together in `pages` to test the split as well, e.g.:
+
+```json
+{
+  "guide": "p5-p6-continuous-writing",
+  "questionPages": ["question.jpg"],
+  "pages": ["g-p4.jpg", "a-p2.jpg", "g-p3.jpg", "a-p1.jpg", "g-p2.jpg", "a-p3.jpg", "g-p1.jpg"],
+  "expected": [
+    { "name": "Alishah", "pages": [4, 2, 6], "content": 14, "language": 14 },
+    { "name": "Genevieve", "pages": [7, 5, 3, 1], "content": 14, "language": 12 }
+  ]
+}
+```
+
 - Photos carry the teacher's red-pen marks; the marking prompt tells the model to ignore them.
-- Use a manifest like `scripts/calibrate.ts` describes, with pages in a mixed upload order, to test the split as well.
+- After calibrating, set `MARKING_MODEL` in `wrangler.jsonc` to the chosen model and record the result here.
