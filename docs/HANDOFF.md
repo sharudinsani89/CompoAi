@@ -26,6 +26,18 @@ _Last updated: 29 Nov 2026_
 - Settings in `wrangler.jsonc` `vars`: `PUBLIC_URL`, `MARKING_MODEL` (default `claude-haiku-5-5`), `MARKING_EFFORT` (default `medium`).
 - Cloudflare dashboard needs the **`ANTHROPIC_API_KEY` secret** on the Worker, or the cron logs "Marking skipped".
 
+## Review screens and annotated PDF (Phase 6, first cut)
+- `/projects/:id` is the **Results** page: class switcher, then To Review / In Progress (queue, incl. uploads being sorted) /
+  Needs Attention / Approved, plus the raw uploads.
+- `/scripts/:id` is the **report**: score card with bars, summary, Approve (toggle), "Print: Annotated Script (PDF)", pupil comments,
+  next steps, and teacher-only details (corrections, good language, marker's reasoning, transcript).
+- The annotated script is drawn **in the browser** (`web/src/lib/annotate.ts`) from the photos plus the report: each correction (red),
+  optional refinement and content gap (orange) has `locations` boxes (thousandths of the photo) from Claude. Short boxes become
+  underlines; tall boxes become margin brackets. Notes without a location go under "Also look at". The PDF is built with pdf-lib
+  (loaded only on print); on phones it opens the share sheet.
+- **Check during calibration how accurately the model places the boxes.** If Haiku's placement is poor, that's another reason to try Sonnet.
+- Not built yet: teacher editing of marks/comments, a project-wide PDF/ZIP.
+
 ## Calibration (still to do: needs `ANTHROPIC_API_KEY` in the session)
 The previous session could not run it: the `ANTHROPIC_API_KEY` env var on the "Compo Ai marker" environment is only loaded
 when a session **starts**, and it wasn't present in that session's shell. Start a **new** session on that environment and check

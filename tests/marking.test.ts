@@ -70,12 +70,25 @@ class FakeBatches implements BatchClient {
 
 const report = (name: string, content: number, language: number): MarkingReport => ({
   pupil_name: name,
+  summary: "A complete story held back by tense slips.",
   provisional_note: null,
   transcript: [{ ref: "P1 L1", text: "Once upon a time", annotation_ids: [] }],
-  content: { mark: content, band: "B3", reason: "r", theme_and_requirements: "t", picture_use: "wallet", strengths: [], gaps: [] },
-  language: { mark: language, band: "B3", reason: "r" },
+  content: { mark: content, band: "B3", reason: "r", student_comment: "Good plot.", theme_and_requirements: "t", picture_use: "wallet", strengths: [], gaps: [] },
+  language: { mark: language, band: "B3", reason: "r", student_comment: "Watch tenses." },
   positives: [],
-  corrections: [],
+  corrections: [
+    {
+      id: "E01",
+      refs: ["P1 L2"],
+      original: "walk",
+      correction: "walked",
+      category: "tense",
+      severity: "M",
+      effect: "e",
+      student_note: "'walk' → 'walked'.",
+      locations: [{ page: 1, x0: 100, y0: 200, x1: 300, y1: 230 }],
+    },
+  ],
   optional_refinements: [],
   uncertain_readings: [],
   feedback: { does_well: "Clear plot.", priorities: ["Check tenses."], suggested_wording: null },
@@ -110,7 +123,7 @@ type Detail = {
     status: string;
     splitNotes: string | null;
     error: string | null;
-    scripts: { id: string; name: string; pages: number[]; status: string; total: number | null; error: string | null; scores: { content: { mark: number } } | null }[];
+    scripts: { id: string; name: string; pages: number[]; status: string; total: number | null; error: string | null; scores: { content: { mark: number } } | null; approved?: boolean; summary?: string | null }[];
   }[];
 };
 const detail = async (projectId: string) => (await (await call("GET", `/projects/${projectId}`)).json()) as Detail;
@@ -174,12 +187,27 @@ describe("marking pipeline", () => {
       ["Genevieve", "done", 25, 13],
     ]);
 
-    // The full report is available to the owner only.
+    // The full report, page photos and approval are available to the owner only.
     const sid = d.submissions[0].scripts[0].id;
-    const res = await call("GET", `/scripts/${sid}/report`);
+    const res = await call("GET", `/scripts/${sid}`);
     expect(res.status).toBe(200);
-    expect(((await res.json()) as { report: MarkingReport; model: string }).report.content.mark).toBe(14);
-    expect((await call("GET", `/scripts/${sid}/report`, undefined, "bob")).status).toBe(404);
+    const body = (await res.json()) as {
+      script: { name: string; pageCount: number; uploadedPages: number[]; guide: { totalMarks: number }; approvedAt: string | null };
+      marking: { report: MarkingReport; model: string };
+    };
+    expect(body.script).toMatchObject({ name: "Alishah", pageCount: 3, uploadedPages: [6, 2, 5], guide: { totalMarks: 36 }, approvedAt: null });
+    expect(body.marking.report.content.mark).toBe(14);
+    expect(body.marking.report.corrections[0].locations[0]).toEqual({ page: 1, x0: 100, y0: 200, x1: 300, y1: 230 });
+    expect(body.marking.model).toBe("claude-haiku-5-5");
+
+    const page1 = await call("GET", `/scripts/${sid}/pages/1`); // reading order: uploaded page 6
+    expect(new Uint8Array(await page1.arrayBuffer())).toEqual(new Uint8Array([0xff, 0xd8, 6]));
+    expect((await call("GET", `/scripts/${sid}/pages/4`)).status).toBe(404);
+
+    expect((await call("POST", `/scripts/${sid}/approve`, { approved: true }, "bob")).status).toBe(404);
+    expect((await call("POST", `/scripts/${sid}/approve`, { approved: true })).status).toBe(200);
+    expect((await detail(projectId)).submissions[0].scripts[0]).toMatchObject({ approved: true, summary: expect.stringMatching(/complete story/) });
+    for (const path of [`/scripts/${sid}`, `/scripts/${sid}/pages/1`]) expect((await call("GET", path, undefined, "bob")).status).toBe(404);
   });
 
   it("retries bad or failed results, then gives up after the attempt limit", async () => {

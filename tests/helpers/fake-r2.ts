@@ -13,7 +13,11 @@ export function fakeR2() {
     async get(key: string) {
       const o = store.get(key);
       if (!o) return null;
-      return { body: new Blob([o.body as BlobPart]).stream(), httpMetadata: { contentType: o.contentType } };
+      return {
+        body: new Blob([o.body as BlobPart]).stream(),
+        httpMetadata: { contentType: o.contentType },
+        text: async () => new TextDecoder().decode(o.body),
+      };
     },
     async delete(keys: string | string[]) {
       for (const k of Array.isArray(keys) ? keys : [keys]) store.delete(k);

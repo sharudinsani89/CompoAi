@@ -48,6 +48,14 @@ Output rules:
 - Use annotation IDs exactly as the guide defines: L+NN positive, ENN confirmed error, CNN content gap, ONN optional, UNN uncertain.
 - The photos may contain a teacher's handwritten marks (often red pen: ticks, "sp", "exp", "?", underlines, circles). These are NOT the pupil's writing. Ignore them completely: do not let them decide what counts as an error, and do not mention them.
 - Be concise in explanations; completeness of the correction log matters more than long prose.
+- Annotated script: every correction (E), optional refinement (O) and content gap (C) is drawn on the photos as a numbered margin note.
+  - student_note: the margin note itself, one short sentence to the pupil, as a teacher would write it.
+  - locations: where those words are on the photo. page = script page number (1 = P1). The box is in thousandths of that photo's
+    width and height: (0,0) top-left, (1000,1000) bottom-right. Box the pupil's exact words tightly, on one line where possible.
+    For a point about a whole sentence or passage (most content gaps), box the whole passage. A repeated error gets one box per
+    occurrence. Use an empty list only if you cannot find the words on the photo.
+- summary, content.student_comment and language.student_comment are what the teacher and pupil read first: specific, quoting
+  the pupil's writing, no jargon such as band numbers or annotation IDs.
 
 <marking_guide name="${guide.name}">
 ${guide.text}

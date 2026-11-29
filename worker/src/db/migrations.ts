@@ -88,4 +88,12 @@ export const MIGRATIONS: { id: string; statements: string[] }[] = [
       `CREATE INDEX IF NOT EXISTS idx_scripts_submission ON scripts(submission_id)`,
     ],
   },
+  {
+    id: "0004_review",
+    statements: [
+      // Set when the teacher approves the AI draft.
+      `ALTER TABLE reports ADD COLUMN approved_at TEXT`,
+      `ALTER TABLE reports ADD COLUMN summary TEXT`,
+    ],
+  },
 ];

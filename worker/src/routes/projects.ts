@@ -90,6 +90,8 @@ type ScriptRow = {
   error: string | null;
   scores: string | null;
   total: number | null;
+  summary: string | null;
+  approved_at: string | null;
 };
 
 export const projects = new Hono<AppEnv>();
@@ -112,7 +114,7 @@ projects.get("/:id", async (c) => {
     .all<SubmissionRow>();
   const scriptRows = await c.env.DB.prepare(
     `SELECT s.id, s.submission_id, s.student_label, s.class_label, s.page_numbers, s.split_confidence, s.status, s.error,
-            r.scores, r.total
+            r.scores, r.total, r.summary, r.approved_at
      FROM scripts s LEFT JOIN reports r ON r.script_id = s.id
      WHERE s.project_id = ? AND s.owner = ? ORDER BY s.created_at`,
   )
@@ -131,6 +133,8 @@ projects.get("/:id", async (c) => {
       error: r.error,
       scores: r.scores ? JSON.parse(r.scores) : null,
       total: r.total,
+      summary: r.summary,
+      approved: Boolean(r.approved_at),
     });
     scriptsBySubmission.set(r.submission_id, list);
   }

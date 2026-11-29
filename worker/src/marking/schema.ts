@@ -19,8 +19,25 @@ export type SplitResult = z.infer<typeof SplitResult>;
 // ---- Step 2: mark one pupil's script ----
 const Ref = z.string().describe('Location such as "P1 L3" (page and line) or "P2 L8a"');
 
+/** Where an annotation sits on the photo, so it can be drawn on the annotated script. */
+export const PhotoLocation = z.object({
+  page: z.number().int().describe("Script page number: 1 = the first script page (P1)"),
+  x0: z.number().int().describe("Left edge of the box, in thousandths of the photo's width (0 = left edge, 1000 = right edge)"),
+  y0: z.number().int().describe("Top edge, in thousandths of the photo's height (0 = top, 1000 = bottom)"),
+  x1: z.number().int().describe("Right edge, thousandths of width"),
+  y1: z.number().int().describe("Bottom edge, thousandths of height"),
+});
+export type PhotoLocation = z.infer<typeof PhotoLocation>;
+const Locations = z
+  .array(PhotoLocation)
+  .describe("Box around the pupil's words on the photo; one per occurrence. Empty only if the words can't be found on the photo");
+const StudentNote = z
+  .string()
+  .describe("One short margin note to the pupil: quote their words, give the fix, add the reason if it helps. E.g. 'the government is trying their best' → 'its best', since 'the government' is singular.");
+
 export const MarkingReport = z.object({
   pupil_name: z.string().nullable(),
+  summary: z.string().describe("One or two sentences for the teacher: the script's main strengths and what holds it back"),
   provisional_note: z.string().nullable().describe("Why the assessment is provisional (missing or unreadable material), or null"),
   transcript: z
     .array(z.object({ ref: Ref, text: z.string().describe("Pupil's final wording on this line, cancelled words excluded"), annotation_ids: z.array(z.string()) }))
@@ -29,17 +46,28 @@ export const MarkingReport = z.object({
     mark: z.number().int(),
     band: z.string(),
     reason: z.string(),
+    student_comment: z.string().describe("Content comment for the pupil, 50–110 words, second person, specific, quoting their writing"),
     theme_and_requirements: z.string(),
     picture_use: z.string(),
     strengths: z.array(z.object({ ref: Ref, point: z.string() })),
     gaps: z.array(
-      z.object({ id: z.string().describe("C01, C02…"), ref: Ref, achieved: z.string(), missing: z.string(), why_it_matters: z.string(), feasible_revision: z.string() }),
+      z.object({
+        id: z.string().describe("C01, C02…"),
+        ref: Ref,
+        achieved: z.string(),
+        missing: z.string(),
+        why_it_matters: z.string(),
+        feasible_revision: z.string(),
+        student_note: StudentNote,
+        locations: Locations,
+      }),
     ),
   }),
   language: z.object({
     mark: z.number().int(),
     band: z.string(),
     reason: z.string().describe("Why this band fits better than the adjacent bands, with evidence"),
+    student_comment: z.string().describe("Language comment for the pupil, 50–110 words, second person, specific, quoting their writing"),
   }),
   positives: z.array(
     z.object({
@@ -60,9 +88,13 @@ export const MarkingReport = z.object({
       category: z.string(),
       severity: z.enum(["M", "S"]),
       effect: z.string(),
+      student_note: StudentNote,
+      locations: Locations,
     }),
   ),
-  optional_refinements: z.array(z.object({ id: z.string().describe("O01…"), ref: Ref, original: z.string(), suggestion: z.string() })),
+  optional_refinements: z.array(
+    z.object({ id: z.string().describe("O01…"), ref: Ref, original: z.string(), suggestion: z.string(), student_note: StudentNote, locations: Locations }),
+  ),
   uncertain_readings: z.array(
     z.object({ id: z.string().describe("U01…"), ref: Ref, possible_readings: z.array(z.string()), could_affect_assessment: z.boolean() }),
   ),

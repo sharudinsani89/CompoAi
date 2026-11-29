@@ -1,0 +1,269 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router";
+import { api, scriptPageUrl, type ScriptDetail } from "../api";
+import { Avatar, Chip } from "../components/StudentBits";
+import { canvasesToPdf, loadImage, renderScript, type Scores } from "../lib/annotate";
+
+/** One pupil's marked composition: score card, approval, annotated pages and full comments. */
+export function ScriptReport() {
+  const { id = "" } = useParams();
+  const [data, setData] = useState<ScriptDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [pages, setPages] = useState<HTMLCanvasElement[] | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
+
+  useEffect(() => {
+    setData(null);
+    setPages(null);
+    api.script(id).then(setData, (e: Error) => setError(e.message));
+  }, [id]);
+
+  const s = data?.script;
+  const report = data?.marking?.report;
+  const [c, l] = s?.guide?.components ?? [];
+  const scores: Scores | null =
+    report && s?.guide && c && l
+      ? { guideName: s.guide.name, content: { mark: report.content.mark, outOf: c.marks }, language: { mark: report.language.mark, outOf: l.marks } }
+      : null;
+
+  // Draw the annotated pages once the report and photos are here.
+  useEffect(() => {
+    if (!s || !report || !scores) return;
+    let cancelled = false;
+    Promise.all(Array.from({ length: s.pageCount }, (_, i) => loadImage(scriptPageUrl(s.id, i + 1))))
+      .then((photos) => {
+        if (!cancelled) setPages(renderScript({ photos, report, scores }));
+      })
+      .catch((e: Error) => !cancelled && setPageError(e.message));
+    return () => {
+      cancelled = true;
+    };
+  }, [s?.id, report]);
+
+  async function toggleApprove() {
+    if (!s) return;
+    setSaving(true);
+    try {
+      const { approved } = await api.approve(s.id, !s.approvedAt);
+      setData((d) => d && { ...d, script: { ...d.script, approvedAt: approved ? new Date().toISOString() : null } });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function downloadPdf() {
+    if (!pages || !s) return;
+    setPdfBusy(true);
+    try {
+      const title = `${s.projectTitle} - ${s.name} (annotated)`;
+      const blob = await canvasesToPdf(pages, title);
+      const file = new File([blob], `${title.replace(/[\\/:*?"<>|]+/g, " ")}.pdf`, { type: "application/pdf" });
+      // Phones: open the share sheet (print, save to Files, send). Elsewhere: download.
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title }).catch(() => {});
+      } else {
+        const url = URL.createObjectURL(file);
+        const a = Object.assign(document.createElement("a"), { href: url, download: file.name });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      }
+    } catch (e) {
+      setPageError((e as Error).message);
+    } finally {
+      setPdfBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Link to={s ? `/projects/${s.projectId}` : "/"} className="text-sm font-medium text-blue-900 hover:underline">← Results</Link>
+      {error && <p role="alert" className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-red-800">{error}</p>}
+      {!data && !error && <p className="mt-8 text-slate-500">Loading…</p>}
+
+      {s && (
+        <div className="mx-auto max-w-2xl">
+          <header className="mt-4 flex items-start gap-4">
+            <Avatar name={s.name} tone={s.approvedAt ? "emerald" : "amber"} size="lg" />
+            <div className="min-w-0">
+              <h1 className="text-3xl font-bold">{s.name}</h1>
+              <p className="mt-1 text-slate-600">
+                {s.guide?.name ?? "Composition"} · {s.projectTitle}
+                {s.classLabel && !s.projectTitle.includes(s.classLabel) && ` · ${s.classLabel}`}
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Chip kind={s.status !== "done" ? (s.status === "failed" ? "failed" : s.status === "marking" ? "marking" : "queued") : s.approvedAt ? "approved" : "review"} />
+                {s.splitConfidence === "low" && <span className="text-sm text-amber-800">Check the name and pages (uploaded pages {s.uploadedPages.join(", ")})</span>}
+              </div>
+            </div>
+          </header>
+
+          {!report && (
+            <p className="mt-8 rounded-xl bg-white p-6 text-slate-700 ring-1 ring-slate-200">
+              {s.status === "failed" ? `Marking failed: ${s.error ?? "unknown error"}` : "This script hasn't been marked yet. Check back in a few minutes."}
+            </p>
+          )}
+
+          {report && scores && (
+            <>
+              <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+                <div className="flex items-baseline justify-between">
+                  <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Score</h2>
+                  <p className="text-5xl font-bold tabular-nums">
+                    {scores.content.mark + scores.language.mark}
+                    <span className="text-2xl font-medium text-slate-500">/{scores.content.outOf + scores.language.outOf}</span>
+                  </p>
+                </div>
+                <Bar label="Content" mark={scores.content.mark} outOf={scores.content.outOf} band={report.content.band} />
+                <Bar label="Language" mark={scores.language.mark} outOf={scores.language.outOf} band={report.language.band} />
+                <p className="mt-5 border-t border-slate-100 pt-4 text-lg leading-relaxed">{report.summary}</p>
+                {report.provisional_note && (
+                  <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Provisional: {report.provisional_note}</p>
+                )}
+              </section>
+
+              <button
+                onClick={downloadPdf}
+                disabled={!pages || pdfBusy}
+                className="mt-4 flex w-full items-center justify-between rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200 hover:ring-blue-300 disabled:opacity-60"
+              >
+                <span className="flex items-center gap-3 text-lg font-semibold">
+                  <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-50 text-red-700">⎙</span>
+                  {pdfBusy ? "Preparing PDF…" : pages ? "Print: Annotated Script (PDF)" : "Drawing annotated pages…"}
+                </span>
+                <span aria-hidden className="text-slate-400">›</span>
+              </button>
+              {pageError && <p className="mt-2 text-sm text-red-800">{pageError}</p>}
+
+              <button
+                onClick={toggleApprove}
+                disabled={saving}
+                className={`mt-4 w-full rounded-2xl px-4 py-4 text-xl font-semibold shadow-sm disabled:opacity-60 ${
+                  s.approvedAt ? "bg-white text-emerald-800 ring-1 ring-emerald-300" : "bg-emerald-500 text-white hover:bg-emerald-600"
+                }`}
+              >
+                {s.approvedAt ? "✓ Approved · tap to undo" : "Approve"}
+              </button>
+
+              <Comments title={`Content (${scores.content.mark}/${scores.content.outOf})`} body={report.content.student_comment} />
+              <Comments title={`Language (${scores.language.mark}/${scores.language.outOf})`} body={report.language.student_comment} />
+              {report.feedback.priorities.length > 0 && (
+                <section className="mt-6">
+                  <h2 className="text-lg font-semibold">Next steps</h2>
+                  <ol className="mt-2 list-decimal space-y-1 pl-6">
+                    {report.feedback.priorities.map((p, i) => <li key={i}>{p}</li>)}
+                  </ol>
+                </section>
+              )}
+
+              <section className="mt-8">
+                <h2 className="text-lg font-semibold">Annotated script</h2>
+                {!pages && !pageError && <p className="mt-2 text-slate-500">Drawing pages…</p>}
+                <div className="mt-3 space-y-4">
+                  {pages?.map((cv, i) => <CanvasView key={i} canvas={cv} label={`Annotated page ${i + 1}`} />)}
+                </div>
+              </section>
+
+              <Details title={`Corrections (${report.corrections.length})`}>
+                <table className="w-full text-left text-sm">
+                  <thead className="text-slate-500">
+                    <tr><th className="py-1 pr-2">Where</th><th className="py-1 pr-2">Original</th><th className="py-1 pr-2">Correction</th><th className="py-1">Type</th></tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {report.corrections.map((e) => (
+                      <tr key={e.id} className="align-top">
+                        <td className="py-1.5 pr-2 text-slate-500">{e.refs.join(", ")}</td>
+                        <td className="py-1.5 pr-2">{e.original}</td>
+                        <td className="py-1.5 pr-2 font-medium">{e.correction}</td>
+                        <td className="py-1.5">{e.category}{e.severity === "S" ? " (significant)" : ""}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </Details>
+              <Details title={`Good language (${report.positives.length})`}>
+                <ul className="space-y-2 text-sm">
+                  {report.positives.map((p) => (
+                    <li key={p.id}><span className="font-medium">“{p.quote}”</span> <span className="text-slate-500">({p.ref})</span> — {p.effect}</li>
+                  ))}
+                </ul>
+              </Details>
+              <Details title="Marker's reasoning (teacher only)">
+                <div className="space-y-3 text-sm">
+                  <p><strong>Content, {report.content.band}:</strong> {report.content.reason}</p>
+                  <p><strong>Pictures:</strong> {report.content.picture_use}</p>
+                  <p><strong>Language, {report.language.band}:</strong> {report.language.reason}</p>
+                  {report.uncertain_readings.length > 0 && (
+                    <div>
+                      <strong>Hard to read:</strong>
+                      <ul className="list-disc pl-5">
+                        {report.uncertain_readings.map((u) => <li key={u.id}>{u.ref}: {u.possible_readings.join(" / ")}</li>)}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </Details>
+              <Details title="Transcript">
+                <ol className="space-y-1 text-sm">
+                  {report.transcript.map((t, i) => (
+                    <li key={i}><span className="mr-2 text-slate-400">{t.ref}</span>{t.text}</li>
+                  ))}
+                </ol>
+              </Details>
+              <p className="mt-8 text-xs text-slate-400">AI draft{data?.marking?.model ? ` by ${data.marking.model}` : ""}. Check before sharing with pupils.</p>
+            </>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+function Bar({ label, mark, outOf, band }: { label: string; mark: number; outOf: number; band: string }) {
+  return (
+    <div className="mt-4">
+      <div className="flex justify-between text-lg">
+        <span>{label} <span className="text-sm text-slate-500">{band}</span></span>
+        <span className="tabular-nums text-slate-600">{mark}/{outOf}</span>
+      </div>
+      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
+        <div className="h-full rounded-full bg-blue-800" style={{ width: `${Math.max(0, Math.min(100, (mark / outOf) * 100))}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function Comments({ title, body }: { title: string; body: string }) {
+  return (
+    <section className="mt-6">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className="mt-1 leading-relaxed text-slate-800">{body}</p>
+    </section>
+  );
+}
+
+function Details({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="mt-4 rounded-xl bg-white p-4 ring-1 ring-slate-200">
+      <summary className="cursor-pointer font-semibold">{title}</summary>
+      <div className="mt-3 overflow-x-auto">{children}</div>
+    </details>
+  );
+}
+
+/** Shows a rendered canvas scaled to the page width. */
+function CanvasView({ canvas, label }: { canvas: HTMLCanvasElement; label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    canvas.className = "h-auto w-full rounded-lg ring-1 ring-slate-200";
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", label);
+    el.replaceChildren(canvas);
+  }, [canvas, label]);
+  return <div ref={ref} />;
+}

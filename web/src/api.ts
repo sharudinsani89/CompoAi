@@ -1,3 +1,6 @@
+import type { MarkingReport } from "../../worker/src/marking/schema";
+
+export type { MarkingReport };
 export type Me = { username: string; anthropicKeyConfigured: boolean; markingConfigured: boolean };
 export type Guide = { id: string; name: string; levels: string; totalMarks: number; version: string };
 export type Project = { id: string; title: string; guideId: string | null; createdAt: string; compositionCount: number };
@@ -24,6 +27,26 @@ export type Script = {
   error: string | null;
   scores: { content: Score; language: Score } | null;
   total: number | null;
+  summary: string | null;
+  approved: boolean;
+};
+export type ScriptDetail = {
+  script: {
+    id: string;
+    projectId: string;
+    projectTitle: string;
+    guide: { id: string; name: string; totalMarks: number; components: { name: string; marks: number }[] } | null;
+    name: string;
+    classLabel: string | null;
+    pageCount: number;
+    uploadedPages: number[];
+    splitConfidence: string | null;
+    status: Script["status"];
+    error: string | null;
+    approvedAt: string | null;
+    model: string | null;
+  };
+  marking: { model: string; markedAt: string; guideVersion: string; report: MarkingReport } | null;
 };
 export type FileKind = "question" | "page";
 
@@ -56,7 +79,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const fileUrl = (submissionId: string, kind: FileKind, index: number) =>
   `/api/submissions/${encodeURIComponent(submissionId)}/files/${kind}/${index}`;
 
+export const scriptPageUrl = (scriptId: string, n: number) => `/api/scripts/${encodeURIComponent(scriptId)}/pages/${n}`;
+
 export const api = {
+  script: (id: string) => request<ScriptDetail>(`/scripts/${encodeURIComponent(id)}`),
+  approve: (id: string, approved: boolean) =>
+    request<{ approved: boolean }>(`/scripts/${encodeURIComponent(id)}/approve`, { method: "POST", body: JSON.stringify({ approved }) }),
   me: () => request<Me>("/me"),
   login: (username: string, password: string) =>
     request<{ username: string }>("/login", { method: "POST", body: JSON.stringify({ username, password }) }),

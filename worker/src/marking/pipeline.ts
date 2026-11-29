@@ -399,10 +399,11 @@ async function applyMark(env: Env, cfg: MarkingConfig, script: ScriptRow, r: Bat
   await db.batch([
     db
       .prepare(
-        `INSERT INTO reports (id, script_id, project_id, owner, student_label, scores, total, feedback_md, file_key, model, rubric_version, created_at, updated_at)
-         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        `INSERT INTO reports (id, script_id, project_id, owner, student_label, scores, total, feedback_md, summary, file_key, model, rubric_version, created_at, updated_at)
+         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
          WHERE EXISTS (SELECT 1 FROM scripts WHERE id = ? AND status = 'marking' AND batch_id = ?)
          ON CONFLICT (script_id) DO UPDATE SET scores = excluded.scores, total = excluded.total, feedback_md = excluded.feedback_md,
+           summary = excluded.summary, approved_at = NULL,
            file_key = excluded.file_key, model = excluded.model, rubric_version = excluded.rubric_version,
            edited_by_teacher = 0, updated_at = excluded.updated_at`,
       )
@@ -415,6 +416,7 @@ async function applyMark(env: Env, cfg: MarkingConfig, script: ScriptRow, r: Bat
         JSON.stringify(scores),
         report.content.mark + report.language.mark,
         feedback,
+        report.summary,
         fileKey,
         cfg.model,
         guide.version,
