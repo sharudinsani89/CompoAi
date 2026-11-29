@@ -370,3 +370,67 @@ describe("re-mark", () => {
     expect((await detail(projectId)).submissions[0].scripts[0]).toMatchObject({ status: "done", total: 25 });
   });
 });
+
+describe("sharing and deleting", () => {
+  async function markedProject() {
+    const { id, projectId } = await submitUpload(2);
+    await tick();
+    fake.finish(fake.pending()[0][0], {
+      pupils: [
+        { name: "Ann", class: null, pages: [1], confidence: "high", evidence: "" },
+        { name: "Ben", class: null, pages: [2], confidence: "high", evidence: "" },
+      ],
+      unassigned_pages: [],
+      notes: "",
+    });
+    await tick();
+    for (const [bid] of fake.pending()) fake.finish(bid, report("X", 10, 10));
+    await tick();
+    const scripts = (await detail(projectId)).submissions[0].scripts;
+    return { id, projectId, scripts };
+  }
+
+  it("lets a teacher it's shared with view, approve and re-mark, but only the owner shares and deletes", async () => {
+    const { id, projectId, scripts } = await markedProject();
+    expect((await call("GET", `/projects/${projectId}`, undefined, "bob")).status).toBe(404);
+    expect((await call("POST", `/projects/${projectId}/members`, { username: "nobody" })).status).toBe(400);
+    expect((await call("POST", `/projects/${projectId}/members`, { username: "Bob" })).status).toBe(201);
+
+    const list = (await (await call("GET", "/projects", undefined, "bob")).json()) as { projects: { id: string; role: string; owner: string }[] };
+    expect(list.projects).toEqual([expect.objectContaining({ id: projectId, role: "member", owner: "alice" })]);
+    const d = (await (await call("GET", `/projects/${projectId}`)).json()) as { members: string[] };
+    expect(d.members).toEqual(["bob"]);
+
+    const sid = scripts[0].id;
+    expect((await call("GET", `/scripts/${sid}`, undefined, "bob")).status).toBe(200);
+    expect((await call("GET", `/scripts/${sid}/pages/1`, undefined, "bob")).status).toBe(200);
+    expect((await call("GET", `/submissions/${id}/files/page/1`, undefined, "bob")).status).toBe(200);
+    expect((await call("POST", `/scripts/${sid}/approve`, { approved: true }, "bob")).status).toBe(200);
+    expect((await call("POST", `/scripts/${sid}/remark`, undefined, "bob")).status).toBe(200);
+    // Bob can add scripts to the shared project; the upload belongs to the project.
+    expect((await call("POST", "/submissions", { projectId }, "bob")).status).toBe(201);
+
+    expect((await call("POST", `/projects/${projectId}/members`, { username: "alice" }, "bob")).status).toBe(403);
+    expect((await call("DELETE", `/scripts/${scripts[1].id}`, undefined, "bob")).status).toBe(403);
+    expect((await call("DELETE", `/submissions/${id}`, undefined, "bob")).status).toBe(403);
+
+    expect((await call("DELETE", `/projects/${projectId}/members/bob`)).status).toBe(200);
+    expect((await call("GET", `/scripts/${sid}`, undefined, "bob")).status).toBe(404);
+  });
+
+  it("deletes a pupil, and a whole upload with its photos and reports", async () => {
+    const { id, projectId, scripts } = await markedProject();
+    const files = () => [...(env.FILES as unknown as { store: Map<string, unknown> }).store.keys()];
+    expect(files().filter((k) => k.startsWith("reports/"))).toHaveLength(2);
+
+    expect((await call("DELETE", `/scripts/${scripts[0].id}`)).status).toBe(200);
+    let d = await detail(projectId);
+    expect(d.submissions[0].scripts.map((s) => s.name)).toEqual(["Ben"]);
+    expect(files().filter((k) => k.startsWith("reports/"))).toHaveLength(1);
+
+    expect((await call("DELETE", `/submissions/${id}`)).status).toBe(200);
+    d = await detail(projectId);
+    expect(d.submissions).toEqual([]);
+    expect(files().filter((k) => k.includes(id) || k.startsWith("reports/"))).toEqual([]);
+  });
+});

@@ -52,6 +52,7 @@ export function Projects() {
                 className="block h-full rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-blue-300"
               >
                 <h2 className="line-clamp-2 text-lg font-semibold text-slate-900">{p.title}</h2>
+                {p.role === "member" && <p className="mt-1 text-sm font-medium text-amber-800">Shared by {p.owner}</p>}
                 {p.guideId && (
                   <p className="mt-1 text-sm text-slate-500">{guides.find((g) => g.id === p.guideId)?.name}</p>
                 )}

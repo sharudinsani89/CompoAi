@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { api, scriptPageUrl, type ScriptDetail } from "../api";
 import { Avatar, Chip } from "../components/StudentBits";
 import { canvasesToPdf, coordinateUnit, loadImage, renderScript, type Scores } from "../lib/annotate";
@@ -7,6 +7,7 @@ import { canvasesToPdf, coordinateUnit, loadImage, renderScript, type Scores } f
 /** One pupil's marked composition: score card, approval, annotated pages and full comments. */
 export function ScriptReport() {
   const { id = "" } = useParams();
+  const navigate = useNavigate();
   const [data, setData] = useState<ScriptDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -65,6 +66,16 @@ export function ScriptReport() {
       setError((e as Error).message);
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function remove() {
+    if (!s || !window.confirm(`Delete ${s.name}'s script and report? This can't be undone.`)) return;
+    try {
+      await api.deleteScript(s.id);
+      navigate(`/projects/${s.projectId}`);
+    } catch (e) {
+      setError((e as Error).message);
     }
   }
 
@@ -235,6 +246,11 @@ export function ScriptReport() {
                     className="rounded-lg px-3 py-1.5 text-sm font-medium text-blue-900 ring-1 ring-slate-300 hover:bg-slate-100 disabled:opacity-60"
                   >
                     Re-mark
+                  </button>
+                )}
+                {s.role === "owner" && s.status !== "marking" && (
+                  <button onClick={remove} className="rounded-lg px-3 py-1.5 text-sm font-medium text-red-800 ring-1 ring-red-200 hover:bg-red-50">
+                    Delete
                   </button>
                 )}
               </div>
