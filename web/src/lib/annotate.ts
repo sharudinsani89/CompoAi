@@ -11,8 +11,21 @@ export const LEGEND: Record<NoteKind, string> = { error: "Error to fix (costs ma
 
 const clamp = (v: number) => Math.min(1000, Math.max(0, Number.isFinite(v) ? v : 0));
 
-/** Numbers every located note in reading order (page, then top to bottom, then left to right). */
-export function collectNotes(report: MarkingReport, pageCount: number) {
+export type CoordinateUnit = "px" | "permille";
+
+/** Reports say which unit their boxes use; older ones don't, and any value over 1000 means pixels. */
+export function coordinateUnit(report: MarkingReport, declared?: string | null): CoordinateUnit {
+  if (declared === "px" || declared === "permille") return declared;
+  const all = [...report.corrections, ...report.optional_refinements, ...report.content.gaps].flatMap((n) => n.locations ?? []);
+  return all.some((l) => Math.max(l.x0, l.x1, l.y0, l.y1) > 1000) ? "px" : "permille";
+}
+
+/**
+ * Numbers every located note in reading order (page, then top to bottom, then left to right).
+ * Boxes come back in thousandths of each page, whatever unit the report used.
+ */
+export function collectNotes(report: MarkingReport, pageSizes: { width: number; height: number }[], unit: CoordinateUnit = "permille") {
+  const pageCount = pageSizes.length;
   const raw: { kind: NoteKind; text: string; locs: PhotoLocation[] }[] = [
     ...report.corrections.map((c) => ({ kind: "error" as const, text: c.student_note || `'${c.original}' → '${c.correction}'.`, locs: c.locations ?? [] })),
     ...report.optional_refinements.map((o) => ({ kind: "improve" as const, text: o.student_note || o.suggestion, locs: o.locations ?? [] })),
@@ -24,8 +37,11 @@ export function collectNotes(report: MarkingReport, pageCount: number) {
     const locs = r.locs
       .filter((l) => Number.isInteger(l.page) && l.page >= 1 && l.page <= pageCount)
       .map((l) => {
-        const [x0, x1] = [clamp(l.x0), clamp(l.x1)].sort((a, b) => a - b);
-        const [y0, y1] = [clamp(l.y0), clamp(l.y1)].sort((a, b) => a - b);
+        const size = pageSizes[l.page - 1];
+        const sx = unit === "px" ? 1000 / size.width : 1;
+        const sy = unit === "px" ? 1000 / size.height : 1;
+        const [x0, x1] = [clamp(l.x0 * sx), clamp(l.x1 * sx)].sort((a, b) => a - b);
+        const [y0, y1] = [clamp(l.y0 * sy), clamp(l.y1 * sy)].sort((a, b) => a - b);
         return { page: l.page, x0, x1, y0, y1 };
       });
     if (locs.length === 0) unplaced.push({ kind: r.kind, text: r.text });
@@ -291,8 +307,10 @@ export function renderScript(args: {
   photos: (HTMLImageElement)[];
   report: MarkingReport;
   scores: Scores;
+  unit: CoordinateUnit;
 }) {
-  const { placed, unplaced } = collectNotes(args.report, args.photos.length);
+  const sizes = args.photos.map((p) => ({ width: p.naturalWidth || p.width, height: p.naturalHeight || p.height }));
+  const { placed, unplaced } = collectNotes(args.report, sizes, args.unit);
   const closing = [
     { title: `Content (${args.scores.content.mark}/${args.scores.content.outOf})`, body: args.report.content.student_comment },
     { title: `Language (${args.scores.language.mark}/${args.scores.language.outOf})`, body: args.report.language.student_comment },

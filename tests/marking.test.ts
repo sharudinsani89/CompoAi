@@ -323,3 +323,28 @@ describe("reading replies", () => {
     expect((await call("GET", `/scripts/${sid}/debug`, undefined, "bob")).status).toBe(404);
   });
 });
+
+describe("photo positions", () => {
+  it("reads photo sizes from file headers", async () => {
+    const { imageSize } = await import("../worker/src/marking/image-size");
+    // Minimal JPEG: SOI, APP0 (len 16), SOF0 with height 2000 and width 1125.
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, ...new Array(14).fill(0), 0xff, 0xc0, 0, 17, 8, 0x07, 0xd0, 0x04, 0x65, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(imageSize(jpeg)).toEqual({ width: 1125, height: 2000 });
+    const png = new Uint8Array(24);
+    png.set([0x89, 0x50, 0x4e, 0x47]);
+    new DataView(png.buffer).setUint32(16, 800);
+    new DataView(png.buffer).setUint32(20, 600);
+    expect(imageSize(png)).toEqual({ width: 800, height: 600 });
+    expect(imageSize(new Uint8Array([1, 2, 3]))).toBeNull();
+  });
+
+  it("normalises pixel boxes to the page and detects the unit of older reports", async () => {
+    const { collectNotes, coordinateUnit } = await import("../web/src/lib/annotate");
+    const r = report("Ann", 10, 10);
+    r.corrections[0].locations = [{ page: 1, x0: 40, y0: 845, x1: 195, y1: 1890 }];
+    expect(coordinateUnit(r)).toBe("px");
+    expect(coordinateUnit(r, "permille")).toBe("permille");
+    const { placed } = collectNotes(r, [{ width: 1125, height: 2000 }], "px");
+    expect(placed[0].loc).toMatchObject({ x0: 1000 * (40 / 1125), y0: 422.5, y1: 945 });
+  });
+});

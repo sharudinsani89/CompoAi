@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api, scriptPageUrl, type ScriptDetail } from "../api";
 import { Avatar, Chip } from "../components/StudentBits";
-import { canvasesToPdf, loadImage, renderScript, type Scores } from "../lib/annotate";
+import { canvasesToPdf, coordinateUnit, loadImage, renderScript, type Scores } from "../lib/annotate";
 
 /** One pupil's marked composition: score card, approval, annotated pages and full comments. */
 export function ScriptReport() {
@@ -34,7 +34,7 @@ export function ScriptReport() {
     let cancelled = false;
     Promise.all(Array.from({ length: s.pageCount }, (_, i) => loadImage(scriptPageUrl(s.id, i + 1))))
       .then((photos) => {
-        if (!cancelled) setPages(renderScript({ photos, report, scores }));
+        if (!cancelled) setPages(renderScript({ photos, report, scores, unit: coordinateUnit(report, data?.marking?.coordinates) }));
       })
       .catch((e: Error) => !cancelled && setPageError(e.message));
     return () => {

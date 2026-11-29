@@ -22,10 +22,10 @@ const Ref = z.string().describe('Location such as "P1 L3" (page and line) or "P2
 /** Where an annotation sits on the photo, so it can be drawn on the annotated script. */
 export const PhotoLocation = z.object({
   page: z.number().int().describe("Script page number: 1 = the first script page (P1)"),
-  x0: z.number().int().describe("Left edge of the box, in thousandths of the photo's width (0 = left edge, 1000 = right edge)"),
-  y0: z.number().int().describe("Top edge, in thousandths of the photo's height (0 = top, 1000 = bottom)"),
-  x1: z.number().int().describe("Right edge, thousandths of width"),
-  y1: z.number().int().describe("Bottom edge, thousandths of height"),
+  x0: z.number().int().describe("Left edge of the box, in pixels from the photo's left edge"),
+  y0: z.number().int().describe("Top edge, in pixels from the photo's top edge"),
+  x1: z.number().int().describe("Right edge, in pixels"),
+  y1: z.number().int().describe("Bottom edge, in pixels"),
 });
 export type PhotoLocation = z.infer<typeof PhotoLocation>;
 const Locations = z
