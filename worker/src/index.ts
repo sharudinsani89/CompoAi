@@ -8,7 +8,9 @@ import {
   setSessionCookie,
 } from "./auth";
 import { ensureSchema } from "./db/schema";
+import { GUIDES } from "./marking/guides";
 import { projects } from "./routes/projects";
+import { submissions } from "./routes/submissions";
 import type { AppEnv, Env } from "./types";
 
 export type { Env } from "./types";
@@ -51,7 +53,11 @@ app.get("/me", (c) =>
   }),
 );
 
+app.get("/guides", (c) =>
+  c.json({ guides: GUIDES.map(({ id, name, levels, totalMarks, components, version }) => ({ id, name, levels, totalMarks, components, version })) }),
+);
 app.route("/projects", projects);
+app.route("/submissions", submissions);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 

@@ -1,23 +1,82 @@
 import { Hono } from "hono";
+import { getGuide } from "../marking/guides";
 import type { AppEnv } from "../types";
 
-export type ProjectSummary = { id: string; title: string; createdAt: string; compositionCount: number };
+export type ProjectSummary = {
+  id: string;
+  title: string;
+  guideId: string | null;
+  createdAt: string;
+  compositionCount: number;
+};
 
-type Row = { id: string; title: string; created_at: string; composition_count: number };
+type Row = { id: string; title: string; guide_id: string | null; created_at: string; composition_count: number };
 const toSummary = (r: Row): ProjectSummary => ({
   id: r.id,
   title: r.title,
+  guideId: r.guide_id,
   createdAt: r.created_at,
   compositionCount: Number(r.composition_count),
 });
 
 const SELECT_SUMMARY = `
-  SELECT p.id, p.title, p.created_at,
+  SELECT p.id, p.title, p.guide_id, p.created_at,
          (SELECT COUNT(*) FROM scripts s WHERE s.project_id = p.id) AS composition_count
   FROM projects p`;
 
 export const MAX_TITLE = 120;
 export const normaliseTitle = (t: string) => t.replace(/\s+/g, " ").trim();
+
+export async function getOwnedProject(db: D1Database, owner: string, id: string) {
+  const row = await db.prepare(`${SELECT_SUMMARY} WHERE p.id = ? AND p.owner = ?`).bind(id, owner).first<Row>();
+  return row ? toSummary(row) : null;
+}
+
+type CreateResult =
+  | { ok: true; project: ProjectSummary }
+  | { ok: false; status: 400 | 409; error: string; id?: string };
+
+/** Creates a project ("folder") for a teacher. Titles are unique per teacher, ignoring case. */
+export async function createProject(
+  db: D1Database,
+  owner: string,
+  rawTitle: unknown,
+  guideId: string | null,
+): Promise<CreateResult> {
+  const title = typeof rawTitle === "string" ? normaliseTitle(rawTitle) : "";
+  if (!title) return { ok: false, status: 400, error: "Enter a project title." };
+  if (title.length > MAX_TITLE) return { ok: false, status: 400, error: `Keep the title under ${MAX_TITLE} characters.` };
+  const titleKey = title.toLowerCase();
+  const existing = await db
+    .prepare("SELECT id FROM projects WHERE owner = ? AND title_key = ?")
+    .bind(owner, titleKey)
+    .first<{ id: string }>();
+  if (existing) {
+    return { ok: false, status: 409, error: "You already have a project with this title. Choose it as an existing project instead.", id: existing.id };
+  }
+  const project: ProjectSummary = {
+    id: crypto.randomUUID(),
+    title,
+    guideId,
+    createdAt: new Date().toISOString(),
+    compositionCount: 0,
+  };
+  await db
+    .prepare("INSERT INTO projects (id, owner, title, title_key, guide_id, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(project.id, owner, title, titleKey, guideId, project.createdAt)
+    .run();
+  return { ok: true, project };
+}
+
+type SubmissionRow = {
+  id: string;
+  status: string;
+  guide_id: string | null;
+  question_paper_keys: string;
+  page_keys: string;
+  created_at: string;
+  submitted_at: string | null;
+};
 
 export const projects = new Hono<AppEnv>();
 
@@ -29,28 +88,31 @@ projects.get("/", async (c) => {
 });
 
 projects.get("/:id", async (c) => {
-  const row = await c.env.DB.prepare(`${SELECT_SUMMARY} WHERE p.id = ? AND p.owner = ?`)
-    .bind(c.req.param("id"), c.var.username)
-    .first<Row>();
-  return row ? c.json({ project: toSummary(row) }) : c.json({ error: "Project not found" }, 404);
+  const project = await getOwnedProject(c.env.DB, c.var.username, c.req.param("id"));
+  if (!project) return c.json({ error: "Project not found" }, 404);
+  const { results } = await c.env.DB.prepare(
+    `SELECT id, status, guide_id, question_paper_keys, page_keys, created_at, submitted_at
+     FROM submissions WHERE project_id = ? AND owner = ? ORDER BY created_at DESC`,
+  )
+    .bind(project.id, c.var.username)
+    .all<SubmissionRow>();
+  const submissions = results.map((s) => ({
+    id: s.id,
+    status: s.status,
+    guideId: s.guide_id,
+    questionPages: (JSON.parse(s.question_paper_keys) as string[]).length,
+    scriptPages: (JSON.parse(s.page_keys) as string[]).length,
+    createdAt: s.created_at,
+    submittedAt: s.submitted_at,
+  }));
+  return c.json({ project, submissions });
 });
 
 projects.post("/", async (c) => {
-  const body = await c.req.json<{ title?: unknown }>().catch(() => ({}) as { title?: unknown });
-  const title = typeof body.title === "string" ? normaliseTitle(body.title) : "";
-  if (!title) return c.json({ error: "Enter a project title." }, 400);
-  if (title.length > MAX_TITLE) return c.json({ error: `Keep the title under ${MAX_TITLE} characters.` }, 400);
-
-  const owner = c.var.username;
-  const titleKey = title.toLowerCase();
-  const existing = await c.env.DB.prepare("SELECT id FROM projects WHERE owner = ? AND title_key = ?")
-    .bind(owner, titleKey)
-    .first<{ id: string }>();
-  if (existing) return c.json({ error: "You already have a project with this title.", id: existing.id }, 409);
-
-  const project: ProjectSummary = { id: crypto.randomUUID(), title, createdAt: new Date().toISOString(), compositionCount: 0 };
-  await c.env.DB.prepare("INSERT INTO projects (id, owner, title, title_key, created_at) VALUES (?, ?, ?, ?, ?)")
-    .bind(project.id, owner, title, titleKey, project.createdAt)
-    .run();
-  return c.json({ project }, 201);
+  const body = await c.req.json<{ title?: unknown; guideId?: unknown }>().catch(() => ({}) as Record<string, unknown>);
+  const guide = body.guideId === undefined || body.guideId === null ? null : getGuide(body.guideId);
+  if (body.guideId != null && !guide) return c.json({ error: "Unknown marking guide." }, 400);
+  const result = await createProject(c.env.DB, c.var.username, body.title, guide?.id ?? null);
+  if (!result.ok) return c.json({ error: result.error, id: result.id }, result.status);
+  return c.json({ project: result.project }, 201);
 });

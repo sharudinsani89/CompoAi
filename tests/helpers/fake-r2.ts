@@ -1,0 +1,26 @@
+// Minimal in-memory R2 stand-in covering the calls the app makes.
+type Obj = { key: string; body: Uint8Array; contentType?: string };
+
+export function fakeR2() {
+  const store = new Map<string, Obj>();
+  const bucket = {
+    store,
+    async put(key: string, body: ArrayBuffer, opts?: { httpMetadata?: { contentType?: string } }) {
+      store.set(key, { key, body: new Uint8Array(body), contentType: opts?.httpMetadata?.contentType });
+      return { key };
+    },
+    async get(key: string) {
+      const o = store.get(key);
+      if (!o) return null;
+      return { body: new Blob([o.body as BlobPart]).stream(), httpMetadata: { contentType: o.contentType } };
+    },
+    async delete(keys: string | string[]) {
+      for (const k of Array.isArray(keys) ? keys : [keys]) store.delete(k);
+    },
+    async list({ prefix = "" }: { prefix?: string } = {}) {
+      const objects = [...store.keys()].filter((k) => k.startsWith(prefix)).sort().map((key) => ({ key }));
+      return { objects, truncated: false };
+    },
+  };
+  return bucket as unknown as R2Bucket & { store: Map<string, Obj> };
+}

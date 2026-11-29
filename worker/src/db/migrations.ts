@@ -55,4 +55,15 @@ export const MIGRATIONS: { id: string; statements: string[] }[] = [
       `CREATE INDEX IF NOT EXISTS idx_reports_project ON reports(project_id)`,
     ],
   },
+  {
+    id: "0002_uploads",
+    statements: [
+      `ALTER TABLE projects ADD COLUMN guide_id TEXT`,
+      `ALTER TABLE submissions ADD COLUMN guide_id TEXT`,
+      // JSON array of script page R2 keys, in upload order.
+      `ALTER TABLE submissions ADD COLUMN page_keys TEXT NOT NULL DEFAULT '[]'`,
+      `ALTER TABLE submissions ADD COLUMN submitted_at TEXT`,
+      `CREATE INDEX IF NOT EXISTS idx_submissions_project ON submissions(project_id, created_at)`,
+    ],
+  },
 ];
