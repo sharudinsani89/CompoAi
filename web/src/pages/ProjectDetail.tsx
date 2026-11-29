@@ -135,7 +135,14 @@ export function ProjectDetail() {
                 <p className="mt-1 text-sm text-red-800">{u.error ?? "The pages couldn't be sorted into pupils."}</p>
               </li>
             ))}
-            {groups.failed.map((s) => <PupilCard key={s.id} s={s} chip="failed" />)}
+            {groups.failed.map((s) => (
+              <PupilCard
+                key={s.id}
+                s={s}
+                chip="failed"
+                onRetry={() => api.retry(s.id).then(() => api.project(id).then(setData), (e: Error) => setError(e.message))}
+              />
+            ))}
           </Section>
 
           <Section title="Approved" count={groups.approved.length}>
@@ -167,7 +174,7 @@ function Section({ title, count, children }: { title: string; count: number; chi
   );
 }
 
-function PupilCard({ s, chip }: { s: Script; chip: ChipKind }) {
+function PupilCard({ s, chip, onRetry }: { s: Script; chip: ChipKind; onRetry?: () => void }) {
   const outOf = s.scores ? s.scores.content.outOf + s.scores.language.outOf : null;
   const tone = chip === "review" ? "amber" : chip === "approved" ? "emerald" : chip === "failed" ? "red" : "slate";
   const body = (
@@ -194,6 +201,11 @@ function PupilCard({ s, chip }: { s: Script; chip: ChipKind }) {
           </p>
         )}
         <Chip kind={chip} />
+        {onRetry && (
+          <button onClick={onRetry} className="rounded-lg px-2.5 py-1 text-sm font-medium text-blue-900 ring-1 ring-slate-300 hover:bg-slate-100">
+            Retry
+          </button>
+        )}
       </div>
     </>
   );

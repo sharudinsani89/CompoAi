@@ -1,4 +1,9 @@
 import type Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { MarkingReport } from "./schema";
+
+/** JSON Schema of the report, given to the model as text (too large for strict structured output). */
+const REPORT_SCHEMA = JSON.stringify(z.toJSONSchema(MarkingReport));
 
 export type ImageSource = Anthropic.ImageBlockParam["source"];
 export type GuideForPrompt = { name: string; text: string; components: { name: string; marks: number }[] };
@@ -12,7 +17,11 @@ A teacher has photographed a whole class's compositions in one batch. Pages may 
 
 How to decide:
 - The first sheet of a script usually has a printed header with NAME, CLASS and DATE filled in by hand. Reverse sides and later sheets often have no name (the header may show through mirrored from the other side).
-- Use story continuity: the last words of one page continue directly into the first words of the next page (e.g. "my" → "legs are hurting"). Also use characters' names, plot, handwriting style and ink colour.
+- A pupil often writes on more than one sheet, and EACH sheet may have its own filled-in header with the same name. Two header
+  pages with the same name are the same pupil. Unnamed pages belong to whoever's story they continue.
+- Story continuity decides the order and the grouping: the last words of one page continue directly into the first words of the
+  next page (e.g. "my" → "legs are hurting"), and characters' names and plot carry on. Check every page boundary in your order
+  reads on. Also use handwriting style and ink colour. Never create an unnamed pupil from pages that continue a named pupil's story.
 - Pages showing the same content twice (duplicate photos) should be listed once, with the duplicate in unassigned_pages and mentioned in notes.
 - Ignore teachers' marks in red pen when reading content.
 - Partial glimpses of other sheets at the edges of a photo are not separate pages.
@@ -42,7 +51,9 @@ export function markingSystem(guide: GuideForPrompt) {
 Follow the marking guide below exactly. It is the teacher's own calibrated framework and overrides any general habits you have about marking.
 
 Output rules:
-- Return the report in the required JSON structure. It mirrors the guide's required output (Section 9).
+- Reply with ONE JSON object and nothing else (no code fence, no commentary). It must match the JSON Schema in
+  <report_schema> exactly: every required field present, correct types, whole-number marks. It mirrors the guide's
+  required output (Section 9).
 - Marks: ${marks}. Choose the band first, then the mark within the band, as the guide describes.
 - The transcript must cover every line of the pupil's final writing in order, using the guide's P/L references.
 - Use annotation IDs exactly as the guide defines: L+NN positive, ENN confirmed error, CNN content gap, ONN optional, UNN uncertain.
@@ -56,6 +67,10 @@ Output rules:
     occurrence. Use an empty list only if you cannot find the words on the photo.
 - summary, content.student_comment and language.student_comment are what the teacher and pupil read first: specific, quoting
   the pupil's writing, no jargon such as band numbers or annotation IDs.
+
+<report_schema>
+${REPORT_SCHEMA}
+</report_schema>
 
 <marking_guide name="${guide.name}">
 ${guide.text}
