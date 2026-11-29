@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "compoai",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  }
+  // Phase 2 adds D1 (database) and R2 (files); Phase 5 adds Queues.
+  // Secrets such as ANTHROPIC_API_KEY are set in the Cloudflare dashboard, never here.
+}

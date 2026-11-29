@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local development. .dev.vars is never committed.
+ANTHROPIC_API_KEY=sk-ant-your-key-here
