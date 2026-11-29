@@ -55,6 +55,19 @@ export function ScriptReport() {
     }
   }
 
+  async function remark() {
+    if (!s || !window.confirm(`Mark ${s.name}'s script again from scratch? The new report replaces this one, and approval is cleared.`)) return;
+    setSaving(true);
+    try {
+      await api.remark(s.id);
+      setData((d) => d && { ...d, script: { ...d.script, status: "queued", approvedAt: null } });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function downloadPdf() {
     if (!pages || !s) return;
     setPdfBusy(true);
@@ -213,7 +226,18 @@ export function ScriptReport() {
                   ))}
                 </ol>
               </Details>
-              <p className="mt-8 text-xs text-slate-400">AI draft{data?.marking?.model ? ` by ${data.marking.model}` : ""}. Check before sharing with pupils.</p>
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-slate-400">AI draft{data?.marking?.model ? ` by ${data.marking.model}` : ""}. Check before sharing with pupils.</p>
+                {(s.status === "done" || s.status === "failed") && (
+                  <button
+                    onClick={remark}
+                    disabled={saving}
+                    className="rounded-lg px-3 py-1.5 text-sm font-medium text-blue-900 ring-1 ring-slate-300 hover:bg-slate-100 disabled:opacity-60"
+                  >
+                    Re-mark
+                  </button>
+                )}
+              </div>
             </>
           )}
         </div>

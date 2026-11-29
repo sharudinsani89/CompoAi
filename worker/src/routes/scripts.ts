@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { getGuide } from "../marking/guides";
 import type { AppEnv } from "../types";
 
@@ -86,16 +86,16 @@ scripts.post("/:id/approve", async (c) => {
   return c.json({ approved });
 });
 
-/** Send a failed pupil back to the marking queue with a fresh set of attempts. */
-scripts.post("/:id/retry", async (c) => {
+/** Send a pupil back to the marking queue with a fresh set of attempts: Retry (failed) or Re-mark (done). */
+async function requeue(c: Context<AppEnv>, from: string[], refusal: string) {
   const now = new Date().toISOString();
   const res = await c.env.DB.prepare(
     `UPDATE scripts SET status = 'queued', attempts = 0, error = NULL, batch_id = NULL, updated_at = ?
-     WHERE id = ? AND owner = ? AND status = 'failed'`,
+     WHERE id = ? AND owner = ? AND status IN (${from.map(() => "?").join(", ")})`,
   )
-    .bind(now, c.req.param("id"), c.var.username)
+    .bind(now, c.req.param("id"), c.var.username, ...from)
     .run();
-  if ((res.meta?.changes ?? 0) === 0) return c.json({ error: "Only a failed script can be retried." }, 409);
+  if ((res.meta?.changes ?? 0) === 0) return c.json({ error: refusal }, 409);
   // Its upload is "in progress" again until this pupil is marked.
   await c.env.DB.prepare(
     `UPDATE submissions SET status = 'split', updated_at = ?
@@ -104,7 +104,11 @@ scripts.post("/:id/retry", async (c) => {
     .bind(now, c.req.param("id"))
     .run();
   return c.json({ status: "queued" });
-});
+}
+
+scripts.post("/:id/retry", (c) => requeue(c, ["failed"], "Only a failed script can be retried."));
+/** Mark again from scratch. The current report stays visible until the new one replaces it. */
+scripts.post("/:id/remark", (c) => requeue(c, ["done", "failed"], "This script is already waiting to be marked."));
 
 /** The raw reply of this pupil's last failed marking attempt, for diagnosing failures (owner only). */
 scripts.get("/:id/debug", async (c) => {
