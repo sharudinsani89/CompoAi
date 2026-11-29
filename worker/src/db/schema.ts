@@ -13,10 +13,16 @@ export async function ensureSchema(db: D1Database): Promise<void> {
   const applied = new Set(results.map((r) => r.id));
   for (const m of MIGRATIONS) {
     if (applied.has(m.id)) continue;
-    await db.batch([
-      ...m.statements.map((s) => db.prepare(s)),
-      db.prepare("INSERT OR IGNORE INTO _migrations (id, applied_at) VALUES (?, ?)").bind(m.id, new Date().toISOString()),
-    ]);
+    try {
+      await db.batch([
+        ...m.statements.map((s) => db.prepare(s)),
+        db.prepare("INSERT INTO _migrations (id, applied_at) VALUES (?, ?)").bind(m.id, new Date().toISOString()),
+      ]);
+    } catch (err) {
+      // Another Worker instance may have applied the same migration at the same moment.
+      const done = await db.prepare("SELECT 1 FROM _migrations WHERE id = ?").bind(m.id).first();
+      if (!done) throw err;
+    }
   }
   ready.add(db);
 }

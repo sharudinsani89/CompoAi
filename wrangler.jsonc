@@ -12,7 +12,11 @@
   },
   // The database is created automatically on first deploy and reused after that.
   // Tables are created by the app itself (worker/src/db/migrations.ts).
-  "d1_databases": [{ "binding": "DB", "database_name": "compoai-db" }]
-  // Phase 4 adds R2 (photo and report files); Phase 5 adds Queues.
+  "d1_databases": [{ "binding": "DB", "database_name": "compoai-db" }],
+  // Private bucket for question papers, script photos and report files. Created on first deploy.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "compoai-files" }],
+  // Marking guides (marking-guides/*.md) are bundled into the Worker as text.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }]
+  // Phase 5 adds the marking queue.
   // Secrets such as ANTHROPIC_API_KEY are set in the Cloudflare dashboard, never here.
 }

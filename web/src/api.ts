@@ -1,5 +1,16 @@
 export type Me = { username: string; anthropicKeyConfigured: boolean };
-export type Project = { id: string; title: string; createdAt: string; compositionCount: number };
+export type Guide = { id: string; name: string; levels: string; totalMarks: number; version: string };
+export type Project = { id: string; title: string; guideId: string | null; createdAt: string; compositionCount: number };
+export type Submission = {
+  id: string;
+  status: string;
+  guideId: string | null;
+  questionPages: number;
+  scriptPages: number;
+  createdAt: string;
+  submittedAt: string | null;
+};
+export type FileKind = "question" | "page";
 
 export class ApiError extends Error {
   constructor(
@@ -27,11 +38,31 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
+export const fileUrl = (submissionId: string, kind: FileKind, index: number) =>
+  `/api/submissions/${encodeURIComponent(submissionId)}/files/${kind}/${index}`;
+
 export const api = {
   me: () => request<Me>("/me"),
   login: (username: string, password: string) =>
     request<{ username: string }>("/login", { method: "POST", body: JSON.stringify({ username, password }) }),
   logout: () => request<{ ok: true }>("/logout", { method: "POST" }),
+  guides: () => request<{ guides: Guide[] }>("/guides").then((r) => r.guides),
   projects: () => request<{ projects: Project[] }>("/projects").then((r) => r.projects),
-  project: (id: string) => request<{ project: Project }>(`/projects/${encodeURIComponent(id)}`).then((r) => r.project),
+  project: (id: string) => request<{ project: Project; submissions: Submission[] }>(`/projects/${encodeURIComponent(id)}`),
+  openSubmission: (body: { projectId?: string; newProjectTitle?: string; guideId?: string }) =>
+    request<{ submission: { id: string; projectId: string; guideId: string } }>("/submissions", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }).then((r) => r.submission),
+  uploadFile: (submissionId: string, kind: FileKind, index: number, blob: Blob) =>
+    request<{ key: string }>(`/submissions/${encodeURIComponent(submissionId)}/files/${kind}/${index}`, {
+      method: "PUT",
+      body: blob,
+      headers: { "content-type": blob.type || "image/jpeg" },
+    }),
+  submit: (submissionId: string, questionPages: number, scriptPages: number) =>
+    request<{ submission: { id: string; projectId: string } }>(`/submissions/${encodeURIComponent(submissionId)}/submit`, {
+      method: "POST",
+      body: JSON.stringify({ questionPages, scriptPages }),
+    }),
 };

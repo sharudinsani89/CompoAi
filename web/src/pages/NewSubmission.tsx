@@ -1,13 +1,377 @@
-import { Link } from "react-router";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { api, ApiError, type FileKind, type Guide, type Project } from "../api";
+import { compressImage } from "../lib/compress-image";
+
+type Page = { id: string; url: string; blob: Blob | null; error?: string };
+type Phase = { step: "idle" } | { step: "uploading"; done: number; total: number } | { step: "submitting" };
+
+const UPLOAD_CONCURRENCY = 3;
+const MAX_PAGES = 200;
+
+/** A list of photographed/selected pages, resized on the phone as soon as they're added. */
+function usePages() {
+  const [pages, setPages] = useState<Page[]>([]);
+  const pagesRef = useRef(pages);
+  pagesRef.current = pages;
+
+  useEffect(() => () => pagesRef.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
+
+  async function add(files: FileList | null) {
+    if (!files?.length) return;
+    const added: Page[] = [...files].map((f) => ({ id: crypto.randomUUID(), url: URL.createObjectURL(f), blob: null }));
+    setPages((ps) => [...ps, ...added]);
+    await Promise.all(
+      [...files].map(async (file, i) => {
+        const id = added[i].id;
+        try {
+          const blob = await compressImage(file);
+          const url = URL.createObjectURL(blob);
+          setPages((ps) =>
+            ps.map((p) => {
+              if (p.id !== id) return p;
+              URL.revokeObjectURL(p.url);
+              return { ...p, blob, url };
+            }),
+          );
+        } catch (e) {
+          setPages((ps) => ps.map((p) => (p.id === id ? { ...p, error: (e as Error).message } : p)));
+        }
+      }),
+    );
+  }
+
+  function remove(id: string) {
+    setPages((ps) => {
+      const gone = ps.find((p) => p.id === id);
+      if (gone) URL.revokeObjectURL(gone.url);
+      return ps.filter((p) => p.id !== id);
+    });
+  }
+
+  function move(id: string, delta: -1 | 1) {
+    setPages((ps) => {
+      const i = ps.findIndex((p) => p.id === id);
+      const j = i + delta;
+      if (i < 0 || j < 0 || j >= ps.length) return ps;
+      const next = [...ps];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+  }
+
+  return { pages, add, remove, move };
+}
 
 export function NewSubmission() {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [projects, setProjects] = useState<Project[] | null>(null);
+  const [guides, setGuides] = useState<Guide[]>([]);
+  const [mode, setMode] = useState<"existing" | "new">("existing");
+  const [projectId, setProjectId] = useState(params.get("project") ?? "");
+  const [title, setTitle] = useState("");
+  const [guideId, setGuideId] = useState("");
+  const question = usePages();
+  const scripts = usePages();
+  const [phase, setPhase] = useState<Phase>({ step: "idle" });
+  const [error, setError] = useState<string | null>(null);
+  // Remembered across retries so a failed batch resumes instead of starting over.
+  const submissionRef = useRef<{ id: string; projectId: string; uploaded: Set<string> } | null>(null);
+
+  useEffect(() => {
+    Promise.all([api.projects(), api.guides()]).then(
+      ([ps, gs]) => {
+        setProjects(ps);
+        setGuides(gs);
+        if (ps.length === 0) setMode("new");
+      },
+      (e: Error) => setError(e.message),
+    );
+  }, []);
+
+  const selectedProject = useMemo(() => projects?.find((p) => p.id === projectId) ?? null, [projects, projectId]);
+  const lockedGuide = mode === "existing" ? selectedProject?.guideId ?? null : null;
+  const effectiveGuide = lockedGuide ?? guideId;
+  const busy = phase.step !== "idle";
+  const preparing = [...question.pages, ...scripts.pages].some((p) => !p.blob && !p.error);
+  const broken = [...question.pages, ...scripts.pages].some((p) => p.error);
+
+  function problem(): string | null {
+    if (mode === "existing" && !selectedProject) return "Choose a project.";
+    if (mode === "new" && !title.trim()) return "Enter a title for the new project.";
+    if (!effectiveGuide) return "Choose a marking guide.";
+    if (question.pages.length === 0) return "Add the question paper.";
+    if (scripts.pages.length === 0) return "Add the pupils' scripts.";
+    if (scripts.pages.length > MAX_PAGES || question.pages.length > MAX_PAGES) return `Up to ${MAX_PAGES} pages per upload.`;
+    if (broken) return "Remove the photos marked with a problem.";
+    if (preparing) return "Still preparing photos…";
+    return null;
+  }
+
+  async function submit() {
+    const p = problem();
+    if (p) return setError(p);
+    setError(null);
+    try {
+      // Changing the project details after a failed attempt starts a fresh upload.
+      const target = mode === "existing" ? { projectId } : { newProjectTitle: title, guideId };
+      if (!submissionRef.current) {
+        const sub = await api.openSubmission({ ...target, guideId: target.projectId && lockedGuide ? undefined : effectiveGuide });
+        submissionRef.current = { id: sub.id, projectId: sub.projectId, uploaded: new Set() };
+      }
+      const sub = submissionRef.current;
+      const jobs: { kind: FileKind; index: number; page: Page }[] = [
+        ...question.pages.map((page, i) => ({ kind: "question" as const, index: i + 1, page })),
+        ...scripts.pages.map((page, i) => ({ kind: "page" as const, index: i + 1, page })),
+      ];
+      const slot = (j: (typeof jobs)[number]) => `${j.kind}/${j.index}/${j.page.id}`;
+      let done = jobs.filter((j) => sub.uploaded.has(slot(j))).length;
+      setPhase({ step: "uploading", done, total: jobs.length });
+
+      const queue = jobs.filter((j) => !sub.uploaded.has(slot(j)));
+      async function worker() {
+        for (let job = queue.shift(); job; job = queue.shift()) {
+          for (let attempt = 1; ; attempt++) {
+            try {
+              await api.uploadFile(sub.id, job.kind, job.index, job.page.blob!);
+              break;
+            } catch (e) {
+              if (attempt >= 3 || (e instanceof ApiError && e.status >= 400 && e.status < 500)) throw e;
+              await new Promise((r) => setTimeout(r, 1000 * attempt));
+            }
+          }
+          sub.uploaded.add(slot(job));
+          setPhase({ step: "uploading", done: ++done, total: jobs.length });
+        }
+      }
+      await Promise.all(Array.from({ length: UPLOAD_CONCURRENCY }, worker));
+
+      setPhase({ step: "submitting" });
+      await api.submit(sub.id, question.pages.length, scripts.pages.length);
+      navigate(`/projects/${sub.projectId}`, { replace: true });
+    } catch (e) {
+      setPhase({ step: "idle" });
+      if (e instanceof ApiError && e.status === 409 && !submissionRef.current) {
+        setError(`${e.message}`);
+      } else {
+        setError(`${(e as Error).message} Your photos are still here. Tap Submit to try again.`);
+      }
+    }
+  }
+
+  // If the teacher edits the project details after a failed attempt, don't reuse that upload.
+  useEffect(() => {
+    submissionRef.current = null;
+    setError(null);
+  }, [mode, projectId, title, guideId]);
+
   return (
-    <>
+    <div className="pb-28">
       <Link to="/" className="text-sm font-medium text-blue-900 hover:underline">← Projects</Link>
       <h1 className="mt-2 text-2xl font-semibold">New marking</h1>
-      <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-amber-900">
-        Choosing a project and uploading the question paper and scripts arrives in the next update.
-      </p>
+
+      <Section n={1} title="Project">
+        {projects && projects.length > 0 && (
+          <div className="mb-3 inline-flex rounded-lg bg-slate-200 p-1 text-sm font-medium" role="radiogroup">
+            {(["existing", "new"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={mode === m}
+                disabled={busy}
+                onClick={() => setMode(m)}
+                className={`rounded-md px-4 py-1.5 ${mode === m ? "bg-white shadow-sm" : "text-slate-600"}`}
+              >
+                {m === "existing" ? "Existing project" : "New project"}
+              </button>
+            ))}
+          </div>
+        )}
+        {mode === "existing" ? (
+          <select
+            aria-label="Project"
+            value={projectId}
+            disabled={busy || !projects}
+            onChange={(e) => setProjectId(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base"
+          >
+            <option value="">{projects ? "Choose a project…" : "Loading…"}</option>
+            {projects?.map((p) => (
+              <option key={p.id} value={p.id}>{p.title}</option>
+            ))}
+          </select>
+        ) : (
+          <input
+            aria-label="New project title"
+            placeholder="e.g. 6A Narrative – Term 3"
+            value={title}
+            maxLength={120}
+            disabled={busy}
+            onChange={(e) => setTitle(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200"
+          />
+        )}
+      </Section>
+
+      <Section n={2} title="Marking guide">
+        {lockedGuide ? (
+          <p className="rounded-lg bg-white px-4 py-3 ring-1 ring-slate-200">
+            This project is marked with <strong>{guides.find((g) => g.id === lockedGuide)?.name ?? lockedGuide}</strong>.
+          </p>
+        ) : (
+          <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Marking guide">
+            {guides.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                role="radio"
+                aria-checked={guideId === g.id}
+                disabled={busy}
+                onClick={() => setGuideId(g.id)}
+                className={`rounded-xl bg-white px-4 py-3 text-left ring-1 transition ${
+                  guideId === g.id ? "ring-2 ring-blue-800" : "ring-slate-200 hover:ring-blue-300"
+                }`}
+              >
+                <span className="block font-semibold">{g.name}</span>
+                <span className="text-sm text-slate-600">{g.levels} · out of {g.totalMarks}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </Section>
+
+      <Section n={3} title="Question paper" hint="Every page of the question, including the pictures.">
+        <PagePicker label="question paper" pages={question} disabled={busy} />
+      </Section>
+
+      <Section
+        n={4}
+        title="Pupils' scripts"
+        hint="Add every page for the whole class, in order. Claude splits them into individual pupils and reads each name from the paper."
+      >
+        <PagePicker label="script" pages={scripts} disabled={busy} numbered />
+      </Section>
+
+      <div className="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur">
+        <div className="mx-auto max-w-5xl">
+          {error && <p role="alert" className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+          {phase.step === "uploading" && (
+            <div className="mb-2" aria-live="polite">
+              <div className="h-2 overflow-hidden rounded-full bg-slate-200">
+                <div className="h-full bg-blue-800 transition-all" style={{ width: `${(phase.done / phase.total) * 100}%` }} />
+              </div>
+              <p className="mt-1 text-sm text-slate-600">Uploading {phase.done} of {phase.total} pages… keep this page open.</p>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={submit}
+            disabled={busy}
+            className="w-full rounded-lg bg-blue-900 px-4 py-3 font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+          >
+            {phase.step === "submitting"
+              ? "Finishing…"
+              : phase.step === "uploading"
+                ? "Uploading…"
+                : `Submit ${scripts.pages.length ? `${scripts.pages.length} script page${scripts.pages.length === 1 ? "" : "s"}` : ""} for marking`}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Section({ n, title, hint, children }: { n: number; title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="mt-6">
+      <h2 className="text-lg font-semibold">
+        <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-900 text-sm text-white">{n}</span>
+        {title}
+      </h2>
+      {hint && <p className="mt-1 text-sm text-slate-600">{hint}</p>}
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+function PagePicker({
+  label,
+  pages,
+  disabled,
+  numbered,
+}: {
+  label: string;
+  pages: ReturnType<typeof usePages>;
+  disabled: boolean;
+  numbered?: boolean;
+}) {
+  const camera = useRef<HTMLInputElement>(null);
+  const library = useRef<HTMLInputElement>(null);
+  const onFiles = (input: HTMLInputElement) => {
+    void pages.add(input.files);
+    input.value = ""; // allow picking the same file again
+  };
+
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => camera.current?.click()}
+          className="flex-1 rounded-lg bg-white px-4 py-2.5 font-medium text-blue-900 ring-1 ring-slate-300 hover:bg-slate-50 sm:flex-none"
+        >
+          📷 Take photo
+        </button>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => library.current?.click()}
+          className="flex-1 rounded-lg bg-white px-4 py-2.5 font-medium text-blue-900 ring-1 ring-slate-300 hover:bg-slate-50 sm:flex-none"
+        >
+          🖼 Choose photos
+        </button>
+        <input ref={camera} type="file" accept="image/*" capture="environment" hidden aria-label={`Take a photo of the ${label}`} onChange={(e) => onFiles(e.currentTarget)} />
+        <input ref={library} type="file" accept="image/*" multiple hidden aria-label={`Choose ${label} photos`} onChange={(e) => onFiles(e.currentTarget)} />
+      </div>
+
+      {pages.pages.length > 0 && (
+        <ol className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
+          {pages.pages.map((p, i) => (
+            <li key={p.id} className="relative overflow-hidden rounded-lg bg-white ring-1 ring-slate-200">
+              <img src={p.url} alt={`${label} page ${i + 1}`} className={`aspect-[3/4] w-full object-cover ${p.blob ? "" : "opacity-50"}`} />
+              <span className="absolute left-1 top-1 rounded bg-black/70 px-1.5 text-xs font-semibold text-white">
+                {numbered ? i + 1 : `p${i + 1}`}
+              </span>
+              {!disabled && (
+                <button
+                  type="button"
+                  onClick={() => pages.remove(p.id)}
+                  aria-label={`Remove page ${i + 1}`}
+                  className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white"
+                >
+                  ×
+                </button>
+              )}
+              {!disabled && pages.pages.length > 1 && (
+                <div className="absolute inset-x-1 bottom-1 flex justify-between">
+                  <button type="button" aria-label={`Move page ${i + 1} earlier`} disabled={i === 0} onClick={() => pages.move(p.id, -1)} className="h-7 w-7 rounded-full bg-black/60 text-white disabled:invisible">‹</button>
+                  <button type="button" aria-label={`Move page ${i + 1} later`} disabled={i === pages.pages.length - 1} onClick={() => pages.move(p.id, 1)} className="h-7 w-7 rounded-full bg-black/60 text-white disabled:invisible">›</button>
+                </div>
+              )}
+              {!p.blob && !p.error && <span className="absolute inset-x-0 top-1/2 text-center text-xs font-medium text-slate-700">Preparing…</span>}
+              {p.error && <span className="absolute inset-0 flex items-center bg-red-50/90 p-2 text-xs text-red-800">{p.error}</span>}
+            </li>
+          ))}
+        </ol>
+      )}
+      {pages.pages.length > 0 && (
+        <p className="mt-2 text-sm text-slate-600">
+          {pages.pages.length} page{pages.pages.length === 1 ? "" : "s"}
+        </p>
+      )}
     </>
   );
 }

@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { api, type Project } from "../api";
+import { api, type Guide, type Project } from "../api";
 
 const dateFmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
 
 export function Projects() {
   const [projects, setProjects] = useState<Project[] | null>(null);
+  const [guides, setGuides] = useState<Guide[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     api.projects().then(setProjects, (e: Error) => setError(e.message));
+    api.guides().then(setGuides, () => {});
   }, []);
 
   return (
@@ -50,6 +52,9 @@ export function Projects() {
                 className="block h-full rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-blue-300"
               >
                 <h2 className="line-clamp-2 text-lg font-semibold text-slate-900">{p.title}</h2>
+                {p.guideId && (
+                  <p className="mt-1 text-sm text-slate-500">{guides.find((g) => g.id === p.guideId)?.name}</p>
+                )}
                 <p className="mt-3 text-3xl font-bold text-blue-900">{p.compositionCount}</p>
                 <p className="text-sm text-slate-600">
                   {p.compositionCount === 1 ? "composition" : "compositions"} · {dateFmt.format(new Date(p.createdAt))}
