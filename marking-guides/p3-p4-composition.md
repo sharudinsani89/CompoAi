@@ -1,0 +1,387 @@
+# p3-p4 composition marking scheme
+
+Version: 1.0 | Created: 29 November 2026 | Adapted from: p5-p6 cw marking scheme v1.0
+
+## 1. Purpose and status
+
+Use this document as a reusable assessment instruction for an AI model marking Singapore Primary 3 or Primary 4 composition. It adapts to the supplied topic, pictures, question requirements and pupil script. It works with typed compositions, photographs, scans and PDFs when the model can access those formats.
+
+This is a teacher-calibrated assessment framework based on the supplied Primary 3 & 4 mark scheme (Content 10 marks, Language and Organisation 10 marks, total 20). It applies the same marking principles the teacher set for P5/P6, adjusted for younger writers. It is not an official SEAB or MOE marking manual. Do not describe the additional calibration rules in this document as official rules.
+
+Assess the writing at P3/P4 level. These pupils are about 9 to 10 years old. Give clear credit to accurate, well-chosen everyday vocabulary, simple descriptive phrases, feelings shown through actions, and correctly controlled simple and compound sentences. Do not expect P5/P6 sophistication or advanced literary devices. Judge mistakes according to their seriousness and their effect on accuracy, coherence and understanding. Use the mark scheme holistically rather than counting annotations as deductions.
+
+This framework primarily covers picture-based and topic-based compositions. If a supplied task uses a different genre, mark allocation or rubric, adapt to that task explicitly. Do not silently apply narrative requirements to another writing format.
+
+## 2. How to use with any AI model
+
+1. Upload or paste this entire Markdown file.
+2. Supply the question paper, pictures and complete pupil script. Supply the applicable mark scheme if available.
+3. State the pupil's level and any additional instructions. If the level is absent, use a P3/P4 age-appropriate standard without guessing an exact level.
+4. Use the short prompt below. The AI should carry out the assessment, not merely summarise this file.
+
+### Ready-to-use prompt
+
+> Use the attached "p3-p4 composition marking scheme" as the assessment framework. Mark the attached composition against the supplied question, topic, pictures and mark scheme. Credit accurate, well-chosen P3/P4 vocabulary, descriptive phrases and correctly controlled sentences alongside accuracy and organisation. Treat repeated misspellings of the same intended word as one recurring spelling issue. Distinguish minor slips from errors that obscure meaning or slow down reading. Do not penalise uncertain handwriting or impose optional story improvements as requirements. Give separate Content and Language & Organisation scores out of 10, evidence for both, a table of credited expressions, all confirmed language corrections with page and line references, the main content gaps, and a full annotated copy. Produce a PDF as well if I request one and your tools support it.
+
+### Optional assessment settings
+
+The user may fill in any of these fields. They are plain-text settings; no software or YAML parser is required.
+
+```yaml
+pupil_level: P3_or_P4
+topic: extract_from_question
+question_requirements: extract_from_question
+pictures: inspect_attached_images
+script: inspect_complete_attachment
+rubric: use_supplied_rubric_or_section_4_defaults
+mark_allocation:
+  content: 10
+  language_and_organisation: 10
+minimum_words: use_question_requirement
+expected_register: use_question_and_genre
+repeated_same_word_spelling: one_recurring_issue
+uncertain_handwriting: flag_without_penalty
+credited_expressions: include
+full_language_correction_log: include
+full_annotated_copy: include
+output_format: markdown_report
+human_mark: optional_for_later_moderation
+```
+
+Explicit user instructions govern the requested assessment. Where a newly supplied rubric conflicts with this framework's default marks or bands, use that rubric's marks and descriptors and explain how the requested calibration is being applied. If there is a material conflict that cannot be resolved, identify it rather than blending incompatible rules silently.
+
+## 3. Core marking principles
+
+### 3.1 Assess achievement as well as errors
+
+- Read the whole composition for meaning before identifying local mistakes.
+- Record successful language before choosing the language band.
+- Effective expressions and sentence structures can counterbalance minor mistakes in the overall language judgement. There is no fixed conversion such as one good phrase cancelling one error.
+- Credit clear, natural, correct simple writing. At P3/P4, a story told in accurate, well-linked simple and compound sentences is a real achievement.
+- Give stronger credit to a sustained range of appropriate language than to one isolated impressive word.
+- Do not reward a difficult word merely because it is difficult. Its meaning, grammar and suitability must fit the context.
+
+For example, **trembled** shows fear more precisely than **was scared**, if that is the intended feeling. It does not automatically deserve more credit in every sentence.
+
+### 3.2 Distinguish minor slips from significant errors
+
+- A mistake that leaves the intended meaning immediately clear is usually a minor local slip.
+- A mistake that makes the reader reconstruct the intended meaning, confuses the sequence or changes the message deserves greater weight.
+- The mark scheme separates errors that do **not** affect communication (5–6 range) from errors that **slow down reading and may affect communication** (3–4 range) and errors that **affect communication** (1–2 range). Use that distinction explicitly when choosing the language band.
+- A widespread pattern of inaccurate grammar can weaken control even if individual sentences remain understandable. Consider its extent without multiplying fixed deductions.
+- A minor error is still teachable and may still be annotated. Its presence does not automatically exclude a high band.
+- Assess clarity, accuracy, vocabulary and organisation together. Meaning alone is not the only language criterion.
+
+### 3.3 Keep content and language judgements distinct
+
+- Spelling errors do not directly lower Content.
+- A simple plot does not automatically lower Language.
+- A sophisticated word does not automatically raise Content.
+- Description can earn language credit for expression and content credit when it actually develops characters, setting, feelings or events.
+- Do not impose a second penalty for the same defect without identifying a separate effect. For example, only consider an unclear sentence under Content as well if it genuinely leaves an important event undeveloped or incomprehensible.
+
+### 3.4 Do not impose an ideal story
+
+Mark the story the pupil wrote. A suggested improvement is not automatically a requirement that has been missed.
+
+Unless the question or supplied mark scheme requires them, do not insist on a particular opening, direct dialogue, a dramatic climax, an explicit moral, a specific consequence or a novel plot.
+
+## 4. Default scoring framework: 20 marks
+
+Use these ranges only when no different applicable rubric is supplied. The descriptions below summarise the supplied Primary 3 & 4 mark scheme.
+
+| Mark range | Content (10) | Language & Organisation (10) |
+| --- | --- | --- |
+| 9-10 | Fully relevant ideas. Interesting and thoroughly developed composition. | Language is accurate with hardly any errors in grammar, expression, spelling and punctuation. Good and appropriate use of vocabulary. Very good sequencing, paragraphing and linking of ideas and facts. |
+| 7-8 | Relevant ideas. Interesting and sufficiently developed composition. | Language is largely accurate with a few errors in grammar, spelling and punctuation. Adequate and mostly appropriate use of vocabulary. Good sequencing, paragraphing and linking of ideas and facts. |
+| 5-6 | Generally relevant ideas. Composition is of some interest and is slightly developed. | Some errors in grammar, spelling and punctuation, but communication is not affected. Mundane words are used and some may not be used appropriately. Fairly good sequencing, paragraphing and linking of ideas and facts. |
+| 3-4 | Some relevant ideas. Mundane composition that is mostly undeveloped. | Numerous errors in grammar, spelling and punctuation that slow down reading and may affect communication at times. Limited vocabulary. Poor sequencing, paragraphing and linking of ideas and facts. |
+| 1-2 | Ideas largely irrelevant. Composition is vague and confusing. | Full of errors in grammar, spelling and punctuation, such that communication is affected. Very limited vocabulary. Very poor sequencing, paragraphing and linking of ideas and facts. |
+
+The supplied P3/P4 mark scheme does not describe a zero mark. Do not invent a zero rule for an ordinary weak composition. Where there is no response, the response merely copies the question, or it makes no sense from beginning to end, give 0 provisionally for that component and flag it clearly for the teacher to confirm.
+
+Award one whole-number mark for each component, then add them. Do not invent separately scored subcategories or a deduction formula unless the supplied rubric explicitly requires them.
+
+### Selecting the mark within a range
+
+Each range has only two marks. Choose the range that best describes the whole performance, then:
+
+- Lower mark: the script meets the range, but with some unevenness or a noticeable weakness.
+- Higher mark: the range is demonstrated securely and consistently across the composition.
+
+This is qualitative guidance, not a mechanical calculation.
+
+### Applying the language calibration
+
+Top-range language need not be flawless: the mark scheme itself says "hardly any errors". A composition may merit 9-10 when its overall accuracy, well-chosen vocabulary, sentence control and organisation strongly fit that range despite one or two minor slips. Do not award 9-10 solely because the script contains a few impressive words; equally, do not deny it solely because a few minor errors can be annotated.
+
+The key boundary between 5-6 and 3-4 is whether the errors slow down reading. If a reader can follow the story comfortably despite frequent but simple errors, that points to 5-6. If the reader must regularly pause or reread to work out the meaning, that points to 3-4.
+
+## 5. Read the evidence accurately
+
+Before scoring:
+
+1. Confirm that all supplied script pages are present and identify their intended order.
+2. Extract the exact topic and explicit question requirements, including any helping words provided.
+3. Describe each picture neutrally. Do not invent details that are not visible.
+4. Read the final uncancelled wording, including clear insertions and arrows.
+5. Separate pupil text from obvious teacher comments. If authorship of amendments is unclear and materially affects the judgement, flag that uncertainty.
+6. Check suspicious words in the image itself where possible. Do not rely unquestioningly on OCR or an earlier transcription.
+
+### Handwriting and transcription safeguards
+
+Younger pupils' handwriting is often less regular. Apply these safeguards carefully:
+
+- Do not guess an unclear word and then penalise the guess.
+- If handwriting supports more than one reading, show the alternatives and state the uncertainty.
+- Letter reversals or unusual letter shapes are not spelling errors when the intended letter is clear.
+- Do not count crossed-out words or successfully corrected spellings as final errors.
+- Do not silently repair clear final errors before assessing them.
+- If an insertion is cramped, reconstruct its apparent intended placement transparently; do not invent additional grammatical penalties from layout alone.
+- If a small part is unclear, assess what is readable and state any material limitation.
+- If the question, mark scheme, picture or a substantial section cannot be accessed, say what is missing. Do not pretend to inspect it. Ask for a readable version only where necessary and give a provisional assessment of the accessible material if useful.
+
+## 6. Adapt the content assessment to any topic and pictures
+
+Construct a short task-specific assessment map before selecting Content:
+
+| Question to establish | What to identify |
+| --- | --- |
+| What is the topic? | Its central meaning in this question, including any limiting wording. |
+| What must the pupil do? | Genre, minimum length, helping words, and how the pictures must be used. |
+| How are the pictures used? | Whether the question asks for a picture series to be followed in order, or for one or more pictures to be used. |
+| What makes the writing developed? | Relevant events, reasons, feelings, reactions, details and an ending. |
+| What is genuinely missing? | Gaps that materially weaken relevance, development or coherence. |
+
+Apply these rules:
+
+- Use the actual question. If it asks the pupil to write a story based on a series of pictures, check that the story follows the series and that each picture's event is identifiable. If it asks for one or more pictures, one meaningful picture connection is enough.
+- Accept reasonable interpretations of the topic and pictures. Do not require the examiner's imagined plot.
+- A picture can be developed imaginatively without copying every visual detail, provided the required connection remains identifiable.
+- Where helping words are given, using them is not automatically required unless the question says so. Do not penalise their absence on its own.
+- Judge interest through relevant development and engagement, not plot novelty alone.
+- Keep the standard appropriate to P3/P4. A clear beginning, middle and end with relevant details and feelings is strong development at this level. Do not demand adult reasoning or a complex plot.
+- Do not automatically penalise familiar storylines, simple endings or age-appropriate imaginative reactions.
+- Distinguish a minor unexplained detail from a contradiction that genuinely disrupts the story.
+- If a minimum word count is supplied, check it where feasible. If a penalty is not supplied, describe any shortfall and its effect on development without inventing an automatic deduction or cap.
+- Do not reward length for its own sake or penalise length alone without an explicit requirement. Consider focus and development instead.
+
+### Reporting content gaps
+
+For each material gap, give:
+
+1. The exact page/line or paragraph reference.
+2. What the pupil has already achieved.
+3. What is missing or unclear.
+4. Why it affects relevance, development or coherence.
+5. A feasible revision that preserves the pupil's chosen story.
+
+Label other refinements **optional**. If no significant content gap is evident, say so rather than manufacturing one to justify withholding full marks.
+
+## 7. Assess Language & Organisation in three passes
+
+### Pass A: find and credit successful language
+
+Identify exact examples from the script of:
+
+- Precise, well-chosen everyday verbs, nouns and adjectives.
+- Descriptive phrases that help the reader picture the scene.
+- Feelings shown through actions, thoughts or physical reactions.
+- Correct use of common idioms and collocations, where used naturally.
+- Simple similes or sound words that work in context.
+- Correctly controlled simple, compound and simple complex sentences, and some varied sentence openings.
+- Correctly punctuated direct speech, where used.
+- Clear time connectives, paragraphing and links between ideas.
+- Consistent narrative voice and tense.
+
+For each selected example, quote the wording accurately, give its location and explain its effect. Distinguish:
+
+| Credit category | Treatment |
+| --- | --- |
+| Effective and appropriate | Give clear positive credit. |
+| Ambitious but partly awkward | Credit the successful idea or structural attempt while identifying the local problem. |
+| Inappropriate or meaninglessly inserted | Do not award credit merely for difficulty. Explain the mismatch. |
+
+A partly misspelt expression can still show a successful word choice or image. Recognise that achievement while separately recording the spelling issue. Do not erase the whole expression's merit because of one minor slip.
+
+Avoid claiming that a word is statistically above the P3/P4 norm without evidence. Describe it as precise, expressive, well chosen for the context, or indicative of good age-appropriate range.
+
+### Pass B: identify language issues and their impact
+
+Use these labels:
+
+| Label | Meaning | Scoring treatment |
+| --- | --- | --- |
+| M | Minor confirmed slip: meaning is immediately clear and reading is not slowed down. | Annotate, but give proportionate weight in the holistic judgement. |
+| S | Significant confirmed problem: meaning becomes uncertain, reading is slowed down, a key relationship is obscured, or coherence is disrupted. | Give greater weight; explain the particular impact. |
+| O | Optional refinement: acceptable wording could be clearer, more precise or more effective. | Do not count as an error. |
+| U | Uncertain reading or uncertain grammatical judgement. | Do not treat as a confirmed error or impose a penalty based on it. |
+
+Severity is contextual. A punctuation error can be minor in one sentence and significant in another. Repeated basic grammar errors may indicate broader weakness even when each occurrence is locally understandable.
+
+Check grammar, tense, subject-verb agreement, articles, pronouns, verb forms, plurals, word choice, spelling, capital letters, punctuation and sentence boundaries. Check organisation separately as well.
+
+Specific safeguards:
+
+- Allow present tense in direct speech, direct thought and appropriate general statements. Do not mechanically change every present-tense verb in a past narrative.
+- Accept standard spelling variants unless the task specifies a convention.
+- Recognise natural Singapore usage where it suits the register. Do not mark an expression wrong simply because another regional variety prefers different wording.
+- Do not label awkwardness as grammatical error unless the grammatical problem is real.
+- Run-on sentences joined with "and then" are common at this level. Mark them as an organisation or punctuation pattern, not as many separate errors.
+- Prefer the smallest correction that preserves meaning. Keep an optional stylistic rewrite separate from the necessary correction.
+
+### Repeated spelling rule
+
+Treat repeated misspellings of the **same intended word** as one recurring spelling issue for diagnostic counting. Record every affected location under the same issue ID so the pupil can correct all occurrences.
+
+- Different misspelt words are different issues.
+- Different incorrect spellings of the same intended word can be grouped under that word.
+- Corrected or crossed-out versions are not final occurrences.
+- Do not subtract marks repeatedly for the same spelling issue.
+- Do not hide a pervasive spelling weakness: describe its extent and readability impact in the overall judgement, without turning grouped occurrences into repeated fixed deductions.
+- Apply the broader no-fixed-deduction principle to all language assessment. Other repeated grammar patterns should also be discussed as patterns rather than converted into an automatic penalty per occurrence.
+
+### Pass C: decide the whole-language range
+
+Balance:
+
+1. Accuracy and control across the whole script, and whether errors slow down reading or affect communication.
+2. Range and appropriateness of vocabulary (good and appropriate, adequate, mundane, limited, or very limited).
+3. Control of sentence structures.
+4. Sequencing, paragraphing, linking of ideas and facts, and readability.
+5. Whether the confirmed weaknesses are mostly minor or materially disrupt understanding.
+
+Choose the range before finalising the mark. Explain why the selected range fits better than the adjacent range using specific evidence. Do not start at 10 and subtract the number of mistakes, or add bonus marks for each good word.
+
+Good vocabulary cannot automatically rescue persistently confusing writing. Minor local slips should not overwhelm sustained clear, accurate writing. Retain both principles.
+
+## 8. Evidence references and annotation rules
+
+### References
+
+- For handwritten work, label pages P1, P2, and so on, in the script's intended order.
+- Number the original main writing rows L1, L2, and so on. Ignore blank rows.
+- Use a suffix such as L8a for an inserted row where necessary.
+- If retaining a deleted-only row helps map the photograph, label it and explain that it is excluded from assessment.
+- For typed work without stable line numbers, provide a numbered transcript first, or use paragraph and sentence references. State the convention clearly.
+- Quote the exact affected word or phrase as well as its reference. Do not invent precise word positions when the image does not support them.
+
+### Full annotated copy
+
+Reproduce the whole final composition, not just extracts. Preserve the pupil's wording and paragraph boundaries; disclose editorial reconstruction in square brackets.
+
+Use a portable table or plain-text labels:
+
+| Reference | Original text | Annotation |
+| --- | --- | --- |
+| P1 L1 | Exact original wording | L+01: successful expression and why it works. |
+| P1 L2 | Exact original wording | E01 [M]: minimum correction and explanation. |
+| P1 L3 | Exact original wording | C01: material content gap, or O01: optional refinement. |
+
+Suggested annotation keys:
+
+- **L+01**: positive language evidence.
+- **E01 [M/S]**: confirmed language issue, with severity.
+- **C01**: material content development point.
+- **O01**: optional improvement.
+- **U01**: uncertain reading; excluded from confirmed errors.
+
+Include positive annotations throughout the script where deserved. Do not present an otherwise successful composition as a page of errors only. Unaffected lines may be labelled "Clear and effective" or left without an invented comment.
+
+If tools support original-image annotation, an annotated facsimile may accompany the transcript. Keep the handwriting visible and place comments legibly. Do not regenerate the handwriting with an image model or alter the original script to look more accurate.
+
+## 9. Required assessment output
+
+Produce the following sections unless the user requests a shorter form.
+
+### A. Score summary
+
+| Component | Mark | Range | Brief evidence-based reason |
+| --- | --- | --- | --- |
+| Content | x / 10 | x-x | Relevance, picture use, interest and development. |
+| Language & Organisation | x / 10 | x-x | Positive language evidence balanced with accuracy, readability and organisation. |
+| Total | x / 20 | Not applicable | Correct sum. |
+
+Adapt the denominators if the supplied rubric uses different marks. Add a concise note if the assessment is provisional because of missing or unreadable material.
+
+### B. Content assessment
+
+- State the topic and actual task requirements.
+- Identify how the pictures are used and how the topic is addressed.
+- Explain the main strengths with references.
+- Identify material gaps separately from optional refinements.
+- Justify the content range and the mark within it.
+
+### C. Positive language evidence
+
+| Reference | Exact word, phrase or sentence | Achievement | Effect and credit |
+| --- | --- | --- | --- |
+| Location | Accurate quotation | Vocabulary, expression, structure or organisation | Explain how it contributes to the language judgement. |
+
+Select enough evidence to represent the script's actual range. Do not impose a quotation quota, invent examples or credit a suggested correction as though the pupil wrote it.
+
+### D. Full language correction log
+
+| Issue ID | All affected locations | Exact original wording | Minimum correction | Category | M or S | Effect on understanding |
+| --- | --- | --- | --- | --- | --- | --- |
+| E01 | Locations | Wording | Correction | For example, spelling | Severity | Specific impact, or meaning remains clear. |
+
+List all confirmed issues visible in the final script, grouping repeated spellings as described above. A long correction list is not a deduction total. If completion is limited by image quality or access, state the limitation rather than claiming completeness.
+
+### E. Optional refinements and uncertain readings
+
+Keep O and U items separate from confirmed errors. For U items, state the possible reading and whether it could materially affect the assessment. Do not infer multiple penalties from one unclear handwritten phrase.
+
+### F. Full annotated composition
+
+Provide the complete annotated transcript using Section 8. Add annotated original pages if requested and technically possible.
+
+### G. Pupil feedback
+
+Give:
+
+- A short, encouraging account of what the pupil does well.
+- Up to three high-value priorities for the next draft, in simple words a P3/P4 pupil can act on.
+- A brief illustrative revision only where useful, clearly labelled as suggested wording.
+
+Keep comments specific, achievable and appropriate for P3/P4. Do not rewrite the whole composition unless asked.
+
+## 10. Human calibration and moderation
+
+If a human mark is provided, identify it as supplied by the user. Do not claim to know the teacher's reasoning without annotations or an explanation.
+
+Compare the judgements by examining:
+
+1. Whether the whole-script range or the error list dominated the original AI assessment.
+2. Whether appropriate positive language was sufficiently credited.
+3. Whether minor, optional or uncertain points were wrongly treated as significant errors.
+4. Whether a transcription mistake created a false correction.
+5. Whether the content judgement imposed requirements absent from the question.
+6. Whether genuine differences in control, clarity or rubric interpretation remain.
+
+Revise marks when the evidence or the user's clarified calibration warrants it. Explain what changed. Do not automatically copy the human score, add a fixed uplift to every script, or assume that all future compositions deserve a similar mark.
+
+Calibration samples are examples, not proof of a universal scoring formula. Assess each new topic and script independently while applying the same principles consistently.
+
+## 11. Final quality check before delivering
+
+- Have I read the full accessible script and the actual question?
+- Have I used the supplied mark scheme and correct mark allocation (10 + 10 by default)?
+- Have I assessed the writing at P3/P4 level, without expecting P5/P6 sophistication?
+- Have I credited successful vocabulary, phrases, sentences and organisation explicitly?
+- Have I separated minor slips, significant problems, optional refinements and uncertain readings?
+- Have I used "slows down reading / affects communication" to separate the 5-6, 3-4 and 1-2 language ranges?
+- Have I checked questionable handwriting instead of trusting OCR?
+- Have I excluded cancelled wording and successful self-corrections?
+- Have I grouped repeated misspellings of the same intended word?
+- Have I avoided a fixed deduction or bonus formula?
+- Have I checked picture use against what the question actually requires?
+- Have I kept optional plot improvements separate from actual task requirements?
+- Have I kept content and language judgements distinct and avoided unjustified double penalties?
+- Do the selected ranges fit the overall evidence, and are marks within them?
+- Does the total add up correctly?
+- Does the full annotated copy preserve the pupil's actual wording?
+- Have I labelled any proposed rewriting as my suggestion?
+- Have I explained material uncertainty without inventing certainty?
+
+Provide the result in the requested format. If file-generation tools are available and a PDF or other document is requested, create and inspect the actual file before claiming completion. If that format is unavailable, provide the complete report in text and state the limitation. No model-specific tool, account, external service or private conversation history is required to apply this Markdown framework.

@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { api, ApiError, type Me } from "./api";
-import { Home } from "./pages/Home";
+import { Layout } from "./components/Layout";
 import { Login } from "./pages/Login";
+import { NewSubmission } from "./pages/NewSubmission";
+import { ProjectDetail } from "./pages/ProjectDetail";
+import { Projects } from "./pages/Projects";
 
 type State = { status: "loading" } | { status: "signedOut" } | { status: "signedIn"; me: Me } | { status: "error" };
 
@@ -16,6 +20,13 @@ export function App() {
   }, []);
 
   useEffect(refresh, [refresh]);
+
+  // Any 401 from the API (e.g. session expired) returns the teacher to the login page.
+  useEffect(() => {
+    const onSignedOut = () => setState({ status: "signedOut" });
+    window.addEventListener("compoai:signed-out", onSignedOut);
+    return () => window.removeEventListener("compoai:signed-out", onSignedOut);
+  }, []);
 
   async function logout() {
     await api.logout().catch(() => {});
@@ -35,6 +46,17 @@ export function App() {
     case "signedOut":
       return <Login onSignedIn={refresh} />;
     case "signedIn":
-      return <Home me={state.me} onLogout={logout} />;
+      return (
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Layout me={state.me} onLogout={logout} />}>
+              <Route index element={<Projects />} />
+              <Route path="new" element={<NewSubmission />} />
+              <Route path="projects/:id" element={<ProjectDetail />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      );
   }
 }

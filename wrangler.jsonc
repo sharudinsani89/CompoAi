@@ -9,7 +9,10 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
-  }
-  // Phase 2 adds D1 (database) and R2 (files); Phase 5 adds Queues.
+  },
+  // The database is created automatically on first deploy and reused after that.
+  // Tables are created by the app itself (worker/src/db/migrations.ts).
+  "d1_databases": [{ "binding": "DB", "database_name": "compoai-db" }]
+  // Phase 4 adds R2 (photo and report files); Phase 5 adds Queues.
   // Secrets such as ANTHROPIC_API_KEY are set in the Cloudflare dashboard, never here.
 }
