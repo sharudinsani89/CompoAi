@@ -1,6 +1,8 @@
 import { Hono, type Context } from "hono";
 import { getGuide } from "../marking/guides";
 import type { AppEnv } from "../types";
+import { CAN_ACCESS } from "./projects";
+import { deleteScriptFiles } from "./submissions";
 
 export const scripts = new Hono<AppEnv>();
 
@@ -19,18 +21,22 @@ type Row = {
   file_key: string | null;
   approved_at: string | null;
   model: string | null;
+  submission_id: string;
+  project_owner: string;
 };
 
-const getOwnedScript = (db: D1Database, owner: string, id: string) =>
+/** The pupil's script if its project is owned by, or shared with, the user. */
+const getOwnedScript = (db: D1Database, user: string, id: string) =>
   db
     .prepare(
       `SELECT s.id, s.project_id, p.title AS project_title, sub.guide_id, s.student_label, s.class_label, s.image_keys,
-              s.page_numbers, s.split_confidence, s.status, s.error, r.file_key, r.approved_at, r.model
+              s.page_numbers, s.split_confidence, s.status, s.error, r.file_key, r.approved_at, r.model,
+              s.submission_id, p.owner AS project_owner
        FROM scripts s JOIN projects p ON p.id = s.project_id JOIN submissions sub ON sub.id = s.submission_id
        LEFT JOIN reports r ON r.script_id = s.id
-       WHERE s.id = ? AND s.owner = ?`,
+       WHERE s.id = ? AND ${CAN_ACCESS}`,
     )
-    .bind(id, owner)
+    .bind(id, user, user)
     .first<Row>();
 
 /** One pupil: details plus the full marking report (null until marked). */
@@ -52,6 +58,7 @@ scripts.get("/:id", async (c) => {
     error: row.error,
     approvedAt: row.approved_at,
     model: row.model,
+    role: row.project_owner === c.var.username ? "owner" : "member",
   };
   const obj = row.file_key ? await c.env.FILES.get(row.file_key) : null;
   // The stored report is passed through as-is (no parse/re-encode: saves Worker CPU).
@@ -77,10 +84,9 @@ scripts.get("/:id/pages/:n", async (c) => {
 scripts.post("/:id/approve", async (c) => {
   const body = await c.req.json<{ approved?: unknown }>().catch(() => ({}) as Record<string, unknown>);
   const approved = body.approved !== false;
-  const res = await c.env.DB.prepare(
-    `UPDATE reports SET approved_at = ?, updated_at = ? WHERE script_id = ? AND owner = ?`,
-  )
-    .bind(approved ? new Date().toISOString() : null, new Date().toISOString(), c.req.param("id"), c.var.username)
+  if (!(await getOwnedScript(c.env.DB, c.var.username, c.req.param("id")))) return c.json({ error: "Not found" }, 404);
+  const res = await c.env.DB.prepare(`UPDATE reports SET approved_at = ?, updated_at = ? WHERE script_id = ?`)
+    .bind(approved ? new Date().toISOString() : null, new Date().toISOString(), c.req.param("id"))
     .run();
   if ((res.meta?.changes ?? 0) === 0) return c.json({ error: "This script hasn't been marked yet." }, 404);
   return c.json({ approved });
@@ -89,11 +95,12 @@ scripts.post("/:id/approve", async (c) => {
 /** Send a pupil back to the marking queue with a fresh set of attempts: Retry (failed) or Re-mark (done). */
 async function requeue(c: Context<AppEnv>, from: string[], refusal: string) {
   const now = new Date().toISOString();
+  if (!(await getOwnedScript(c.env.DB, c.var.username, c.req.param("id") ?? ""))) return c.json({ error: refusal }, 409);
   const res = await c.env.DB.prepare(
     `UPDATE scripts SET status = 'queued', attempts = 0, error = NULL, batch_id = NULL, updated_at = ?
-     WHERE id = ? AND owner = ? AND status IN (${from.map(() => "?").join(", ")})`,
+     WHERE id = ? AND status IN (${from.map(() => "?").join(", ")})`,
   )
-    .bind(now, c.req.param("id"), c.var.username, ...from)
+    .bind(now, c.req.param("id"), ...from)
     .run();
   if ((res.meta?.changes ?? 0) === 0) return c.json({ error: refusal }, 409);
   // Its upload is "in progress" again until this pupil is marked.
@@ -116,4 +123,24 @@ scripts.get("/:id/debug", async (c) => {
   const obj = row ? await c.env.FILES.get(`debug/scripts/${row.id}.txt`) : null;
   if (!obj) return c.json({ error: "No failed attempt recorded." }, 404);
   return new Response(obj.body, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "private, no-store" } });
+});
+
+/** Delete one pupil's script and report (project owner only; not while it is being marked). */
+scripts.delete("/:id", async (c) => {
+  const row = await getOwnedScript(c.env.DB, c.var.username, c.req.param("id"));
+  if (!row) return c.json({ error: "Not found" }, 404);
+  if (row.project_owner !== c.var.username) return c.json({ error: "Only the project's owner can delete pupils." }, 403);
+  if (row.status === "marking") return c.json({ error: "This pupil is being marked. Delete once marking finishes." }, 409);
+  await deleteScriptFiles(c.env.FILES, [{ id: row.id, project_id: row.project_id }]);
+  const now = new Date().toISOString();
+  await c.env.DB.batch([
+    c.env.DB.prepare("DELETE FROM reports WHERE script_id = ?").bind(row.id),
+    c.env.DB.prepare("DELETE FROM scripts WHERE id = ?").bind(row.id),
+    // If the pupils left in this upload are all finished, so is the upload.
+    c.env.DB.prepare(
+      `UPDATE submissions SET status = 'done', updated_at = ? WHERE id = ? AND status = 'split'
+         AND NOT EXISTS (SELECT 1 FROM scripts WHERE submission_id = ? AND status IN ('queued', 'marking'))`,
+    ).bind(now, row.submission_id, row.submission_id),
+  ]);
+  return c.json({ ok: true });
 });

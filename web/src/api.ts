@@ -3,7 +3,15 @@ import type { MarkingReport } from "../../worker/src/marking/schema";
 export type { MarkingReport };
 export type Me = { username: string; anthropicKeyConfigured: boolean; markingConfigured: boolean };
 export type Guide = { id: string; name: string; levels: string; totalMarks: number; version: string };
-export type Project = { id: string; title: string; guideId: string | null; createdAt: string; compositionCount: number };
+export type Project = {
+  id: string;
+  title: string;
+  guideId: string | null;
+  createdAt: string;
+  compositionCount: number;
+  owner: string;
+  role: "owner" | "member";
+};
 export type Submission = {
   id: string;
   status: string;
@@ -45,6 +53,7 @@ export type ScriptDetail = {
     error: string | null;
     approvedAt: string | null;
     model: string | null;
+    role: "owner" | "member";
   };
   marking: { model: string; markedAt: string; guideVersion: string; coordinates?: "px" | "permille"; report: MarkingReport } | null;
 };
@@ -93,7 +102,13 @@ export const api = {
   logout: () => request<{ ok: true }>("/logout", { method: "POST" }),
   guides: () => request<{ guides: Guide[] }>("/guides").then((r) => r.guides),
   projects: () => request<{ projects: Project[] }>("/projects").then((r) => r.projects),
-  project: (id: string) => request<{ project: Project; submissions: Submission[] }>(`/projects/${encodeURIComponent(id)}`),
+  project: (id: string) => request<{ project: Project; submissions: Submission[]; members: string[] }>(`/projects/${encodeURIComponent(id)}`),
+  share: (projectId: string, username: string) =>
+    request<{ shared: string }>(`/projects/${encodeURIComponent(projectId)}/members`, { method: "POST", body: JSON.stringify({ username }) }),
+  unshare: (projectId: string, username: string) =>
+    request<{ ok: true }>(`/projects/${encodeURIComponent(projectId)}/members/${encodeURIComponent(username)}`, { method: "DELETE" }),
+  deleteScript: (id: string) => request<{ ok: true }>(`/scripts/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  deleteSubmission: (id: string) => request<{ ok: true }>(`/submissions/${encodeURIComponent(id)}`, { method: "DELETE" }),
   openSubmission: (body: { projectId?: string; newProjectTitle?: string; guideId?: string }) =>
     request<{ submission: { id: string; projectId: string; guideId: string } }>("/submissions", {
       method: "POST",

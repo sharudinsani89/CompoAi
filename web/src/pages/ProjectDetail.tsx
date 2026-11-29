@@ -16,7 +16,7 @@ const IN_PROGRESS = new Set(["submitted", "splitting", "split"]);
 const POLL_MS = 15_000;
 const PREVIEW = 8;
 
-type Data = { project: Project; submissions: Submission[] };
+type Data = { project: Project; submissions: Submission[]; members: string[] };
 
 /** Results for one project ("class"): pupils to review, the marking queue, and approved reports. */
 export function ProjectDetail() {
@@ -59,6 +59,9 @@ export function ProjectDetail() {
   }, [data]);
 
   const guide = guides.find((g) => g.id === data?.project.guideId);
+  const isOwner = data?.project.role === "owner";
+  const reload = () => api.project(id).then(setData, (e: Error) => setError(e.message));
+  const act = (p: Promise<unknown>) => p.then(reload, (e: Error) => setError(e.message));
   const sorting = data?.submissions.filter((s) => s.status === "submitted" || s.status === "splitting") ?? [];
   const failedUploads = data?.submissions.filter((s) => s.status === "failed") ?? [];
 
@@ -93,8 +96,10 @@ export function ProjectDetail() {
       {data && (
         <p className="mt-2 text-sm text-slate-600">
           {guide?.name ?? "No guide chosen yet"} · {data.project.compositionCount} {data.project.compositionCount === 1 ? "pupil" : "pupils"}
+          {!isOwner && ` · shared by ${data.project.owner}`}
         </p>
       )}
+      {data && isOwner && <Sharing members={data.members} onShare={(u) => act(api.share(id, u))} onUnshare={(u) => act(api.unshare(id, u))} />}
 
       {!data && !error && <p className="mt-8 text-slate-500">Loading…</p>}
       {data && (
@@ -140,7 +145,8 @@ export function ProjectDetail() {
                 key={s.id}
                 s={s}
                 chip="failed"
-                onRetry={() => api.retry(s.id).then(() => api.project(id).then(setData), (e: Error) => setError(e.message))}
+                onRetry={() => act(api.retry(s.id))}
+                onDelete={isOwner ? () => window.confirm(`Delete ${s.name}? This can't be undone.`) && act(api.deleteScript(s.id)) : undefined}
               />
             ))}
           </Section>
@@ -152,7 +158,19 @@ export function ProjectDetail() {
           <details className="mt-10">
             <summary className="cursor-pointer text-lg font-semibold">Uploads ({data.submissions.length})</summary>
             <ul className="mt-3 space-y-4">
-              {data.submissions.map((s) => <UploadCard key={s.id} s={s} />)}
+              {data.submissions.map((s) => (
+                <UploadCard
+                  key={s.id}
+                  s={s}
+                  onDelete={
+                    isOwner
+                      ? () =>
+                          window.confirm("Delete this upload, its photos and every pupil's report from it? This can't be undone.") &&
+                          act(api.deleteSubmission(s.id))
+                      : undefined
+                  }
+                />
+              ))}
             </ul>
           </details>
         </>
@@ -174,7 +192,7 @@ function Section({ title, count, children }: { title: string; count: number; chi
   );
 }
 
-function PupilCard({ s, chip, onRetry }: { s: Script; chip: ChipKind; onRetry?: () => void }) {
+function PupilCard({ s, chip, onRetry, onDelete }: { s: Script; chip: ChipKind; onRetry?: () => void; onDelete?: () => void }) {
   const outOf = s.scores ? s.scores.content.outOf + s.scores.language.outOf : null;
   const tone = chip === "review" ? "amber" : chip === "approved" ? "emerald" : chip === "failed" ? "red" : "slate";
   const body = (
@@ -206,6 +224,11 @@ function PupilCard({ s, chip, onRetry }: { s: Script; chip: ChipKind; onRetry?: 
             Retry
           </button>
         )}
+        {onDelete && (
+          <button onClick={onDelete} className="rounded-lg px-2.5 py-1 text-sm font-medium text-red-800 ring-1 ring-red-200 hover:bg-red-50">
+            Delete
+          </button>
+        )}
       </div>
     </>
   );
@@ -221,7 +244,7 @@ function PupilCard({ s, chip, onRetry }: { s: Script; chip: ChipKind; onRetry?: 
   );
 }
 
-function UploadCard({ s }: { s: Submission }) {
+function UploadCard({ s, onDelete }: { s: Submission; onDelete?: () => void }) {
   const status = UPLOAD_STATUS[s.status] ?? { label: s.status, tone: "bg-slate-100 text-slate-800" };
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
@@ -234,6 +257,11 @@ function UploadCard({ s }: { s: Submission }) {
         {s.scripts.length > 0 && ` · ${s.scripts.length} pupil${s.scripts.length === 1 ? "" : "s"}`}
       </p>
       {s.splitNotes && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Check: {s.splitNotes}</p>}
+      {onDelete && s.status !== "splitting" && (
+        <button onClick={onDelete} className="mt-3 text-sm font-medium text-red-800 hover:underline">
+          Delete upload
+        </button>
+      )}
       {s.status !== "uploading" && (
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
           {Array.from({ length: s.questionPages }, (_, i) => (
@@ -259,5 +287,38 @@ function Thumb({ src, label }: { src: string; label: string }) {
       <img src={src} alt={`Page ${label}`} loading="lazy" className="h-24 w-[72px] rounded-md object-cover ring-1 ring-slate-200" />
       <span className="absolute left-1 top-1 rounded bg-black/70 px-1 text-[10px] font-semibold text-white">{label}</span>
     </a>
+  );
+}
+
+function Sharing({ members, onShare, onUnshare }: { members: string[]; onShare: (u: string) => void; onUnshare: (u: string) => void }) {
+  const [name, setName] = useState("");
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+      <span className="text-slate-600">Shared with:</span>
+      {members.length === 0 && <span className="text-slate-500">nobody</span>}
+      {members.map((m) => (
+        <span key={m} className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5">
+          {m}
+          <button aria-label={`Stop sharing with ${m}`} onClick={() => onUnshare(m)} className="text-slate-500 hover:text-red-700">×</button>
+        </span>
+      ))}
+      <form
+        className="inline-flex gap-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (name.trim()) onShare(name.trim());
+          setName("");
+        }}
+      >
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="username"
+          aria-label="Share with teacher (username)"
+          className="w-32 rounded-lg border border-slate-300 px-2 py-1"
+        />
+        <button className="rounded-lg px-2.5 py-1 font-medium text-blue-900 ring-1 ring-slate-300 hover:bg-slate-100">Share</button>
+      </form>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { loadUsers } from "../auth";
 import { getGuide } from "../marking/guides";
 import type { AppEnv } from "../types";
 
@@ -8,28 +9,37 @@ export type ProjectSummary = {
   guideId: string | null;
   createdAt: string;
   compositionCount: number;
+  owner: string;
+  /** "owner" can share and delete; "member" (shared with) can do everything else. */
+  role: "owner" | "member";
 };
 
-type Row = { id: string; title: string; guide_id: string | null; created_at: string; composition_count: number };
-const toSummary = (r: Row): ProjectSummary => ({
+type Row = { id: string; owner: string; title: string; guide_id: string | null; created_at: string; composition_count: number };
+const toSummary = (r: Row, user: string): ProjectSummary => ({
   id: r.id,
   title: r.title,
   guideId: r.guide_id,
   createdAt: r.created_at,
   compositionCount: Number(r.composition_count),
+  owner: r.owner,
+  role: r.owner === user ? "owner" : "member",
 });
 
 const SELECT_SUMMARY = `
-  SELECT p.id, p.title, p.guide_id, p.created_at,
+  SELECT p.id, p.owner, p.title, p.guide_id, p.created_at,
          (SELECT COUNT(*) FROM scripts s WHERE s.project_id = p.id) AS composition_count
   FROM projects p`;
+
+/** SQL condition: project p is owned by, or shared with, the user. Bind the username twice. */
+export const CAN_ACCESS = `(p.owner = ? OR EXISTS (SELECT 1 FROM project_members m WHERE m.project_id = p.id AND m.username = ?))`;
 
 export const MAX_TITLE = 120;
 export const normaliseTitle = (t: string) => t.replace(/\s+/g, " ").trim();
 
-export async function getOwnedProject(db: D1Database, owner: string, id: string) {
-  const row = await db.prepare(`${SELECT_SUMMARY} WHERE p.id = ? AND p.owner = ?`).bind(id, owner).first<Row>();
-  return row ? toSummary(row) : null;
+/** The project if the user owns it or it is shared with them, else null. */
+export async function getAccessibleProject(db: D1Database, user: string, id: string) {
+  const row = await db.prepare(`${SELECT_SUMMARY} WHERE p.id = ? AND ${CAN_ACCESS}`).bind(id, user, user).first<Row>();
+  return row ? toSummary(row, user) : null;
 }
 
 type CreateResult =
@@ -60,6 +70,8 @@ export async function createProject(
     guideId,
     createdAt: new Date().toISOString(),
     compositionCount: 0,
+    owner,
+    role: "owner",
   };
   await db
     .prepare("INSERT INTO projects (id, owner, title, title_key, guide_id, created_at) VALUES (?, ?, ?, ?, ?, ?)")
@@ -97,28 +109,29 @@ type ScriptRow = {
 export const projects = new Hono<AppEnv>();
 
 projects.get("/", async (c) => {
-  const { results } = await c.env.DB.prepare(`${SELECT_SUMMARY} WHERE p.owner = ? ORDER BY p.created_at DESC`)
-    .bind(c.var.username)
+  const user = c.var.username;
+  const { results } = await c.env.DB.prepare(`${SELECT_SUMMARY} WHERE ${CAN_ACCESS} ORDER BY p.created_at DESC`)
+    .bind(user, user)
     .all<Row>();
-  return c.json({ projects: results.map(toSummary) });
+  return c.json({ projects: results.map((r) => toSummary(r, user)) });
 });
 
 projects.get("/:id", async (c) => {
-  const project = await getOwnedProject(c.env.DB, c.var.username, c.req.param("id"));
+  const project = await getAccessibleProject(c.env.DB, c.var.username, c.req.param("id"));
   if (!project) return c.json({ error: "Project not found" }, 404);
   const { results } = await c.env.DB.prepare(
     `SELECT id, status, guide_id, question_paper_keys, page_keys, created_at, submitted_at, split_notes, error
-     FROM submissions WHERE project_id = ? AND owner = ? ORDER BY created_at DESC`,
+     FROM submissions WHERE project_id = ? ORDER BY created_at DESC`,
   )
-    .bind(project.id, c.var.username)
+    .bind(project.id)
     .all<SubmissionRow>();
   const scriptRows = await c.env.DB.prepare(
     `SELECT s.id, s.submission_id, s.student_label, s.class_label, s.page_numbers, s.split_confidence, s.status, s.error,
             r.scores, r.total, r.summary, r.approved_at
      FROM scripts s LEFT JOIN reports r ON r.script_id = s.id
-     WHERE s.project_id = ? AND s.owner = ? ORDER BY s.created_at`,
+     WHERE s.project_id = ? ORDER BY s.created_at`,
   )
-    .bind(project.id, c.var.username)
+    .bind(project.id)
     .all<ScriptRow>();
   const scriptsBySubmission = new Map<string, unknown[]>();
   for (const r of scriptRows.results) {
@@ -150,7 +163,38 @@ projects.get("/:id", async (c) => {
     error: s.error,
     scripts: scriptsBySubmission.get(s.id) ?? [],
   }));
-  return c.json({ project, submissions });
+  const members = await c.env.DB.prepare("SELECT username FROM project_members WHERE project_id = ? ORDER BY added_at")
+    .bind(project.id)
+    .all<{ username: string }>();
+  return c.json({ project, submissions, members: members.results.map((m) => m.username) });
+});
+
+/** Share a project with another teacher (owner only). */
+projects.post("/:id/members", async (c) => {
+  const project = await getAccessibleProject(c.env.DB, c.var.username, c.req.param("id"));
+  if (!project) return c.json({ error: "Project not found" }, 404);
+  if (project.role !== "owner") return c.json({ error: "Only the project's owner can share it." }, 403);
+  const body = await c.req.json<{ username?: unknown }>().catch(() => ({}) as Record<string, unknown>);
+  const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
+  if (!username || !loadUsers(c.env)?.has(username)) return c.json({ error: "There's no teacher with that username." }, 400);
+  if (username === project.owner) return c.json({ error: "That's the project's owner." }, 400);
+  await c.env.DB.prepare(
+    "INSERT INTO project_members (project_id, username, added_by, added_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
+  )
+    .bind(project.id, username, c.var.username, new Date().toISOString())
+    .run();
+  return c.json({ shared: username }, 201);
+});
+
+/** Stop sharing (owner only). */
+projects.delete("/:id/members/:username", async (c) => {
+  const project = await getAccessibleProject(c.env.DB, c.var.username, c.req.param("id"));
+  if (!project) return c.json({ error: "Project not found" }, 404);
+  if (project.role !== "owner") return c.json({ error: "Only the project's owner can change sharing." }, 403);
+  await c.env.DB.prepare("DELETE FROM project_members WHERE project_id = ? AND username = ?")
+    .bind(project.id, c.req.param("username").toLowerCase())
+    .run();
+  return c.json({ ok: true });
 });
 
 projects.post("/", async (c) => {

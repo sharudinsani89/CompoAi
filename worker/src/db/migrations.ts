@@ -103,4 +103,18 @@ export const MIGRATIONS: { id: string; statements: string[] }[] = [
       `ALTER TABLE scripts ADD COLUMN coord_unit TEXT`,
     ],
   },
+  {
+    id: "0006_sharing",
+    statements: [
+      // Teachers a project is shared with. They can view, review, approve, re-mark and add scripts.
+      `CREATE TABLE IF NOT EXISTS project_members (
+        project_id  TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        username    TEXT NOT NULL,
+        added_by    TEXT NOT NULL,
+        added_at    TEXT NOT NULL,
+        PRIMARY KEY (project_id, username)
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_members_user ON project_members(username)`,
+    ],
+  },
 ];

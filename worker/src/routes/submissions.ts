@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { getGuide } from "../marking/guides";
 import { MAX_SPLIT_PAGES } from "../marking/pipeline";
 import type { AppEnv } from "../types";
-import { createProject, getOwnedProject } from "./projects";
+import { CAN_ACCESS, createProject, getAccessibleProject } from "./projects";
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_PAGES = 200;
@@ -15,11 +15,15 @@ const pad = (n: number) => String(n).padStart(3, "0");
 
 type Submission = { id: string; project_id: string; owner: string; status: string; guide_id: string | null };
 
-async function getOwnedSubmission(db: D1Database, owner: string, id: string) {
+/** The submission if its project is owned by, or shared with, the user. */
+async function getOwnedSubmission(db: D1Database, user: string, id: string) {
   return db
-    .prepare("SELECT id, project_id, owner, status, guide_id FROM submissions WHERE id = ? AND owner = ?")
-    .bind(id, owner)
-    .first<Submission>();
+    .prepare(
+      `SELECT sub.id, sub.project_id, sub.owner, sub.status, sub.guide_id, p.owner AS project_owner
+       FROM submissions sub JOIN projects p ON p.id = sub.project_id WHERE sub.id = ? AND ${CAN_ACCESS}`,
+    )
+    .bind(id, user, user)
+    .first<Submission & { project_owner: string }>();
 }
 
 function parseFileParams(kind: string, index: string): { kind: Kind; index: number } | null {
@@ -35,15 +39,17 @@ submissions.post("/", async (c) => {
   const body = await c.req
     .json<{ projectId?: unknown; newProjectTitle?: unknown; guideId?: unknown }>()
     .catch(() => ({}) as Record<string, unknown>);
-  const owner = c.var.username;
+  // Uploads belong to the project's owner, even when a teacher it's shared with adds them.
+  let owner = c.var.username;
   const requestedGuide = body.guideId == null ? null : getGuide(body.guideId);
   if (body.guideId != null && !requestedGuide) return c.json({ error: "Unknown marking guide." }, 400);
 
   let projectId: string;
   let guideId: string;
   if (typeof body.projectId === "string" && body.projectId) {
-    const project = await getOwnedProject(c.env.DB, owner, body.projectId);
+    const project = await getAccessibleProject(c.env.DB, c.var.username, body.projectId);
     if (!project) return c.json({ error: "Project not found" }, 404);
+    owner = project.owner;
     if (project.guideId) {
       if (requestedGuide && requestedGuide.id !== project.guideId) {
         return c.json({ error: `This project is marked with the ${getGuide(project.guideId)?.name ?? project.guideId} guide.` }, 400);
@@ -160,3 +166,33 @@ submissions.get("/:id/files/:kind/:index", async (c) => {
   }
   return c.json({ error: "Not found" }, 404);
 });
+
+/** Delete an upload with its photos, pupils and reports (project owner only; not while sorting pages). */
+submissions.delete("/:id", async (c) => {
+  const sub = await getOwnedSubmission(c.env.DB, c.var.username, c.req.param("id"));
+  if (!sub) return c.json({ error: "Upload not found" }, 404);
+  if (sub.project_owner !== c.var.username) return c.json({ error: "Only the project's owner can delete uploads." }, 403);
+  if (sub.status === "splitting") return c.json({ error: "Wait until the pages have been sorted, then delete." }, 409);
+  const busy = await c.env.DB.prepare("SELECT 1 FROM scripts WHERE submission_id = ? AND status = 'marking'").bind(sub.id).first();
+  if (busy) return c.json({ error: "A pupil in this upload is being marked. Delete once marking finishes." }, 409);
+  const { results } = await c.env.DB.prepare("SELECT id, project_id FROM scripts WHERE submission_id = ?").bind(sub.id).all<{ id: string; project_id: string }>();
+  await deleteScriptFiles(c.env.FILES, results);
+  for (let cursor: string | undefined, more = true; more; ) {
+    const page = await c.env.FILES.list({ prefix: keyPrefix(sub.id), cursor, limit: 1000 });
+    if (page.objects.length) await c.env.FILES.delete(page.objects.map((o) => o.key));
+    more = page.truncated;
+    cursor = page.truncated ? page.cursor : undefined;
+  }
+  await c.env.DB.batch([
+    c.env.DB.prepare("DELETE FROM reports WHERE script_id IN (SELECT id FROM scripts WHERE submission_id = ?)").bind(sub.id),
+    c.env.DB.prepare("DELETE FROM scripts WHERE submission_id = ?").bind(sub.id),
+    c.env.DB.prepare("DELETE FROM submissions WHERE id = ?").bind(sub.id),
+  ]);
+  return c.json({ ok: true });
+});
+
+/** Removes a pupil's stored report and debug files. */
+export async function deleteScriptFiles(bucket: R2Bucket, scripts: { id: string; project_id: string }[]) {
+  const keys = scripts.flatMap((s) => [`reports/${s.project_id}/${s.id}.json`, `debug/scripts/${s.id}.txt`]);
+  if (keys.length) await bucket.delete(keys);
+}
