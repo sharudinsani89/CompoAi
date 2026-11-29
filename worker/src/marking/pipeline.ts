@@ -81,9 +81,10 @@ type ScriptRow = {
   attempts: number;
   guide_id: string | null;
   question_paper_keys: string;
+  coord_unit: string | null;
 };
 
-const SCRIPT_SELECT = `SELECT s.id, s.submission_id, s.project_id, s.owner, s.student_label, s.image_keys, s.batch_id, s.attempts,
+const SCRIPT_SELECT = `SELECT s.id, s.submission_id, s.project_id, s.owner, s.student_label, s.image_keys, s.batch_id, s.attempts, s.coord_unit,
                               sub.guide_id, sub.question_paper_keys
                        FROM scripts s JOIN submissions sub ON sub.id = s.submission_id`;
 
@@ -180,11 +181,16 @@ export async function runMarkingTick(env: Env, client: BatchClient, cfg: Marking
     }
     if (!(await claim(db, "scripts", script.id, "queued", "marking", iso()))) continue;
     const url = (k: string) => signedFileUrl(cfg.publicUrl, cfg.secret, k, now()).then((u) => ({ type: "url" as const, url: u }));
+    const pageKeys = JSON.parse(script.image_keys) as string[];
+    const sizes = await Promise.all(pageKeys.map((k) => storedImageSize(env.FILES, k).catch(() => null)));
+    // Pixels when every page's size is known (stated in the prompt), else thousandths of the page.
+    const unit = sizes.every(Boolean) ? "px" : "permille";
+    await db.prepare("UPDATE scripts SET coord_unit = ? WHERE id = ?").bind(unit, script.id).run();
     const req = buildMarkRequest({
       guide,
       questionPages: await Promise.all((JSON.parse(script.question_paper_keys) as string[]).map(url)),
-      scriptPages: await Promise.all((JSON.parse(script.image_keys) as string[]).map(url)),
-      scriptPageSizes: await Promise.all((JSON.parse(script.image_keys) as string[]).map((k) => storedImageSize(env.FILES, k).catch(() => null))),
+      scriptPages: await Promise.all(pageKeys.map(url)),
+      scriptPageSizes: unit === "px" ? sizes : undefined,
       pupilName: script.student_label,
       model: cfg.model,
       effort: cfg.effort,
@@ -423,7 +429,7 @@ async function applyMark(env: Env, cfg: MarkingConfig, script: ScriptRow, r: Bat
   const fileKey = `reports/${script.project_id}/${script.id}.json`;
   await env.FILES.put(
     fileKey,
-    JSON.stringify({ model: cfg.model, effort: cfg.effort, guideId: guide.id, guideVersion: guide.version, markedAt: at, coordinates: "px", usage, report }),
+    JSON.stringify({ model: cfg.model, effort: cfg.effort, guideId: guide.id, guideVersion: guide.version, markedAt: at, coordinates: script.coord_unit ?? undefined, usage, report }),
     { httpMetadata: { contentType: "application/json" }, customMetadata: { owner: script.owner } },
   );
   const scores = {

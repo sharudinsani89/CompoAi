@@ -96,4 +96,11 @@ export const MIGRATIONS: { id: string; statements: string[] }[] = [
       `ALTER TABLE reports ADD COLUMN summary TEXT`,
     ],
   },
+  {
+    id: "0005_coord_unit",
+    statements: [
+      // Unit of the annotation boxes asked for in this script's latest marking request: px | permille.
+      `ALTER TABLE scripts ADD COLUMN coord_unit TEXT`,
+    ],
+  },
 ];

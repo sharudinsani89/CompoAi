@@ -348,3 +348,25 @@ describe("photo positions", () => {
     expect(placed[0].loc).toMatchObject({ x0: 1000 * (40 / 1125), y0: 422.5, y1: 945 });
   });
 });
+
+describe("re-mark", () => {
+  it("re-queues a marked pupil, keeps the old report until replaced, and records the box unit", async () => {
+    const { projectId } = await submitUpload(1);
+    await tick();
+    fake.finish(fake.pending()[0][0], { pupils: [{ name: "Ann", class: null, pages: [1], confidence: "high", evidence: "" }], unassigned_pages: [], notes: "" });
+    await tick();
+    fake.finish(fake.pending()[0][0], report("Ann", 10, 10));
+    await tick();
+    const sid = (await detail(projectId)).submissions[0].scripts[0].id;
+    // The fake photo has no readable size, so boxes were asked for in thousandths.
+    expect(((await (await call("GET", `/scripts/${sid}`)).json()) as { marking: { coordinates: string } }).marking.coordinates).toBe("permille");
+    expect((await call("POST", `/scripts/${sid}/remark`, undefined, "bob")).status).toBe(409);
+    expect((await call("POST", `/scripts/${sid}/remark`)).status).toBe(200);
+    expect((await call("POST", `/scripts/${sid}/remark`)).status).toBe(409); // already queued
+    expect((await call("GET", `/scripts/${sid}`)).status).toBe(200); // old report still readable
+    await tick();
+    fake.finish(fake.pending()[0][0], report("Ann", 12, 13));
+    await tick();
+    expect((await detail(projectId)).submissions[0].scripts[0]).toMatchObject({ status: "done", total: 25 });
+  });
+});

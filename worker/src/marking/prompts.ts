@@ -65,7 +65,8 @@ Output rules:
   - student_note: the margin note itself, one short sentence to the pupil, as a teacher would write it.
   - locations: where those words are on the photo. page = script page number (1 = P1). The box is in PIXELS of that photo, using
     the size given before each page: (0,0) is the top-left corner, (width,height) the bottom-right. Box the pupil's exact words
-    tightly, on one line where possible.
+    tightly, on one line where possible. If a page has no size given, use thousandths of its width and height instead
+    (0 to 1000).
     For a point about a whole sentence or passage (most content gaps), box the whole passage. A repeated error gets one box per
     occurrence. Use an empty list only if you cannot find the words on the photo.
 - summary, content.student_comment and language.student_comment are what the teacher and pupil read first: specific, quoting
