@@ -225,3 +225,16 @@ compoai/
 
 - **Cloudflare**: free tier, or about US$5/month on Workers Paid (needed for Queues).
 - **Claude API**: billed per script, based on the number of photo pages and the length of the report. I'll measure the real cost per script on your samples in Phase 5 and give you a per-class figure before the pilot.
+
+---
+
+## 10. Decisions made (29 Nov 2026)
+
+| Topic | Decision |
+|---|---|
+| Hosting | Cloudflare Workers at `compoai.maviseng.workers.dev`, deployed from `main` with Cloudflare's Git integration |
+| Login | Username + password. Teacher list in the `USERS` secret (hashed) |
+| Photo storage | **R2**. Photos are kept, because photo underlining and on-image corrections are planned later |
+| Marking guides | Three: **P3/P4 composition** (20 marks), **P5/P6 continuous writing** (36 marks), **situational writing** (rubric to come). See `marking-guides/` |
+| Splitting scripts | **Claude splits** the uploaded pages into individual scripts and **reads each pupil's name** from the paper |
+| Cost controls | Prompt caching of guide + question paper; images resized on the phone; model chosen after pilot comparison against teacher marks |
