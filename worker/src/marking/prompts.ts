@@ -51,9 +51,15 @@ Output rules:
 - Quote the pupil's words with single quotes ('like this').
 - Marks (${marks}) come from STRAND MARKS. This replaces the guide's rule against separately scored subcategories, at the
   teacher's request, to make marking more consistent:
-  - Content strands: relevance (to the task, theme and pictures), interest (engages the reader), development (ideas and
-    plot developed and sequenced). Language strands: accuracy (grammar, expression, spelling, punctuation), range
-    (vocabulary and structures, used appropriately), organisation (sequencing, paragraphing, linking).
+  - Content strands: relevance (to the task, theme and pictures); interest (engages the reader, including description,
+    scene-setting and build-up); development = development of the THEME itself (the decision or key moment, the reasons,
+    feelings and consequences), not the amount of description or set-up, and weakened by unexplained jumps in time or place
+    (see the guide's "Theme development versus overall development" and "Coherence" sections).
+    Language strands: accuracy (grammar, expression, spelling, punctuation, AND how much the errors slow the reader down:
+    see "Error density and readability"); range (vocabulary and structures, used appropriately); organisation (sequencing,
+    paragraphing, linking, including a coherent timeline between paragraphs).
+  - The guide's caps still apply to the component mark: if the theme part is thin, or errors make the script harder to
+    read, set the strand marks so that the averaged mark stays within the band the guide allows.
   - Give each strand a whole-number mark on the component's FULL scale, using the guide's band table and its descriptor for
     that strand only, then choose the mark within the band as the guide describes. Judge each strand on its own evidence.
   - The app sets each component's mark to the rounded average of its three strands and takes the band from the guide's table.

@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.0 | Created: 14 October 2026
+Version: 1.1 | Created: 14 October 2026 | Updated: 30 November 2026 (teacher calibration: theme development, coherence, error density)
 
 ## 1. Purpose and status
 
@@ -167,6 +167,26 @@ Apply these rules:
 - If a minimum word count is supplied, check it where feasible. If a penalty is not supplied, describe any shortfall and its effect on development without inventing an automatic deduction or cap.
 - Do not reward length for its own sake or penalise length alone without an explicit requirement. Consider focus and development instead.
 
+### Theme development versus overall development (teacher calibration, v1.1)
+
+The teacher judges **development** by how fully the **theme itself** is developed, not by how much the script develops
+overall. For "being honest", the theme is developed through the honest choice: the dilemma at the point of decision, the
+reasons the character chooses honesty, and the feelings and consequences that follow.
+
+- Description, scene-setting and build-up (for example, the temptation to cheat in an exam room) count towards **interest**.
+  They do not by themselves make the writing well developed.
+- When the build-up is detailed but the theme moment is brief, told rather than shown, or rushed, Content should not rise
+  above the band that the theme part itself deserves. A thoroughly described set-up with a thin honest decision is typically
+  Band 3 (9–12) for Content, however long or lively the rest is.
+- Report a thin theme part as a content gap. The feasible revision names the paragraph and what to add there: the
+  character's thoughts at the moment of choice, the reason for being honest, and how they felt afterwards.
+
+### Coherence of the story line (teacher calibration, v1.1)
+
+An unexplained jump in time or place between paragraphs (for example, from the first paragraph straight to a later day with
+no bridge) weakens both development (Content) and sequencing (Language & Organisation). Report it as a content gap with a
+feasible bridging sentence. This is different from a minor unexplained detail, which should not be penalised.
+
 ### Reporting content gaps
 
 For each material gap, give:
@@ -255,6 +275,11 @@ Balance:
 Choose the band before finalising the mark. Explain why the selected band fits better than the adjacent band using specific evidence. Do not start at 18 and subtract the number of mistakes, or add bonus marks for each idiom.
 
 Advanced expressions cannot automatically rescue persistently incoherent writing. Minor local slips should not overwhelm sustained effective writing. Retain both principles.
+
+**Error density and readability (teacher calibration, v1.1).** Judge accuracy by its effect on the reader as well as by
+the seriousness of each error. When errors are frequent enough that the composition becomes harder to read (the reader has to
+slow down, reread or work out what is meant in several places), Language & Organisation should not be placed above Band 3
+(9–12), even if the script contains some good phrases. Isolated slips in otherwise fluent writing do not trigger this.
 
 ## 8. Evidence references and annotation rules
 
