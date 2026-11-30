@@ -1,5 +1,6 @@
 import p3p4 from "../../../marking-guides/p3-p4-composition.md";
 import p5p6 from "../../../marking-guides/p5-p6-continuous-writing.md";
+import { BANDS, type Band } from "./combine";
 
 export type Guide = {
   id: string;
@@ -7,13 +8,15 @@ export type Guide = {
   levels: string;
   totalMarks: number;
   components: { name: string; marks: number }[];
+  /** The guide's band table (same for both components), highest first. */
+  bands: Band[];
   version: string;
   text: string;
 };
 
 const versionOf = (text: string) => /Version:\s*([^\s|]+)/.exec(text)?.[1] ?? "unversioned";
 
-const make = (g: Omit<Guide, "version">): Guide => ({ ...g, version: versionOf(g.text) });
+const make = (g: Omit<Guide, "version" | "bands">): Guide => ({ ...g, version: versionOf(g.text), bands: BANDS[g.id] });
 
 // Situational writing will be added once its guide is written.
 export const GUIDES: Guide[] = [
@@ -42,3 +45,4 @@ export const GUIDES: Guide[] = [
 ];
 
 export const getGuide = (id: unknown) => GUIDES.find((g) => g.id === id) ?? null;
+

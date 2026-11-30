@@ -15,9 +15,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
-import { extractJson } from "../worker/src/marking/pipeline";
-import { buildMarkRequest, buildSplitRequest, type ImageSource } from "../worker/src/marking/prompts";
-import { MarkingReport, SplitResult } from "../worker/src/marking/schema";
+import { BANDS, combineParts } from "../worker/src/marking/combine";
+import { buildMarkRequest, buildSplitRequest, type ImageSource, type MarkPart } from "../worker/src/marking/prompts";
+import { AnnotationsPart, AssessmentPart, MarkingReport, SplitResult } from "../worker/src/marking/schema";
 
 type Expected = { name: string; pages: number[]; content: number; language: number };
 type Manifest = { guide: string; questionPages: string[]; pages: string[]; expected: Expected[] };
@@ -112,23 +112,25 @@ async function main() {
   const rows = await Promise.all(
     manifest.expected.map(async (exp) => {
       const t = Date.now();
-      const res = await client.messages.create({
-        ...buildMarkRequest({
-          guide,
-          questionPages,
-          scriptPages: exp.pages.map((n) => pages[n - 1]),
-          pupilName: exp.name,
-          model,
-          effort,
-        }),
-        output_config: { effort },
-      });
-      addUsage(res.usage);
-      // Same as the live pipeline: the report schema is in the prompt, the reply is validated here.
-      const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-      const parsed = MarkingReport.safeParse((() => { try { return JSON.parse(extractJson(text)); } catch { return null; } })());
-      if (!parsed.success) throw new Error(`mark ${exp.name}: invalid report (stop_reason=${res.stop_reason}). ${text.slice(0, 500)}`);
-      const report = parsed.data;
+      // Same as the live pipeline: two strict structured requests, combined with the computed marks.
+      const markPart = <T>(part: MarkPart, schema: Parameters<typeof zodOutputFormat>[0]) =>
+        client.messages
+          .parse({
+            ...buildMarkRequest({ guide, questionPages, scriptPages: exp.pages.map((n) => pages[n - 1]), pupilName: exp.name, model, effort, part }),
+            output_config: { effort, format: zodOutputFormat(schema) },
+          })
+          .then((res) => {
+            addUsage(res.usage);
+            return { out: unwrap(res, `mark ${exp.name} (${part})`) as T, usage: res.usage };
+          });
+      const [a, b] = await Promise.all([
+        markPart<AssessmentPart>("assessment", AssessmentPart),
+        markPart<AnnotationsPart>("annotations", AnnotationsPart),
+      ]);
+      const combined = combineParts({ components: guide.components, bands: BANDS[manifest.guide] }, a.out, b.out);
+      if (typeof combined === "string") throw new Error(`mark ${exp.name}: ${combined}`);
+      const report = combined;
+      const res = { usage: a.usage };
       writeFileSync(join(outDir, `${exp.name}.json`), JSON.stringify(report, null, 2));
       writeFileSync(join(outDir, `${exp.name}.md`), renderMarkdown(report, guide.components));
       return { exp, report, secs: (Date.now() - t) / 1000, usage: res.usage };

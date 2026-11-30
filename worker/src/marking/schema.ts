@@ -50,39 +50,51 @@ export const Comment = z.object({
 });
 export type Comment = z.infer<typeof Comment>;
 
-export const MarkingReport = z.object({
+const Strand = z.object({
+  mark: z.number().int().describe("Mark for this strand alone, on the component's full scale (e.g. out of 18), using the guide's band table"),
+  reason: z.string().describe("One sentence of evidence for this strand mark"),
+});
+
+const ContentGap = z.object({
+  id: z.string().describe("C01, C02…"),
+  ref: Ref,
+  achieved: z.string(),
+  missing: z.string(),
+  why_it_matters: z.string(),
+  feasible_revision: z
+    .string()
+    .describe("What to add and where: name the paragraph (e.g. 'In paragraph 3, after Mary finds the wallet') and give a sample sentence or two"),
+  student_note: StudentNote,
+  locations: Locations,
+});
+
+/**
+ * Part 1 of the report: the assessment. The model gives three strand marks per component; the component mark is
+ * their rounded average and the band comes from the guide's table (both computed by the app, not the model).
+ */
+export const AssessmentPart = z.object({
   pupil_name: z.string().nullable(),
   summary: z.string().describe("One or two sentences for the teacher: the script's main strengths and what holds it back"),
   provisional_note: z.string().nullable().describe("Why the assessment is provisional (missing or unreadable material), or null"),
   content: z.object({
-    mark: z.number().int(),
-    band: z.string(),
-    reason: z.string().describe("Marker's reasoning for the band and mark (teacher only)"),
+    strands: z.object({ relevance: Strand, interest: Strand, development: Strand }),
+    reason: z.string().describe("Marker's overall reasoning for Content (teacher only)"),
     comment: Comment,
     theme_and_requirements: z.string(),
     picture_use: z.string(),
     strengths: z.array(z.object({ ref: Ref, point: z.string() })),
-    gaps: z.array(
-      z.object({
-        id: z.string().describe("C01, C02…"),
-        ref: Ref,
-        achieved: z.string(),
-        missing: z.string(),
-        why_it_matters: z.string(),
-        feasible_revision: z
-          .string()
-          .describe("What to add and where: name the paragraph (e.g. 'In paragraph 3, after Mary finds the wallet') and give a sample sentence or two"),
-        student_note: StudentNote,
-        locations: Locations,
-      }),
-    ),
+    gaps: z.array(ContentGap),
   }),
   language: z.object({
-    mark: z.number().int(),
-    band: z.string(),
-    reason: z.string().describe("Marker's reasoning: why this band fits better than the adjacent bands, with evidence (teacher only)"),
+    strands: z.object({ accuracy: Strand, range: Strand, organisation: Strand }),
+    reason: z.string().describe("Marker's overall reasoning for Language & Organisation (teacher only)"),
     comment: Comment,
   }),
+});
+export type AssessmentPart = z.infer<typeof AssessmentPart>;
+
+/** Part 2 of the report: the annotations drawn on the script. */
+export const AnnotationsPart = z.object({
   positives: z.array(
     z.object({
       id: z.string().describe("L+01, L+02…"),
@@ -112,5 +124,14 @@ export const MarkingReport = z.object({
   uncertain_readings: z.array(
     z.object({ id: z.string().describe("U01…"), ref: Ref, possible_readings: z.array(z.string()), could_affect_assessment: z.boolean() }),
   ),
+});
+export type AnnotationsPart = z.infer<typeof AnnotationsPart>;
+
+/** The stored report: both parts combined, with the computed marks and bands. */
+export const MarkingReport = z.object({
+  ...AssessmentPart.shape,
+  content: AssessmentPart.shape.content.extend({ mark: z.number().int(), band: z.string() }),
+  language: AssessmentPart.shape.language.extend({ mark: z.number().int(), band: z.string() }),
+  ...AnnotationsPart.shape,
 });
 export type MarkingReport = z.infer<typeof MarkingReport>;

@@ -11,9 +11,10 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { jsonrepair } from "jsonrepair";
 import { ensureSchema } from "../db/schema";
 import type { Env } from "../types";
+import { combineParts } from "./combine";
 import { getGuide, type Guide } from "./guides";
-import { buildMarkRequest, buildSplitRequest } from "./prompts";
-import { MarkingReport, SplitResult, type Comment } from "./schema";
+import { buildMarkRequest, buildSplitRequest, type MarkPart } from "./prompts";
+import { AnnotationsPart, AssessmentPart, MarkingReport, SplitResult, type Comment } from "./schema";
 import { storedImageSize } from "./image-size";
 import { signedFileUrl } from "./signed-url";
 
@@ -55,8 +56,15 @@ const STALE_CLAIM_MS = 10 * 60_000;
 
 // JSON schemas for structured output, built once per Worker instance.
 const SPLIT_FORMAT = (({ type, schema }) => ({ type, schema }))(zodOutputFormat(SplitResult));
-// The marking report is too large for strict structured output ("compiled grammar is too large"), so its
-// JSON schema goes in the prompt instead (see buildMarkRequest) and the reply is validated here.
+// The full report is too large for one strict structured output ("compiled grammar is too large"), so it is
+// written in two parts, each with its own strict schema: the model can't stop early or break the JSON.
+const PART_FORMATS = {
+  assessment: (({ type, schema }) => ({ type, schema }))(zodOutputFormat(AssessmentPart)),
+  annotations: (({ type, schema }) => ({ type, schema }))(zodOutputFormat(AnnotationsPart)),
+};
+const PARTS = ["assessment", "annotations"] as const;
+/** Batch custom_id of one part of a pupil's marking (custom_id allows only letters, digits, - and _). */
+const partId = (scriptId: string, part: MarkPart) => `${scriptId}_${part === "assessment" ? "a" : "b"}`;
 
 export type TickSummary = { splitsStarted: number; marksStarted: number; splitsFinished: number; marksFinished: number; errors: string[] };
 
@@ -131,7 +139,7 @@ export async function runMarkingTick(env: Env, client: BatchClient, cfg: Marking
     .all<SubmissionRow>();
   for (const sub of splitting.results) {
     try {
-      if (!(await collect(sub.batch_id!, "submissions", sub.id, (r) => applySplit(db, sub, r, iso())))) continue;
+      if (!(await collect(sub.batch_id!, "submissions", sub.id, (rs) => applySplit(db, sub, rs[0], iso())))) continue;
       summary.splitsFinished++;
     } catch (err) {
       summary.errors.push(`split ${sub.id}: ${message(err)}`);
@@ -142,7 +150,7 @@ export async function runMarkingTick(env: Env, client: BatchClient, cfg: Marking
     .all<ScriptRow>();
   for (const script of marking.results) {
     try {
-      if (!(await collect(script.batch_id!, "scripts", script.id, (r) => applyMark(env, cfg, script, r, iso())))) continue;
+      if (!(await collect(script.batch_id!, "scripts", script.id, (rs) => applyMark(env, cfg, script, rs, iso())))) continue;
       summary.marksFinished++;
       await finishSubmissionIfDone(db, script.submission_id, iso());
     } catch (err) {
@@ -167,7 +175,8 @@ export async function runMarkingTick(env: Env, client: BatchClient, cfg: Marking
     if (!(await claim(db, "submissions", sub.id, "submitted", "splitting", iso()))) continue;
     const pages = await Promise.all(pageKeys.map(async (k) => ({ type: "url" as const, url: await signedFileUrl(cfg.publicUrl, cfg.secret, k, now()) })));
     const req = buildSplitRequest(pages, cfg.model, cfg.effort);
-    if (await startBatch("submissions", sub.id, { ...req, output_config: { effort: cfg.effort, format: SPLIT_FORMAT } })) summary.splitsStarted++;
+    if (await startBatch("submissions", sub.id, [{ custom_id: sub.id, params: { ...req, output_config: { effort: cfg.effort, format: SPLIT_FORMAT } } }]))
+      summary.splitsStarted++;
   }
 
   // 4. Start marking queued scripts.
@@ -186,45 +195,50 @@ export async function runMarkingTick(env: Env, client: BatchClient, cfg: Marking
     // Pixels when every page's size is known (stated in the prompt), else thousandths of the page.
     const unit = sizes.every(Boolean) ? "px" : "permille";
     await db.prepare("UPDATE scripts SET coord_unit = ? WHERE id = ?").bind(unit, script.id).run();
-    const req = buildMarkRequest({
-      guide,
-      questionPages: await Promise.all((JSON.parse(script.question_paper_keys) as string[]).map(url)),
-      scriptPages: await Promise.all(pageKeys.map(url)),
-      scriptPageSizes: unit === "px" ? sizes : undefined,
-      pupilName: script.student_label,
-      model: cfg.model,
-      effort: cfg.effort,
+    const questionPages = await Promise.all((JSON.parse(script.question_paper_keys) as string[]).map(url));
+    const scriptPages = await Promise.all(pageKeys.map(url));
+    const requests = PARTS.map((part) => {
+      const req = buildMarkRequest({
+        guide,
+        questionPages,
+        scriptPages,
+        scriptPageSizes: unit === "px" ? sizes : undefined,
+        pupilName: script.student_label,
+        model: cfg.model,
+        effort: cfg.effort,
+        part,
+      });
+      return { custom_id: partId(script.id, part), params: { ...req, output_config: { effort: cfg.effort, format: PART_FORMATS[part] } } };
     });
-    if (await startBatch("scripts", script.id, { ...req, output_config: { effort: cfg.effort } })) summary.marksStarted++;
+    if (await startBatch("scripts", script.id, requests)) summary.marksStarted++;
   }
 
   return summary;
 
   // ---- helpers that share the run's budget and summary
 
-  /** Checks one batch. Returns true once its result has been applied. */
-  async function collect(batchId: string, table: "submissions" | "scripts", id: string, apply: (r: BatchResult) => Promise<void>) {
+  /** Checks one batch. Returns true once its results (one per request in it) have been applied. */
+  async function collect(batchId: string, table: "submissions" | "scripts", id: string, apply: (r: BatchResult[]) => Promise<void>) {
     if (!budget.take()) return false;
     await db.prepare(`UPDATE ${table} SET checked_at = ? WHERE id = ?`).bind(iso(), id).run();
     if ((await client.status(batchId)) !== "ended") return false;
     if (!budget.take()) return false;
+    const mine: BatchResult[] = [];
     for await (const r of await client.results(batchId)) {
-      if (r.custom_id === id) {
-        await apply(r);
-        return true;
-      }
+      if (r.custom_id === id || r.custom_id.startsWith(`${id}_`)) mine.push(r);
     }
-    await retryOrFail(db, table, id, batchId, "Claude returned no result for this item.", iso());
+    if (mine.length) await apply(mine);
+    else await retryOrFail(db, table, id, batchId, "Claude returned no result for this item.", iso());
     return true;
   }
 
-  async function startBatch(table: "submissions" | "scripts", id: string, params: BatchRequest["params"]) {
+  async function startBatch(table: "submissions" | "scripts", id: string, requests: BatchRequest[]) {
     if (!budget.take()) {
       await release(db, table, id, null, iso());
       return false;
     }
     try {
-      const batch = await client.create([{ custom_id: id, params }]);
+      const batch = await client.create(requests);
       await db.prepare(`UPDATE ${table} SET batch_id = ?, updated_at = ? WHERE id = ?`).bind(batch.id, iso(), id).run();
       return true;
     } catch (err) {
@@ -328,6 +342,20 @@ export function parseJsonReply(text: string): { ok: true; json: unknown } | { ok
   }
 }
 
+function sumUsage(list: Anthropic.Usage[]) {
+  const n = (v: number | null | undefined) => v ?? 0;
+  return {
+    input_tokens: list.reduce((a, u) => a + n(u.input_tokens), 0),
+    output_tokens: list.reduce((a, u) => a + n(u.output_tokens), 0),
+    cache_creation_input_tokens: list.reduce((a, u) => a + n(u.cache_creation_input_tokens), 0),
+    cache_read_input_tokens: list.reduce((a, u) => a + n(u.cache_read_input_tokens), 0),
+    output_tokens_details: {
+      thinking_tokens: list.reduce((a, u) => a + n((u as { output_tokens_details?: { thinking_tokens?: number } }).output_tokens_details?.thinking_tokens), 0),
+    },
+    parts: list.length,
+  };
+}
+
 /** Keeps the raw reply of a failed attempt, so failures can be diagnosed (GET /api/scripts/:id/debug). */
 async function saveFailedReply(env: Env, scriptId: string, owner: string, r: BatchResult, error: string) {
   const res = r.result;
@@ -406,29 +434,56 @@ async function applySplit(db: D1Database, sub: SubmissionRow, r: BatchResult, at
   ]);
 }
 
-async function applyMark(env: Env, cfg: MarkingConfig, script: ScriptRow, r: BatchResult, at: string) {
+async function applyMark(env: Env, cfg: MarkingConfig, script: ScriptRow, results: BatchResult[], at: string) {
   const db = env.DB;
   const guide = getGuide(script.guide_id) as Guide;
-  const out = readOutput(r);
-  const parsed = out.ok ? MarkingReport.safeParse(out.json) : null;
-  let error: string | null = out.ok ? null : out.error;
-  if (out.ok && !parsed?.success) error = "Claude's report did not match the expected format.";
-  const report = parsed?.success ? parsed.data : null;
-  if (report) {
-    const [c, l] = guide.components;
-    if (report.content.mark < 0 || report.content.mark > c.marks || report.language.mark < 0 || report.language.mark > l.marks) {
-      error = `Claude gave a mark outside the allowed range (${report.content.mark}/${c.marks}, ${report.language.mark}/${l.marks}).`;
+  const [c, l] = guide.components;
+  const byPart = (part: MarkPart) => results.find((x) => x.custom_id === partId(script.id, part)) ?? null;
+
+  // Read both parts; the first problem found decides what happens (one failed part means re-marking both).
+  let error: string | null = null;
+  let retry = true;
+  let failed: BatchResult | null = null;
+  const parse = <T>(part: MarkPart, schema: { safeParse: (v: unknown) => { success: true; data: T } | { success: false } }): T | null => {
+    const r = byPart(part);
+    if (error) return null;
+    if (!r) {
+      error = "Claude returned only part of the report.";
+      return null;
     }
+    const out = readOutput(r);
+    if (!out.ok) {
+      ({ error, retry } = out);
+      failed = r;
+      return null;
+    }
+    const parsed = schema.safeParse(out.json);
+    if (!parsed.success) {
+      error = "Claude's report did not match the expected format.";
+      failed = r;
+      return null;
+    }
+    return parsed.data;
+  };
+  const assessment = parse<AssessmentPart>("assessment", AssessmentPart);
+  const annotations = parse<AnnotationsPart>("annotations", AnnotationsPart);
+
+  let report: MarkingReport | null = null;
+  if (assessment && annotations) {
+    const combined = combineParts(guide, assessment, annotations);
+    if (typeof combined === "string") error = combined;
+    else report = combined;
   }
   if (error || !report) {
-    await saveFailedReply(env, script.id, script.owner, r, error ?? "Unknown error").catch(() => {});
-    if (out.ok || out.retry) await retryOrFail(db, "scripts", script.id, script.batch_id, error ?? "Unknown error", at);
+    const show = failed ?? results[0];
+    if (show) await saveFailedReply(env, script.id, script.owner, show, error ?? "Unknown error").catch(() => {});
+    if (retry) await retryOrFail(db, "scripts", script.id, script.batch_id, error ?? "Unknown error", at);
     else await failRow(db, "scripts", script.id, error ?? "Unknown error", at);
     return;
   }
 
-  const [c, l] = guide.components;
-  const usage = r.result.type === "succeeded" ? r.result.message.usage : null;
+  // Token usage of both parts together.
+  const usage = sumUsage(results.flatMap((x) => (x.result.type === "succeeded" ? [x.result.message.usage] : [])));
   // Every marking is kept as its own version; the reports row points at the latest.
   const fileKey = `${reportPrefix(script.project_id, script.id)}/${at.replace(/[:.]/g, "-")}.json`;
   await env.FILES.put(

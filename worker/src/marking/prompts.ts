@@ -1,9 +1,4 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import { z } from "zod";
-import { MarkingReport } from "./schema";
-
-/** JSON Schema of the report, given to the model as text (too large for strict structured output). */
-const REPORT_SCHEMA = JSON.stringify(z.toJSONSchema(MarkingReport));
 
 export type ImageSource = Anthropic.ImageBlockParam["source"];
 export type GuideForPrompt = { name: string; text: string; components: { name: string; marks: number }[] };
@@ -51,12 +46,17 @@ export function markingSystem(guide: GuideForPrompt) {
 Follow the marking guide below exactly. It is the teacher's own calibrated framework and overrides any general habits you have about marking.
 
 Output rules:
-- Reply with ONE JSON object and nothing else (no code fence, no commentary). It must match the JSON Schema in
-  <report_schema> exactly: every required field present, correct types, whole-number marks. It mirrors the guide's
-  required output (Section 9).
-- Inside JSON strings, quote the pupil's words with single quotes ('like this'). If a double quote is needed, escape it as \\".
-  Pupils' own speech marks become single quotes in your JSON.
-- Marks: ${marks}. Choose the band first, then the mark within the band, as the guide describes.
+- The report is produced in two parts, each in its own required JSON structure. The message says which part to write;
+  write only that part. Together they mirror the guide's required output (Section 9).
+- Quote the pupil's words with single quotes ('like this').
+- Marks (${marks}) come from STRAND MARKS. This replaces the guide's rule against separately scored subcategories, at the
+  teacher's request, to make marking more consistent:
+  - Content strands: relevance (to the task, theme and pictures), interest (engages the reader), development (ideas and
+    plot developed and sequenced). Language strands: accuracy (grammar, expression, spelling, punctuation), range
+    (vocabulary and structures, used appropriately), organisation (sequencing, paragraphing, linking).
+  - Give each strand a whole-number mark on the component's FULL scale, using the guide's band table and its descriptor for
+    that strand only, then choose the mark within the band as the guide describes. Judge each strand on its own evidence.
+  - The app sets each component's mark to the rounded average of its three strands and takes the band from the guide's table.
 - Do NOT write out the full annotated composition (Section 9F) or any transcript of the script: it is not part of the report.
   Still read every line carefully and use the guide's P/L references in refs.
 - Use annotation IDs exactly as the guide defines: L+NN positive, ENN confirmed error, CNN content gap, ONN optional, UNN uncertain.
@@ -78,10 +78,6 @@ Output rules:
   section (Section 9G) is replaced by these comments.
 - summary is one or two sentences for the teacher's overview; it may restate the main point but adds no new comments.
 
-<report_schema>
-${REPORT_SCHEMA}
-</report_schema>
-
 <marking_guide name="${guide.name}">
 ${guide.text}
 </marking_guide>`;
@@ -91,6 +87,20 @@ ${guide.text}
  * Builds the request for one pupil. The guide (system) and question paper are marked for prompt
  * caching so every pupil after the first in a batch reuses them at a fraction of the cost.
  */
+export type MarkPart = "assessment" | "annotations";
+
+const PART_INSTRUCTIONS: Record<MarkPart, string> = {
+  assessment:
+    "Mark this composition using the marking guide. Read the whole script for meaning first, then follow the guide's passes. " +
+    "Write PART 1 of the report: summary, the three strand marks and reasons for each component, the overall reasoning, the " +
+    "merged comments, and the content assessment including content gaps with their locations. Language corrections are " +
+    "written separately (part 2), but take them into account in your marks and comments.",
+  annotations:
+    "Mark this composition using the marking guide. Read the whole script for meaning first, then follow the guide's passes. " +
+    "Write PART 2 of the report: positive language evidence, the complete language correction log, optional refinements " +
+    "and uncertain readings, each with its photo locations. The marks and comments are written separately (part 1).",
+};
+
 export function buildMarkRequest(args: {
   guide: GuideForPrompt;
   questionPages: ImageSource[];
@@ -100,6 +110,8 @@ export function buildMarkRequest(args: {
   pupilName: string | null;
   model: string;
   effort?: "low" | "medium" | "high";
+  /** Which half of the report this request writes (two smaller structured outputs instead of one large one). */
+  part: MarkPart;
 }) {
   const content: Anthropic.ContentBlockParam[] = [{ type: "text", text: "QUESTION PAPER (all pages):" }];
   args.questionPages.forEach((src, i) => {
@@ -114,7 +126,7 @@ export function buildMarkRequest(args: {
   });
   content.push({
     type: "text",
-    text: "Mark this composition using the marking guide. Read the whole script for meaning first, then follow the guide's passes and produce the full report.",
+    text: PART_INSTRUCTIONS[args.part],
   });
   return {
     model: args.model,

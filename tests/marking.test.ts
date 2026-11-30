@@ -37,12 +37,15 @@ class FakeBatches implements BatchClient {
   pending() {
     return [...this.batches.entries()].filter(([, b]) => !b.ended);
   }
+  /** Ends a batch. A full report is split into the two parts its requests ask for (custom_id _a / _b). */
   finish(id: string, output: unknown, stop: "end_turn" | "max_tokens" = "end_turn") {
     const b = this.batches.get(id)!;
     b.ended = true;
-    b.results = [
-      {
-        custom_id: b.requests[0].custom_id,
+    b.results = b.requests.map((req) => this.result(req.custom_id, partOf(req.custom_id, output), stop));
+  }
+  private result(custom_id: string, output: unknown, stop: "end_turn" | "max_tokens") {
+    return {
+        custom_id,
         result: {
           type: "succeeded",
           message: {
@@ -56,8 +59,7 @@ class FakeBatches implements BatchClient {
             usage: { input_tokens: 10, output_tokens: 20 },
           },
         },
-      } as unknown as BatchResult,
-    ];
+      } as unknown as BatchResult;
   }
   error(id: string) {
     const b = this.batches.get(id)!;
@@ -68,12 +70,32 @@ class FakeBatches implements BatchClient {
   }
 }
 
+/** What a part request would return, given a full report: _a = assessment, _b = annotations, else everything. */
+function partOf(customId: string, output: unknown) {
+  if (typeof output !== "object" || output === null || !("content" in output)) return output;
+  const r = output as MarkingReport;
+  if (customId.endsWith("_a")) {
+    const content: Partial<MarkingReport["content"]> = { ...r.content };
+    const language: Partial<MarkingReport["language"]> = { ...r.language };
+    delete content.mark;
+    delete content.band;
+    delete language.mark;
+    delete language.band;
+    return { pupil_name: r.pupil_name, summary: r.summary, provisional_note: r.provisional_note, content, language };
+  }
+  if (customId.endsWith("_b")) {
+    return { positives: r.positives, corrections: r.corrections, optional_refinements: r.optional_refinements, uncertain_readings: r.uncertain_readings };
+  }
+  return output;
+}
+
+const strand = (mark: number) => ({ mark, reason: "r" });
 const report = (name: string, content: number, language: number): MarkingReport => ({
   pupil_name: name,
   summary: "A complete story held back by tense slips.",
   provisional_note: null,
-  content: { mark: content, band: "B3", reason: "r", comment: { good: ["Clear plot."], improve: ["The ending is rushed."], suggestions: ["In the last paragraph, add how Ann felt."] }, theme_and_requirements: "t", picture_use: "wallet", strengths: [], gaps: [] },
-  language: { mark: language, band: "B3", reason: "r", comment: { good: ["Vivid verbs."], improve: ["Tense slips."], suggestions: ["Check every verb is in the past tense."] } },
+  content: { mark: content, band: "B3", strands: { relevance: strand(content), interest: strand(content), development: strand(content) }, reason: "r", comment: { good: ["Clear plot."], improve: ["The ending is rushed."], suggestions: ["In the last paragraph, add how Ann felt."] }, theme_and_requirements: "t", picture_use: "wallet", strengths: [], gaps: [] },
+  language: { mark: language, band: "B3", strands: { accuracy: strand(language), range: strand(language), organisation: strand(language) }, reason: "r", comment: { good: ["Vivid verbs."], improve: ["Tense slips."], suggestions: ["Check every verb is in the past tense."] } },
   positives: [],
   corrections: [
     {
@@ -168,13 +190,13 @@ describe("marking pipeline", () => {
 
     // Marking request: question paper first (cached), then the pupil's pages in reading order.
     const markBatches = fake.pending();
-    const markReq = markBatches.find(([, b]) => b.requests[0].custom_id === d.submissions[0].scripts[0].id)![1].requests[0].params;
+    const markReq = markBatches.find(([, b]) => b.requests[0].custom_id.startsWith(d.submissions[0].scripts[0].id))![1].requests[0].params;
     const urls = (markReq.messages[0].content as { type: string; source?: { url: string } }[]).flatMap((b) => (b.type === "image" ? [b.source!.url] : []));
     const keys = await Promise.all(urls.map((u) => verifyFileToken(SECRET, u.split("/api/signed/")[1])));
     expect(keys.map((k) => k!.split("/").slice(-2).join("/"))).toEqual(["question/001.jpg", "page/006.jpg", "page/002.jpg", "page/005.jpg"]);
 
     for (const [bid, b] of markBatches) {
-      const name = d.submissions[0].scripts.find((s) => s.id === b.requests[0].custom_id)!.name;
+      const name = d.submissions[0].scripts.find((s) => b.requests[0].custom_id.startsWith(s.id))!.name;
       fake.finish(bid, name === "Alishah" ? report(name, 14, 14) : report(name, 13, 12));
     }
     expect(await tick()).toMatchObject({ marksFinished: 2 });
@@ -282,9 +304,10 @@ describe("retry", () => {
     await tick();
     fake.finish(fake.pending()[0][0], { pupils: [{ name: "Ann", class: null, pages: [1], confidence: "high", evidence: "" }], unassigned_pages: [], notes: "" });
     await tick();
-    const markReq = fake.pending()[0][1].requests[0].params;
-    expect(markReq.output_config).toEqual({ effort: "medium" }); // no strict format: schema too large
-    expect(JSON.stringify(markReq.system)).toContain("report_schema");
+    // Two strict structured requests per pupil: the assessment and the annotations.
+    const reqs = fake.pending()[0][1].requests;
+    expect(reqs.map((r) => r.custom_id.slice(-2))).toEqual(["_a", "_b"]);
+    expect(reqs.every((r) => (r.params.output_config as { format?: { type: string } }).format?.type === "json_schema")).toBe(true);
     for (let i = 0; i < MAX_ATTEMPTS; i++) {
       fake.finish(fake.pending()[0][0], "nope");
       await tick();
@@ -507,5 +530,20 @@ describe("students' comments sheet", () => {
     expect(body.pupils[0]).toMatchObject({ name: expect.any(String), comments: { content: { good: ["Clear plot."] }, language: { suggestions: ["Check every verb is in the past tense."] } } });
     expect(JSON.stringify(body)).not.toMatch(/"mark"|"total"/);
     expect((await call("GET", `/projects/${projectId}/comments`, undefined, "bob")).status).toBe(404);
+  });
+});
+
+describe("strand marks (option C)", () => {
+  it("sets each component's mark to the rounded average of its strands, with the guide's band", async () => {
+    const { combineParts, BANDS } = await import("../worker/src/marking/combine");
+    const scale = { components: [{ name: "Content", marks: 18 }, { name: "Language", marks: 18 }], bands: BANDS["p5-p6-continuous-writing"] };
+    const r = report("Ann", 0, 0);
+    const a = partOf("x_a", r) as Parameters<typeof combineParts>[1];
+    a.content.strands = { relevance: strand(15), interest: strand(13), development: strand(13) }; // 13.67 → 14
+    a.language.strands = { accuracy: strand(11), range: strand(13), organisation: strand(12) }; // 12
+    const out = combineParts(scale, a, partOf("x_b", r) as Parameters<typeof combineParts>[2]);
+    expect(typeof out === "object" && [out.content.mark, out.content.band, out.language.mark, out.language.band]).toEqual([14, "Band 4 (13–15)", 12, "Band 3 (9–12)"]);
+    a.language.strands.range = strand(19);
+    expect(combineParts(scale, a, partOf("x_b", r) as Parameters<typeof combineParts>[2])).toMatch(/outside the allowed range/);
   });
 });

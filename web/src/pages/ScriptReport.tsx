@@ -234,6 +234,7 @@ export function ScriptReport() {
               </Details>
               <Details title="Marker's reasoning (teacher only)">
                 <div className="space-y-3 text-sm">
+                  <StrandTable report={report} />
                   <p><strong>Content, {report.content.band}:</strong> {report.content.reason}</p>
                   <p><strong>Pictures:</strong> {report.content.picture_use}</p>
                   <p><strong>Language, {report.language.band}:</strong> {report.language.reason}</p>
@@ -372,5 +373,46 @@ function VersionPicker({
         })}
       </div>
     </div>
+  );
+}
+
+const STRAND_LABEL: Record<string, string> = {
+  relevance: "Relevance",
+  interest: "Interest",
+  development: "Development",
+  accuracy: "Accuracy",
+  range: "Range",
+  organisation: "Organisation",
+};
+
+/** Strand marks (reports from 30 Nov 2026): each component's mark is the rounded average of its three strands. */
+function StrandTable({ report }: { report: ScriptDetail["marking"] extends infer M ? (M extends { report: infer R } ? R : never) : never }) {
+  const parts = (["content", "language"] as const).flatMap((k) => {
+    const strands = (report[k] as { strands?: Record<string, { mark: number; reason: string }> }).strands;
+    return strands ? [{ k, strands, mark: report[k].mark }] : [];
+  });
+  if (!parts.length) return null;
+  return (
+    <table className="w-full text-left">
+      <thead className="text-slate-500">
+        <tr><th className="py-1 pr-2">Strand</th><th className="py-1 pr-2">Mark</th><th className="py-1">Evidence</th></tr>
+      </thead>
+      <tbody className="divide-y divide-slate-100">
+        {parts.map(({ k, strands, mark }) => [
+          ...Object.entries(strands).map(([name, s]) => (
+            <tr key={`${k}-${name}`} className="align-top">
+              <td className="py-1.5 pr-2">{STRAND_LABEL[name] ?? name}</td>
+              <td className="py-1.5 pr-2 tabular-nums">{s.mark}</td>
+              <td className="py-1.5">{s.reason}</td>
+            </tr>
+          )),
+          <tr key={`${k}-avg`} className="font-semibold">
+            <td className="py-1.5 pr-2">{k === "content" ? "Content" : "Language"} (average, rounded)</td>
+            <td className="py-1.5 pr-2 tabular-nums">{mark}</td>
+            <td />
+          </tr>,
+        ])}
+      </tbody>
+    </table>
   );
 }
