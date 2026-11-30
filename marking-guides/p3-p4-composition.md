@@ -1,6 +1,6 @@
 # p3-p4 composition marking scheme
 
-Version: 1.3 | Created: 29 November 2026 | Updated: 30 November 2026 (teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
+Version: 1.3.1 | Created: 29 November 2026 | Updated: 30 November 2026 (teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
 
 ## 1. Purpose and status
 
@@ -178,7 +178,8 @@ Give two sub-marks on the full 10-mark scale, each with its own range from the t
    moment is brief, told rather than shown, or rushed, this sub-mark is typically 5–6. An unexplained jump in time or place
    between paragraphs also lowers it.
 
-**Content = the average of the two, rounded (halves round up).** Example: relevance 8 and development and interest 6 give 7.
+**Content = the average of the two, rounded (halves round up).** Examples: relevance 8 and development and interest 6 give 7;
+relevance 9 and development and interest 6 give 7.5, so 8.
 
 Report a thin topic part, or an unexplained jump in time or place, as a content gap; the feasible revision names the paragraph
 and what to add there. A minor unexplained detail is not penalised.
@@ -274,15 +275,17 @@ Good vocabulary cannot automatically rescue persistently confusing writing. Mino
 
 ### How the teacher marks Language & Organisation: three sub-marks, averaged (v1.3)
 
-Give three sub-marks on the full 10-mark scale. Judge each **on its own evidence**, then take the average. One weak aspect
-does not pull the others down or cap the whole mark.
+Give three sub-marks on the full 10-mark scale. Judge each **on its own evidence**, placing it in the range whose descriptor
+fits that aspect, then take the average. One weak aspect does not pull the others down or cap the whole mark.
 
 1. **Accuracy:** grammar, spelling and punctuation. This is the only sub-mark that errors lower.
 2. **Vocabulary and range:** vocabulary and sentence variety. Credit ambitious word choices even when a few are slightly
    misused (the wrong word is an accuracy point).
 3. **Organisation:** sequencing, paragraphing and linking, judged on structure and flow, not on grammar slips.
 
-**Language & Organisation = the average of the three, rounded (halves round up).**
+**Language & Organisation = the average of the three, rounded (halves round up).** Example: accuracy in 5–6 (6) with
+vocabulary and organisation in 7–8 (8 each) gives 7.3, so 7. Do not limit the whole mark to 5–6 just because one sub-mark
+falls there.
 
 ## 8. Evidence references and annotation rules
 
