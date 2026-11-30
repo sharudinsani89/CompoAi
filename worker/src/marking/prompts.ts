@@ -55,11 +55,10 @@ Output rules:
     scene-setting and build-up); development = development of the THEME itself (the decision or key moment, the reasons,
     feelings and consequences), not the amount of description or set-up, and weakened by unexplained jumps in time or place
     (see the guide's "Theme development versus overall development" and "Coherence" sections).
-    Language strands: accuracy (grammar, expression, spelling, punctuation, AND how much the errors slow the reader down:
-    see "Error density and readability"); range (vocabulary and structures, used appropriately); organisation (sequencing,
-    paragraphing, linking, including a coherent timeline between paragraphs).
-  - The guide's caps still apply to the component mark: if the theme part is thin, or errors make the script harder to
-    read, set the strand marks so that the averaged mark stays within the band the guide allows.
+    Language strands: accuracy (grammar, expression, spelling, punctuation); range (vocabulary and structures, used
+    appropriately); organisation (sequencing, paragraphing, linking).
+  - The guide's Content cap still applies to the component mark: if the theme part is thin, set the Content strand marks so
+    that the averaged mark stays within the band the guide allows.
   - Give each strand a whole-number mark on the component's FULL scale, using the guide's band table and its descriptor for
     that strand only, then choose the mark within the band as the guide describes. Judge each strand on its own evidence.
   - The app sets each component's mark to the rounded average of its three strands and takes the band from the guide's table.

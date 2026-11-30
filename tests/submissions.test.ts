@@ -28,7 +28,7 @@ describe("guides", () => {
     const res = await call("alice", "GET", "/guides");
     const { guides } = (await res.json()) as { guides: { id: string; totalMarks: number; text?: string; version: string }[] };
     expect(guides.map((g) => [g.id, g.totalMarks])).toEqual([[P34, 20], [P56, 36]]);
-    expect(guides.every((g) => g.text === undefined && g.version === "1.1")).toBe(true);
+    expect(guides.every((g) => g.text === undefined && g.version === "1.2")).toBe(true);
   });
 });
 
