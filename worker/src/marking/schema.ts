@@ -77,7 +77,10 @@ export const AssessmentPart = z.object({
   summary: z.string().describe("One or two sentences for the teacher: the script's main strengths and what holds it back"),
   provisional_note: z.string().nullable().describe("Why the assessment is provisional (missing or unreadable material), or null"),
   content: z.object({
-    strands: z.object({ relevance: Strand, interest: Strand, development: Strand }),
+    strands: z.object({
+      relevance: Strand.describe("Does the whole story revolve around the theme? Set-up and build-up leading to the theme moment count as relevant"),
+      development_and_interest: Strand.describe("Development and interest, judged on the theme moment itself (decision, reasons, feelings, consequences)"),
+    }),
     reason: z.string().describe("Marker's overall reasoning for Content (teacher only)"),
     comment: Comment,
     theme_and_requirements: z.string(),
@@ -86,7 +89,11 @@ export const AssessmentPart = z.object({
     gaps: z.array(ContentGap),
   }),
   language: z.object({
-    strands: z.object({ accuracy: Strand, range: Strand, organisation: Strand }),
+    strands: z.object({
+      accuracy: Strand.describe("Grammar, expression, spelling and punctuation: the only sub-mark errors lower"),
+      range: Strand.describe("Vocabulary, expressions and structures; credit ambitious choices even if a few are slightly misused"),
+      organisation: Strand.describe("Sequencing, paragraphing and linking, judged on structure and flow, not grammar"),
+    }),
     reason: z.string().describe("Marker's overall reasoning for Language & Organisation (teacher only)"),
     comment: Comment,
   }),
