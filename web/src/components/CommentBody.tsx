@@ -1,6 +1,6 @@
 import { COMMENT_PARTS, isStructured, type CommentView } from "../lib/comments";
 
-const TONE: Record<string, string> = { good: "text-emerald-800", improve: "text-amber-800", suggestions: "text-blue-900" };
+const TONE: Record<string, string> = { good: "text-emerald-800", improve: "text-amber-800", suggestions: "text-brand-900" };
 
 /** A comment as "What's good / What to improve / Suggestions" lists, or plain text for older reports. */
 export function CommentBody({ comment, compact }: { comment: CommentView | null; compact?: boolean }) {

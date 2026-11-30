@@ -342,7 +342,7 @@ export async function canvasesToPdf(canvases: HTMLCanvasElement[], title: string
   const { PDFDocument } = await import("pdf-lib");
   const pdf = await PDFDocument.create();
   pdf.setTitle(title);
-  pdf.setProducer("CompoAI");
+  pdf.setProducer("MarkingPod");
   for (const c of canvases) {
     const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Couldn't draw a page."))), "image/jpeg", 0.85));
     const img = await pdf.embedJpg(await blob.arrayBuffer());

@@ -29,7 +29,7 @@ export function Admin({ me }: { me: Me }) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Users</h1>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Users</h1>
       <p className="mt-1 text-slate-600">Add teachers, change their role, reset passwords, or remove accounts.</p>
       {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-red-800">{error}</p>}
       {notice && <p role="status" className="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-emerald-900">{notice}</p>}
@@ -56,8 +56,8 @@ export function Admin({ me }: { me: Me }) {
   );
 }
 
-const input = "rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200";
-const button = "rounded-lg px-3 py-2 font-medium ring-1 ring-slate-300 hover:bg-slate-100 disabled:opacity-60";
+const input = "rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200";
+const button = "btn btn-secondary";
 
 function RoleSelect({ value, onChange, disabled }: { value: Role; onChange: (r: Role) => void; disabled?: boolean }) {
   return (
@@ -76,7 +76,7 @@ function AddUser({ onAdd }: { onAdd: (username: string, password: string, role: 
   const [busy, setBusy] = useState(false);
   return (
     <form
-      className="mt-6 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200"
+      className="card mt-6 p-5"
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -102,7 +102,7 @@ function AddUser({ onAdd }: { onAdd: (username: string, password: string, role: 
           required
         />
         <RoleSelect value={role} onChange={setRole} />
-        <button disabled={busy} className="rounded-lg bg-blue-900 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60">Add</button>
+        <button disabled={busy} className="btn btn-primary">Add</button>
       </div>
     </form>
   );
@@ -125,7 +125,7 @@ function UserRow({
   const [password, setPassword] = useState("");
   const locked = u.fixed || isMe;
   return (
-    <li className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <li className="card p-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">
@@ -139,7 +139,7 @@ function UserRow({
         </div>
         <RoleSelect value={u.role} onChange={onRole} disabled={locked} />
         <button className={button} onClick={() => setResetting((v) => !v)}>Reset password</button>
-        <button className={`${button} text-red-800 ring-red-200 hover:bg-red-50`} onClick={onRemove} disabled={locked}>Remove</button>
+        <button className="btn btn-danger" onClick={onRemove} disabled={locked}>Remove</button>
       </div>
       {resetting && (
         <form
@@ -162,7 +162,7 @@ function UserRow({
             minLength={8}
             required
           />
-          <button className="rounded-lg bg-blue-900 px-4 py-2 font-semibold text-white hover:bg-blue-800">Save</button>
+          <button className="btn btn-primary">Save</button>
         </form>
       )}
     </li>

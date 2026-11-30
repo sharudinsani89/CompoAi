@@ -1,1 +1,125 @@
 @import "tailwindcss";
+
+/* MarkingPod design tokens: calm, professional navy-blue for teachers. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-brand-50: #f0f7ff;
+  --color-brand-100: #e0effe;
+  --color-brand-200: #bae0fd;
+  --color-brand-300: #7cc8fb;
+  --color-brand-400: #36acf6;
+  --color-brand-500: #0c91e7;
+  --color-brand-600: #0072c5;
+  --color-brand-700: #035ba0;
+  --color-brand-800: #074d84;
+  --color-brand-900: #0c406e;
+  --color-brand-950: #082849;
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-slate-50 text-slate-900;
+    font-feature-settings: "cv11", "ss01";
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+  /* Every button responds to the pointer: a gentle lift on hover, a press on tap. */
+  button,
+  .btn {
+    transition:
+      transform 180ms var(--ease-out-soft),
+      box-shadow 180ms var(--ease-out-soft),
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+  button:not(:disabled):hover,
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+  button:not(:disabled):active,
+  .btn:active {
+    transform: translateY(0) scale(0.98);
+    transition-duration: 80ms;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-brand-900 text-white shadow-sm hover:bg-brand-800;
+  }
+  .btn-primary:not(:disabled):hover {
+    box-shadow: 0 8px 20px -8px rgb(12 64 110 / 0.55);
+  }
+  .btn-secondary {
+    @apply bg-white text-slate-800 shadow-sm ring-1 ring-slate-300 hover:bg-slate-50 hover:ring-slate-400;
+  }
+  .btn-secondary:not(:disabled):hover {
+    box-shadow: 0 6px 16px -8px rgb(15 23 42 / 0.25);
+  }
+  .btn-ghost {
+    @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+  }
+  .btn-danger {
+    @apply bg-white text-red-700 ring-1 ring-red-200 hover:bg-red-50;
+  }
+  .btn-success {
+    @apply bg-emerald-600 text-white shadow-sm hover:bg-emerald-700;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-sm;
+  }
+  .card {
+    @apply rounded-2xl bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04),0_1px_1px_rgb(15_23_42/0.03)] ring-1 ring-slate-200/80;
+  }
+  .card-hover {
+    transition:
+      transform 200ms var(--ease-out-soft),
+      box-shadow 200ms var(--ease-out-soft);
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -14px rgb(15 23 42 / 0.3);
+  }
+  .input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+  }
+  .label {
+    @apply block text-sm font-medium text-slate-700;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold tracking-wider text-slate-500 uppercase;
+  }
+}
+
+/* Respect "reduce motion": no lifts, presses or card movement. */
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .btn,
+  .card-hover {
+    transition: none !important;
+  }
+  button:hover,
+  button:active,
+  .btn:hover,
+  .btn:active,
+  .card-hover:hover {
+    transform: none !important;
+  }
+}

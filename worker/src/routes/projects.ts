@@ -104,6 +104,7 @@ type ScriptRow = {
   total: number | null;
   summary: string | null;
   approved_at: string | null;
+  graded_at: string | null;
 };
 
 export const projects = new Hono<AppEnv>();
@@ -127,7 +128,8 @@ projects.get("/:id", async (c) => {
     .all<SubmissionRow>();
   const scriptRows = await c.env.DB.prepare(
     `SELECT s.id, s.submission_id, s.student_label, s.class_label, s.page_numbers, s.split_confidence, s.status, s.error,
-            r.scores, r.total, r.summary, r.approved_at
+            r.scores, r.total, r.summary, r.approved_at,
+            CASE WHEN s.status = 'done' THEN s.updated_at END AS graded_at
      FROM scripts s LEFT JOIN reports r ON r.script_id = s.id
      WHERE s.project_id = ? ORDER BY s.created_at`,
   )
@@ -148,6 +150,7 @@ projects.get("/:id", async (c) => {
       total: r.total,
       summary: r.summary,
       approved: Boolean(r.approved_at),
+      gradedAt: r.graded_at,
     });
     scriptsBySubmission.set(r.submission_id, list);
   }

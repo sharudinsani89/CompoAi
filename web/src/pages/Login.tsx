@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../api";
+import { LogoMark, Wordmark } from "../components/Brand";
 
 export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const [username, setUsername] = useState("");
@@ -23,12 +24,16 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-4 text-slate-900">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
-        <h1 className="text-3xl font-bold text-blue-900">CompoAI</h1>
-        <p className="mt-1 text-slate-600">Sign in to mark compositions.</p>
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-slate-50 px-4">
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_30rem_at_50%_-10%,var(--color-brand-100),transparent)]" />
+      <form onSubmit={submit} className="card relative w-full max-w-sm p-8">
+        <div className="flex items-center gap-2.5">
+          <LogoMark size={36} />
+          <Wordmark className="text-2xl" />
+        </div>
+        <p className="mt-3 text-slate-600">Sign in to mark your pupils' compositions.</p>
 
-        <label className="mt-6 block text-sm font-medium" htmlFor="username">Username</label>
+        <label className="label mt-6" htmlFor="username">Username</label>
         <input
           id="username"
           autoComplete="username"
@@ -38,10 +43,10 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
           required
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200"
+          className="input mt-1.5"
         />
 
-        <label className="mt-4 block text-sm font-medium" htmlFor="password">Password</label>
+        <label className="label mt-4" htmlFor="password">Password</label>
         <input
           id="password"
           type="password"
@@ -49,7 +54,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200"
+          className="input mt-1.5"
         />
 
         {error && (
@@ -58,11 +63,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-6 w-full rounded-lg bg-blue-900 px-4 py-3 font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
-        >
+        <button type="submit" disabled={busy} className="btn btn-primary mt-6 w-full py-3 text-base">
           {busy ? "Signing in…" : "Sign in"}
         </button>
       </form>
