@@ -70,8 +70,13 @@ Output rules:
     (0 to 1000).
     For a point about a whole sentence or passage (most content gaps), box the whole passage. A repeated error gets one box per
     occurrence. Use an empty list only if you cannot find the words on the photo.
-- summary, content.student_comment and language.student_comment are what the teacher and pupil read first: specific, quoting
-  the pupil's writing, no jargon such as band numbers or annotation IDs.
+- content.comment and language.comment are the ONLY comments: one merged comment per component that both the teacher and the
+  pupil read, in second person, quoting the pupil's writing, with no jargon (no band numbers or annotation IDs). Structure each as
+  good (what works) → improve (what needs improvement) → suggestions (how). Say each point once, in the first place it fits;
+  never repeat a point across good, improve, suggestions, or between content and language. For a content or plot gap, the
+  suggestion names the paragraph and what to add there, with a short example sentence. The guide's separate pupil feedback
+  section (Section 9G) is replaced by these comments.
+- summary is one or two sentences for the teacher's overview; it may restate the main point but adds no new comments.
 
 <report_schema>
 ${REPORT_SCHEMA}
@@ -99,7 +104,7 @@ export function buildMarkRequest(args: {
   const content: Anthropic.ContentBlockParam[] = [{ type: "text", text: "QUESTION PAPER (all pages):" }];
   args.questionPages.forEach((src, i) => {
     const block: Anthropic.ImageBlockParam = image(src);
-    if (i === args.questionPages.length - 1) block.cache_control = { type: "ephemeral" };
+    if (i === args.questionPages.length - 1) block.cache_control = { type: "ephemeral", ttl: "1h" };
     content.push(block);
   });
   content.push({ type: "text", text: `PUPIL'S SCRIPT${args.pupilName ? ` (${args.pupilName})` : ""}, pages in order:` });
@@ -115,7 +120,7 @@ export function buildMarkRequest(args: {
     model: args.model,
     // Thinking counts towards this too; a 4-page script's report alone can run past 10k tokens.
     max_tokens: 64000,
-    system: [{ type: "text" as const, text: markingSystem(args.guide), cache_control: { type: "ephemeral" as const } }],
+    system: [{ type: "text" as const, text: markingSystem(args.guide), cache_control: { type: "ephemeral" as const, ttl: "1h" as const } }],
     output_config: { effort: args.effort ?? "medium" },
     messages: [{ role: "user" as const, content }],
   };

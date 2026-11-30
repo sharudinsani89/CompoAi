@@ -1,6 +1,7 @@
 // Draws the annotated script: each photo with numbered underlines/brackets, and a margin of notes.
 // Rendered in the teacher's browser (the free-plan Worker has no CPU to spare for images).
 import type { MarkingReport, PhotoLocation } from "../../../worker/src/marking/schema";
+import { commentsOf, commentText } from "./comments";
 
 export type NoteKind = "error" | "improve";
 export type PlacedNote = { n: number; kind: NoteKind; text: string; loc: PhotoLocation };
@@ -311,9 +312,10 @@ export function renderScript(args: {
 }) {
   const sizes = args.photos.map((p) => ({ width: p.naturalWidth || p.width, height: p.naturalHeight || p.height }));
   const { placed, unplaced } = collectNotes(args.report, sizes, args.unit);
+  const comments = commentsOf(args.report);
   const closing = [
-    { title: `Content (${args.scores.content.mark}/${args.scores.content.outOf})`, body: args.report.content.student_comment },
-    { title: `Language (${args.scores.language.mark}/${args.scores.language.outOf})`, body: args.report.language.student_comment },
+    { title: `Content (${args.scores.content.mark}/${args.scores.content.outOf})`, body: commentText(comments.content) },
+    { title: `Language (${args.scores.language.mark}/${args.scores.language.outOf})`, body: commentText(comments.language) },
   ];
   if (unplaced.length) closing.push({ title: "Also look at", body: unplaced.map((u) => `• ${u.text}`).join("\n") });
   const last = args.photos.length;

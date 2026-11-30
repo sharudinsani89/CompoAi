@@ -1,4 +1,5 @@
 import type { MarkingReport } from "../../worker/src/marking/schema";
+import type { CommentView } from "./lib/comments";
 
 export type { MarkingReport };
 export type Role = "superadmin" | "user";
@@ -100,6 +101,11 @@ export const api = {
   updateUser: (username: string, changes: { role?: Role; password?: string }) =>
     request<{ ok: true }>(`/admin/users/${encodeURIComponent(username)}`, { method: "PATCH", body: JSON.stringify(changes) }),
   removeUser: (username: string) => request<{ ok: true }>(`/admin/users/${encodeURIComponent(username)}`, { method: "DELETE" }),
+  projectComments: (id: string) =>
+    request<{
+      project: Project;
+      pupils: { scriptId: string; name: string; classLabel: string | null; comments: { content: CommentView; language: CommentView } | null }[];
+    }>(`/projects/${encodeURIComponent(id)}/comments`),
   script: (id: string, version?: string) =>
     request<ScriptDetail>(`/scripts/${encodeURIComponent(id)}${version ? `?version=${encodeURIComponent(version)}` : ""}`),
   versions: (id: string) => request<{ versions: ReportVersion[] }>(`/scripts/${encodeURIComponent(id)}/versions`).then((r) => r.versions),

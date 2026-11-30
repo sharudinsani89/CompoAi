@@ -35,6 +35,21 @@ const StudentNote = z
   .string()
   .describe("One short margin note to the pupil: quote their words, give the fix, add the reason if it helps. E.g. 'the government is trying their best' → 'its best', since 'the government' is singular.");
 
+/**
+ * One comment per component, read by both the teacher and the pupil (second person, no jargon).
+ * Each point is said once, in the first place it fits: what's good, then what to improve, then how.
+ */
+export const Comment = z.object({
+  good: z.array(z.string()).describe("What works well: 1–3 short points, each quoting the pupil's own words"),
+  improve: z.array(z.string()).describe("What needs improvement: 1–3 short points, not repeating anything said in 'good'"),
+  suggestions: z
+    .array(z.string())
+    .describe(
+      "How to improve: 1–3 concrete next steps that match the 'improve' points. For a content or plot gap, name the paragraph and say what to add there, with a short example sentence",
+    ),
+});
+export type Comment = z.infer<typeof Comment>;
+
 export const MarkingReport = z.object({
   pupil_name: z.string().nullable(),
   summary: z.string().describe("One or two sentences for the teacher: the script's main strengths and what holds it back"),
@@ -42,8 +57,8 @@ export const MarkingReport = z.object({
   content: z.object({
     mark: z.number().int(),
     band: z.string(),
-    reason: z.string(),
-    student_comment: z.string().describe("Content comment for the pupil, 50–110 words, second person, specific, quoting their writing"),
+    reason: z.string().describe("Marker's reasoning for the band and mark (teacher only)"),
+    comment: Comment,
     theme_and_requirements: z.string(),
     picture_use: z.string(),
     strengths: z.array(z.object({ ref: Ref, point: z.string() })),
@@ -54,7 +69,9 @@ export const MarkingReport = z.object({
         achieved: z.string(),
         missing: z.string(),
         why_it_matters: z.string(),
-        feasible_revision: z.string(),
+        feasible_revision: z
+          .string()
+          .describe("What to add and where: name the paragraph (e.g. 'In paragraph 3, after Mary finds the wallet') and give a sample sentence or two"),
         student_note: StudentNote,
         locations: Locations,
       }),
@@ -63,8 +80,8 @@ export const MarkingReport = z.object({
   language: z.object({
     mark: z.number().int(),
     band: z.string(),
-    reason: z.string().describe("Why this band fits better than the adjacent bands, with evidence"),
-    student_comment: z.string().describe("Language comment for the pupil, 50–110 words, second person, specific, quoting their writing"),
+    reason: z.string().describe("Marker's reasoning: why this band fits better than the adjacent bands, with evidence (teacher only)"),
+    comment: Comment,
   }),
   positives: z.array(
     z.object({
@@ -95,10 +112,5 @@ export const MarkingReport = z.object({
   uncertain_readings: z.array(
     z.object({ id: z.string().describe("U01…"), ref: Ref, possible_readings: z.array(z.string()), could_affect_assessment: z.boolean() }),
   ),
-  feedback: z.object({
-    does_well: z.string(),
-    priorities: z.array(z.string()).describe("Up to three"),
-    suggested_wording: z.string().nullable(),
-  }),
 });
 export type MarkingReport = z.infer<typeof MarkingReport>;
