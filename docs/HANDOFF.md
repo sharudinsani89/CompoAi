@@ -3,7 +3,7 @@
 _Last updated: 29 Nov 2026_
 
 ## Where things stand
-- Live at `compoai.maviseng.workers.dev` (Cloudflare Workers **free plan**, deployed from `main` via Cloudflare Git integration).
+- Live at `marking.maviseng.workers.dev` (Worker renamed from "compoai" to "marking" on 30 Nov 2026; Cloudflare Workers **free plan**, deployed from `main` via Cloudflare Git integration).
 - Done and merged: Phase 0 (scaffold), 1 (login), 2–3 (D1, projects page), 4 (input page + R2 uploads), marking guides.
 - **Phase 5 (marking engine) is built** on branch `claude/bold-cori-y142sl` (draft PR). **Calibration has NOT been run yet** (see below).
 - Situational writing guide comes later. Phase 6 (report view, teacher edits, print) is next after calibration.
@@ -47,7 +47,7 @@ _Last updated: 29 Nov 2026_
 - **Marking model is currently `claude-sonnet-5-5`** (`wrangler.jsonc` → `MARKING_MODEL`), set for the calibration comparison.
   The teacher hasn't decided between Haiku and Sonnet yet.
 - Logins for automated checks: the "Compo Ai marker" environment has a Basic-auth network secret for
-  `compoai.maviseng.workers.dev` (user sharudin). `POST /api/login` with no body signs in.
+  `marking.maviseng.workers.dev` (user sharudin). `POST /api/login` with no body signs in.
 
 ## Calibration results so far (project "test", shared with yeehui)
 | Pupil | Teacher C/L/T | Haiku 5.5 | Sonnet 5.5 (medium effort, no thinking used) |
