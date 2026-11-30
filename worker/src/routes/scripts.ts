@@ -214,3 +214,26 @@ scripts.post("/:id/versions", async (c) => {
   });
   return c.json({ version: key.slice(reportPrefix(row.project_id, row.id).length + 1).replace(/\.json$/, "") }, 201);
 });
+
+/** Delete one earlier report version (project owner only). The current version can't be deleted. */
+scripts.delete("/:id/versions/:version", async (c) => {
+  const row = await getOwnedScript(c.env.DB, c.var.username, c.req.param("id"));
+  if (!row) return c.json({ error: "Not found" }, 404);
+  if (row.project_owner !== c.var.username) return c.json({ error: "Only the project's owner can delete reports." }, 403);
+  const version = c.req.param("version");
+  if (!/^[\w.-]+$/.test(version)) return c.json({ error: "Unknown version" }, 400);
+  const key = versionKey(row.project_id, row.id, version);
+  if (key === row.file_key) return c.json({ error: "This is the current report. Re-mark first, or delete the pupil." }, 409);
+  if (!(await c.env.FILES.head(key))) return c.json({ error: "Unknown version" }, 404);
+  await c.env.FILES.delete(key);
+  return c.json({ ok: true });
+});
+
+/** Delete the saved raw reply of this pupil's last failed marking attempt (project owner only). */
+scripts.delete("/:id/debug", async (c) => {
+  const row = await getOwnedScript(c.env.DB, c.var.username, c.req.param("id"));
+  if (!row) return c.json({ error: "Not found" }, 404);
+  if (row.project_owner !== c.var.username) return c.json({ error: "Only the project's owner can delete this." }, 403);
+  await c.env.FILES.delete(`debug/scripts/${row.id}.txt`);
+  return c.json({ ok: true });
+});

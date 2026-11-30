@@ -108,6 +108,8 @@ export const api = {
     }>(`/projects/${encodeURIComponent(id)}/comments`),
   script: (id: string, version?: string) =>
     request<ScriptDetail>(`/scripts/${encodeURIComponent(id)}${version ? `?version=${encodeURIComponent(version)}` : ""}`),
+  deleteVersion: (id: string, version: string) =>
+    request<{ ok: true }>(`/scripts/${encodeURIComponent(id)}/versions/${encodeURIComponent(version)}`, { method: "DELETE" }),
   versions: (id: string) => request<{ versions: ReportVersion[] }>(`/scripts/${encodeURIComponent(id)}/versions`).then((r) => r.versions),
   remark: (id: string) => request<{ status: string }>(`/scripts/${encodeURIComponent(id)}/remark`, { method: "POST" }),
   retry: (id: string) => request<{ status: string }>(`/scripts/${encodeURIComponent(id)}/retry`, { method: "POST" }),
