@@ -1,6 +1,6 @@
 # Handoff notes (for the next Claude Code session)
 
-_Last updated: 29 Nov 2026_
+_Last updated: 30 Nov 2026_
 
 ## Where things stand
 - Live at `marking.maviseng.workers.dev` (Worker renamed from "compoai" to "marking" on 30 Nov 2026; Cloudflare Workers **free plan**, deployed from `main` via Cloudflare Git integration).
@@ -37,6 +37,24 @@ _Last updated: 29 Nov 2026_
   (loaded only on print); on phones it opens the share sheet.
 - **Check during calibration how accurately the model places the boxes.** If Haiku's placement is poor, that's another reason to try Sonnet.
 - Not built yet: teacher editing of marks/comments, a project-wide PDF/ZIP.
+
+## Current state (30 Nov 2026, end of day) — read this first
+- Site: `marking.maviseng.workers.dev` (Worker renamed from "compoai"; old address returns 1042). Model: **Sonnet 5.5**, effort medium.
+- **Marking method = guides v1.5** (teacher's own method, both P5/P6 and P3/P4):
+  - Content = average of relevance + development & interest (halves round up). Set-up/build-up counts as relevant.
+    Development & interest is judged on the key moment: well developed 14–15/Band 5 (P3/P4: 8/9–10); thin but with some
+    reasons/feelings 13 (P3/P4: 7); barely there (one sentence, no reason, no feelings) Band 3 9–12 (P3/P4: 5–6).
+  - Language = average of accuracy (only place errors count), vocabulary & range (ambitious words credited), organisation.
+  - Marks are computed by the app from the sub-marks (`worker/src/marking/combine.ts`); the model only gives sub-marks.
+- Report = two strict structured-output requests per pupil (assessment + annotations) in one batch; no transcript; merged
+  comments (good / improve / suggestions); every marking kept as a version (R2), owner can delete earlier versions.
+- Calibration (project "test"): teacher vs v1.5 — Alishah 28 vs 26, Genevieve 26 vs 26, Cyllee 23 vs 26. Teacher said
+  "keep this for now". Known open point (not applied, teacher declined for now): Cyllee's weighing of the temptation is
+  build-up, so her one-line decision would be "barely there" → Content ≈12.
+- Kept report versions in "test": latest Sonnet + the Haiku report (Alishah 29, Genevieve 30). Other Sonnet versions deleted.
+- Also live: users/roles + Admin page, project sharing (test shared with yeehui), Students' comments print sheet, PDF upload,
+  in-app multi-photo camera, Retry / Re-mark / Delete.
+- GitHub: the built-in GitHub MCP tools are retired for this org; use `gh api` (REST) for PRs and merges.
 
 ## State on 30 Nov 2026
 - Live with: background marking (cron + Message Batches), results page, pupil report with **report versions** (every
