@@ -547,3 +547,27 @@ describe("strand marks (option C)", () => {
     expect(combineParts(scale, a, partOf("x_b", r) as Parameters<typeof combineParts>[2])).toMatch(/outside the allowed range/);
   });
 });
+
+describe("deleting report versions", () => {
+  it("deletes an earlier version (owner only) but never the current one", async () => {
+    const { projectId } = await submitUpload(1);
+    await tick();
+    fake.finish(fake.pending()[0][0], { pupils: [{ name: "Ann", class: null, pages: [1], confidence: "high", evidence: "" }], unassigned_pages: [], notes: "" });
+    await tick();
+    fake.finish(fake.pending()[0][0], report("Ann", 10, 10));
+    await tick();
+    const sid = (await detail(projectId)).submissions[0].scripts[0].id;
+    await call("POST", `/scripts/${sid}/remark`);
+    await tick();
+    fake.finish(fake.pending()[0][0], report("Ann", 12, 12));
+    await tick();
+    const list = async () => ((await (await call("GET", `/scripts/${sid}/versions`)).json()) as { versions: { version: string; current: boolean }[] }).versions;
+    const [current, old] = await list();
+    await call("POST", `/projects/${projectId}/members`, { username: "bob" });
+    expect((await call("DELETE", `/scripts/${sid}/versions/${old.version}`, undefined, "bob")).status).toBe(403);
+    expect((await call("DELETE", `/scripts/${sid}/versions/${current.version}`)).status).toBe(409);
+    expect((await call("DELETE", `/scripts/${sid}/versions/${old.version}`)).status).toBe(200);
+    expect((await list()).map((v) => v.version)).toEqual([current.version]);
+    expect((await call("DELETE", `/scripts/${sid}/versions/nope`)).status).toBe(404);
+  });
+});

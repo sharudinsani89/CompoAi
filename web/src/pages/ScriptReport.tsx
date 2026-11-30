@@ -146,9 +146,26 @@ export function ScriptReport() {
                 <VersionPicker versions={versions} selected={version} total={scores.content.outOf + scores.language.outOf} onSelect={setVersion} />
               )}
               {viewingOld && (
-                <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                  You're viewing an earlier version. The results page, approval and re-marking use the current version.
-                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                  <span>You're viewing an earlier version. The results page, approval and re-marking use the current version.</span>
+                  {s.role === "owner" && version && (
+                    <button
+                      onClick={async () => {
+                        if (!window.confirm("Delete this earlier version? This can't be undone.")) return;
+                        try {
+                          await api.deleteVersion(s.id, version);
+                          setVersion(null);
+                          setVersions(await api.versions(s.id));
+                        } catch (e) {
+                          setError((e as Error).message);
+                        }
+                      }}
+                      className="rounded-lg px-2.5 py-1 font-medium text-red-800 ring-1 ring-red-200 hover:bg-red-50"
+                    >
+                      Delete this version
+                    </button>
+                  )}
+                </div>
               )}
               <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
                 <div className="flex items-baseline justify-between">
