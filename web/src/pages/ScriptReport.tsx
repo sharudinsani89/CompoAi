@@ -380,8 +380,9 @@ const STRAND_LABEL: Record<string, string> = {
   relevance: "Relevance",
   interest: "Interest",
   development: "Development",
+  development_and_interest: "Development & interest",
   accuracy: "Accuracy",
-  range: "Range",
+  range: "Vocabulary & range",
   organisation: "Organisation",
 };
 

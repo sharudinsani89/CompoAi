@@ -49,19 +49,16 @@ Output rules:
 - The report is produced in two parts, each in its own required JSON structure. The message says which part to write;
   write only that part. Together they mirror the guide's required output (Section 9).
 - Quote the pupil's words with single quotes ('like this').
-- Marks (${marks}) come from STRAND MARKS. This replaces the guide's rule against separately scored subcategories, at the
-  teacher's request, to make marking more consistent:
-  - Content strands: relevance (to the task, theme and pictures); interest (engages the reader, including description,
-    scene-setting and build-up); development = development of the THEME itself (the decision or key moment, the reasons,
-    feelings and consequences), not the amount of description or set-up, and weakened by unexplained jumps in time or place
-    (see the guide's "Theme development versus overall development" and "Coherence" sections).
-    Language strands: accuracy (grammar, expression, spelling, punctuation); range (vocabulary and structures, used
-    appropriately); organisation (sequencing, paragraphing, linking).
-  - The guide's Content cap still applies to the component mark: if the theme part is thin, set the Content strand marks so
-    that the averaged mark stays within the band the guide allows.
-  - Give each strand a whole-number mark on the component's FULL scale, using the guide's band table and its descriptor for
-    that strand only, then choose the mark within the band as the guide describes. Judge each strand on its own evidence.
-  - The app sets each component's mark to the rounded average of its three strands and takes the band from the guide's table.
+- Marks (${marks}) come from SUB-MARKS, exactly as the guide's "How the teacher marks Content" and "How the teacher marks
+  Language & Organisation" sections describe (the teacher's own method; it overrides the guide's rule against separately
+  scored subcategories):
+  - Content: relevance; development_and_interest (judged on the theme moment itself).
+  - Language: accuracy (the only place errors count); range (vocabulary, expressions, structures; ambitious choices are
+    credited even if a few are slightly misused); organisation (sequencing, paragraphing, linking; not grammar).
+  - Give each sub-mark a whole number on the component's FULL scale, in the band whose descriptor fits that aspect alone,
+    with one sentence of evidence. Judge each on its own evidence: one weak aspect must not drag the others down.
+  - The app sets each component's mark to the average of its sub-marks (halves round up) and takes the band from the
+    guide's table. Do not adjust sub-marks to force a particular total.
 - Do NOT write out the full annotated composition (Section 9F) or any transcript of the script: it is not part of the report.
   Still read every line carefully and use the guide's P/L references in refs.
 - Use annotation IDs exactly as the guide defines: L+NN positive, ENN confirmed error, CNN content gap, ONN optional, UNN uncertain.

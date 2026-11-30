@@ -94,7 +94,7 @@ const report = (name: string, content: number, language: number): MarkingReport 
   pupil_name: name,
   summary: "A complete story held back by tense slips.",
   provisional_note: null,
-  content: { mark: content, band: "B3", strands: { relevance: strand(content), interest: strand(content), development: strand(content) }, reason: "r", comment: { good: ["Clear plot."], improve: ["The ending is rushed."], suggestions: ["In the last paragraph, add how Ann felt."] }, theme_and_requirements: "t", picture_use: "wallet", strengths: [], gaps: [] },
+  content: { mark: content, band: "B3", strands: { relevance: strand(content), development_and_interest: strand(content) }, reason: "r", comment: { good: ["Clear plot."], improve: ["The ending is rushed."], suggestions: ["In the last paragraph, add how Ann felt."] }, theme_and_requirements: "t", picture_use: "wallet", strengths: [], gaps: [] },
   language: { mark: language, band: "B3", strands: { accuracy: strand(language), range: strand(language), organisation: strand(language) }, reason: "r", comment: { good: ["Vivid verbs."], improve: ["Tense slips."], suggestions: ["Check every verb is in the past tense."] } },
   positives: [],
   corrections: [
@@ -539,8 +539,8 @@ describe("strand marks (option C)", () => {
     const scale = { components: [{ name: "Content", marks: 18 }, { name: "Language", marks: 18 }], bands: BANDS["p5-p6-continuous-writing"] };
     const r = report("Ann", 0, 0);
     const a = partOf("x_a", r) as Parameters<typeof combineParts>[1];
-    a.content.strands = { relevance: strand(15), interest: strand(13), development: strand(13) }; // 13.67 → 14
-    a.language.strands = { accuracy: strand(11), range: strand(13), organisation: strand(12) }; // 12
+    a.content.strands = { relevance: strand(15), development_and_interest: strand(12) }; // 13.5 → 14 (halves round up)
+    a.language.strands = { accuracy: strand(10), range: strand(13), organisation: strand(12) }; // 11.67 → 12
     const out = combineParts(scale, a, partOf("x_b", r) as Parameters<typeof combineParts>[2]);
     expect(typeof out === "object" && [out.content.mark, out.content.band, out.language.mark, out.language.band]).toEqual([14, "Band 4 (13–15)", 12, "Band 3 (9–12)"]);
     a.language.strands.range = strand(19);

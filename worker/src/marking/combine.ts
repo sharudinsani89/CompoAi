@@ -26,7 +26,7 @@ export const BANDS: Record<string, Band[]> = {
 
 export const bandFor = (bands: Band[], mark: number) => bands.find((b) => mark >= b.min)?.label ?? "0";
 
-/** Option C (teacher's request, 30 Nov 2026): a component's mark is the rounded average of its three strand marks. */
+/** The teacher's method (guide v1.3): a component's mark is the average of its sub-marks, halves rounded up. */
 export const markFromStrands = (strands: Record<string, { mark: number }>) => {
   const marks = Object.values(strands).map((s) => s.mark);
   return Math.round(marks.reduce((a, b) => a + b, 0) / marks.length);

@@ -1,6 +1,6 @@
 # p3-p4 composition marking scheme
 
-Version: 1.2 | Created: 29 November 2026 | Updated: 30 November 2026 (teacher calibration: topic development and coherence for Content; Language as v1.0) | Adapted from: p5-p6 cw marking scheme v1.0
+Version: 1.3 | Created: 29 November 2026 | Updated: 30 November 2026 (teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
 
 ## 1. Purpose and status
 
@@ -100,7 +100,7 @@ Use these ranges only when no different applicable rubric is supplied. The descr
 
 The supplied P3/P4 mark scheme does not describe a zero mark. Do not invent a zero rule for an ordinary weak composition. Where there is no response, the response merely copies the question, or it makes no sense from beginning to end, give 0 provisionally for that component and flag it clearly for the teacher to confirm.
 
-Award one whole-number mark for each component, then add them. Do not invent separately scored subcategories or a deduction formula unless the supplied rubric explicitly requires them.
+Award one whole-number mark for each component, then add them. Each component mark is the average of the teacher's sub-marks (see "How the teacher marks Content" in Section 6 and "How the teacher marks Language & Organisation" in Section 7). Do not invent any other subcategories or a deduction formula.
 
 ### Selecting the mark within a range
 
@@ -166,20 +166,22 @@ Apply these rules:
 - If a minimum word count is supplied, check it where feasible. If a penalty is not supplied, describe any shortfall and its effect on development without inventing an automatic deduction or cap.
 - Do not reward length for its own sake or penalise length alone without an explicit requirement. Consider focus and development instead.
 
-### Topic development versus overall development (teacher calibration, v1.1, kept in v1.2)
+### How the teacher marks Content: two sub-marks, averaged (v1.3)
 
-Judge **development** by how fully the **topic itself** is developed (the main event or idea the question asks about: what
-the character does, why, and how they feel afterwards), not by how much the script develops overall.
+This replaces the single holistic Content judgement and the "no separately scored subcategories" rule in Section 4.
+Give two sub-marks on the full 10-mark scale, each with its own range from the table, then take their average:
 
-- Description, scene-setting and build-up count towards **interest**; they do not by themselves make the writing developed.
-- When the build-up is detailed but the topic moment is brief, told rather than shown, or rushed, Content should not rise
-  above the range that the topic part itself deserves (typically 5–6 or 7–8, however long the rest is).
-- Report a thin topic part as a content gap; the feasible revision names the paragraph and what to add there.
+1. **Relevance.** Does the whole story revolve around the topic? A story whose set-up and build-up lead to the main event is
+   relevant; do not mark the build-up down here. A story built around the topic is typically 7–8; fully focused, 9–10.
+2. **Development and interest.** How well developed and interesting the composition is, judged on the **topic itself**: what
+   the character does at the key moment, why, and how they feel afterwards. If the set-up is well developed while the key
+   moment is brief, told rather than shown, or rushed, this sub-mark is typically 5–6. An unexplained jump in time or place
+   between paragraphs also lowers it.
 
-### Coherence of the story line (teacher calibration, v1.1, kept in v1.2)
+**Content = the average of the two, rounded (halves round up).** Example: relevance 8 and development and interest 6 give 7.
 
-An unexplained jump in time or place between paragraphs weakens development (Content). It does not
-change the Language & Organisation mark. Report it as a content gap with a feasible bridging sentence. A minor unexplained detail is not penalised.
+Report a thin topic part, or an unexplained jump in time or place, as a content gap; the feasible revision names the paragraph
+and what to add there. A minor unexplained detail is not penalised.
 
 ### Reporting content gaps
 
@@ -269,6 +271,18 @@ Balance:
 Choose the range before finalising the mark. Explain why the selected range fits better than the adjacent range using specific evidence. Do not start at 10 and subtract the number of mistakes, or add bonus marks for each good word.
 
 Good vocabulary cannot automatically rescue persistently confusing writing. Minor local slips should not overwhelm sustained clear, accurate writing. Retain both principles.
+
+### How the teacher marks Language & Organisation: three sub-marks, averaged (v1.3)
+
+Give three sub-marks on the full 10-mark scale. Judge each **on its own evidence**, then take the average. One weak aspect
+does not pull the others down or cap the whole mark.
+
+1. **Accuracy:** grammar, spelling and punctuation. This is the only sub-mark that errors lower.
+2. **Vocabulary and range:** vocabulary and sentence variety. Credit ambitious word choices even when a few are slightly
+   misused (the wrong word is an accuracy point).
+3. **Organisation:** sequencing, paragraphing and linking, judged on structure and flow, not on grammar slips.
+
+**Language & Organisation = the average of the three, rounded (halves round up).**
 
 ## 8. Evidence references and annotation rules
 

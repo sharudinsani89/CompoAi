@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.2 | Created: 14 October 2026 | Updated: 30 November 2026 (teacher calibration: theme development and coherence for Content; Language as v1.0)
+Version: 1.3 | Created: 14 October 2026 | Updated: 30 November 2026 (teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -99,7 +99,7 @@ Use these bands only when no different applicable rubric is supplied. The descri
 
 Under the supplied default rubric, consider zero only where the response makes no sense from beginning to end, merely copies the question/rubric, or contains no response. Do not invent a zero rule for an ordinary weak composition. Explain any zero decision in terms of the applicable rubric.
 
-Award one whole-number mark for each component, then add them. Do not invent separately scored subcategories or a deduction formula unless the supplied rubric explicitly requires them.
+Award one whole-number mark for each component, then add them. Each component mark is the average of the teacher's sub-marks (see "How the teacher marks Content" in Section 6 and "How the teacher marks Language & Organisation" in Section 7). Do not invent any other subcategories or a deduction formula.
 
 ### Selecting the mark within a band
 
@@ -167,25 +167,26 @@ Apply these rules:
 - If a minimum word count is supplied, check it where feasible. If a penalty is not supplied, describe any shortfall and its effect on development without inventing an automatic deduction or cap.
 - Do not reward length for its own sake or penalise length alone without an explicit requirement. Consider focus and development instead.
 
-### Theme development versus overall development (teacher calibration, v1.1, kept in v1.2)
+### How the teacher marks Content: two sub-marks, averaged (v1.3)
 
-The teacher judges **development** by how fully the **theme itself** is developed, not by how much the script develops
-overall. For "being honest", the theme is developed through the honest choice: the dilemma at the point of decision, the
-reasons the character chooses honesty, and the feelings and consequences that follow.
+This replaces the single holistic Content judgement and the "no separately scored subcategories" rule in Section 4.
+Give two sub-marks on the full 18-mark scale, each with its own band from the table, then take their average:
 
-- Description, scene-setting and build-up (for example, the temptation to cheat in an exam room) count towards **interest**.
-  They do not by themselves make the writing well developed.
-- When the build-up is detailed but the theme moment is brief, told rather than shown, or rushed, Content should not rise
-  above the band that the theme part itself deserves. A thoroughly described set-up with a thin honest decision is typically
-  Band 3 (9–12) for Content, however long or lively the rest is.
-- Report a thin theme part as a content gap. The feasible revision names the paragraph and what to add there: the
-  character's thoughts at the moment of choice, the reason for being honest, and how they felt afterwards.
+1. **Relevance.** Does the whole story revolve around the theme? A story whose set-up and build-up lead to the theme moment
+   (for "being honest": the honest choice) is relevant; do not mark the build-up down here. A story built around the theme
+   is typically Band 4 (13–15); fully and consistently focused on it, Band 5. Drifting or only partly related material lowers it.
+2. **Development and interest.** How well developed and interesting the composition is, judged on the **theme itself**: the
+   dilemma at the point of decision, the reasons for the honest choice, and the feelings and consequences that follow.
+   Description, scene-setting and build-up add interest, but if the set-up is well developed while the theme moment is brief,
+   told rather than shown, or rushed, this sub-mark is typically Band 3 (9–12). An unexplained jump in time or place between
+   paragraphs also lowers it.
 
-### Coherence of the story line (teacher calibration, v1.1, kept in v1.2)
+**Content = the average of the two, rounded (halves round up).** Example: relevance 15 and development and interest 12 give
+13.5, so 14; relevance 14 and 12 give 13.
 
-An unexplained jump in time or place between paragraphs (for example, from the first paragraph straight to a later day with
-no bridge) weakens development (Content); it does not change the Language & Organisation mark. Report it as a content gap with a
-feasible bridging sentence. This is different from a minor unexplained detail, which should not be penalised.
+Report a thin theme part as a content gap, and an unexplained jump in time or place as a content gap with a bridging sentence.
+The feasible revision names the paragraph and what to add there: the character's thoughts at the moment of choice, the reason
+for being honest, and how they felt afterwards. A minor unexplained detail is not penalised.
 
 ### Reporting content gaps
 
@@ -275,6 +276,21 @@ Balance:
 Choose the band before finalising the mark. Explain why the selected band fits better than the adjacent band using specific evidence. Do not start at 18 and subtract the number of mistakes, or add bonus marks for each idiom.
 
 Advanced expressions cannot automatically rescue persistently incoherent writing. Minor local slips should not overwhelm sustained effective writing. Retain both principles.
+
+### How the teacher marks Language & Organisation: three sub-marks, averaged (v1.3)
+
+Give three sub-marks on the full 18-mark scale. Judge each **on its own evidence**, placing it in the band whose descriptor
+fits that aspect, then take the average. One weak aspect does not pull the others down or cap the whole mark.
+
+1. **Accuracy:** grammar, expression, spelling and punctuation. This is the only sub-mark that errors lower.
+2. **Vocabulary and range:** the range and effectiveness of vocabulary, expressions and sentence structures. Credit
+   ambitious, vivid word choices and imagery even when a few are slightly misused (an ambitious phrase with one wrong word
+   still shows range; the wrong word is an accuracy point).
+3. **Organisation:** sequencing, paragraphing and linking of ideas. Judge it on structure and flow, not on grammar slips.
+
+**Language & Organisation = the average of the three, rounded (halves round up).** Example: accuracy in Band 3 (11) with
+vocabulary and organisation in Band 4 (14 each) gives 13. Do not limit the whole mark to 9–12 just because one sub-mark
+falls there.
 
 ## 8. Evidence references and annotation rules
 
