@@ -1,6 +1,6 @@
 # p3-p4 composition marking scheme
 
-Version: 1.1 | Created: 29 November 2026 | Updated: 30 November 2026 (teacher calibration: topic development, coherence, error density) | Adapted from: p5-p6 cw marking scheme v1.0
+Version: 1.2 | Created: 29 November 2026 | Updated: 30 November 2026 (teacher calibration: topic development and coherence for Content; Language as v1.0) | Adapted from: p5-p6 cw marking scheme v1.0
 
 ## 1. Purpose and status
 
@@ -166,7 +166,7 @@ Apply these rules:
 - If a minimum word count is supplied, check it where feasible. If a penalty is not supplied, describe any shortfall and its effect on development without inventing an automatic deduction or cap.
 - Do not reward length for its own sake or penalise length alone without an explicit requirement. Consider focus and development instead.
 
-### Topic development versus overall development (teacher calibration, v1.1)
+### Topic development versus overall development (teacher calibration, v1.1, kept in v1.2)
 
 Judge **development** by how fully the **topic itself** is developed (the main event or idea the question asks about: what
 the character does, why, and how they feel afterwards), not by how much the script develops overall.
@@ -176,10 +176,10 @@ the character does, why, and how they feel afterwards), not by how much the scri
   above the range that the topic part itself deserves (typically 5–6 or 7–8, however long the rest is).
 - Report a thin topic part as a content gap; the feasible revision names the paragraph and what to add there.
 
-### Coherence of the story line (teacher calibration, v1.1)
+### Coherence of the story line (teacher calibration, v1.1, kept in v1.2)
 
-An unexplained jump in time or place between paragraphs weakens both development (Content) and sequencing (Language &
-Organisation). Report it as a content gap with a feasible bridging sentence. A minor unexplained detail is not penalised.
+An unexplained jump in time or place between paragraphs weakens development (Content). It does not
+change the Language & Organisation mark. Report it as a content gap with a feasible bridging sentence. A minor unexplained detail is not penalised.
 
 ### Reporting content gaps
 
@@ -269,10 +269,6 @@ Balance:
 Choose the range before finalising the mark. Explain why the selected range fits better than the adjacent range using specific evidence. Do not start at 10 and subtract the number of mistakes, or add bonus marks for each good word.
 
 Good vocabulary cannot automatically rescue persistently confusing writing. Minor local slips should not overwhelm sustained clear, accurate writing. Retain both principles.
-
-**Error density and readability (teacher calibration, v1.1).** When errors are frequent enough that the composition becomes
-harder to read (the reader has to slow down or reread in several places), Language & Organisation should not be placed
-above 5–6, even if the script contains some good words. Isolated slips in otherwise fluent writing do not trigger this.
 
 ## 8. Evidence references and annotation rules
 
