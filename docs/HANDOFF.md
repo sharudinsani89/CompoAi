@@ -38,6 +38,28 @@ _Last updated: 29 Nov 2026_
 - **Check during calibration how accurately the model places the boxes.** If Haiku's placement is poor, that's another reason to try Sonnet.
 - Not built yet: teacher editing of marks/comments, a project-wide PDF/ZIP.
 
+## State on 30 Nov 2026
+- Live with: background marking (cron + Message Batches), results page, pupil report with **report versions** (every
+  re-mark is kept; switch on the report page), annotated PDF, **sharing** projects with other teachers, delete pupils/uploads,
+  Retry / Re-mark, **user roles + Admin page** (`/admin`; `SUPERADMINS` = sharudin; accounts in the D1 `users` table),
+  **PDF upload** (pdf.js in the browser) and an **in-app multi-photo camera**.
+- The report no longer includes a transcript (cost); older reports still show theirs.
+- **Marking model is currently `claude-sonnet-5-5`** (`wrangler.jsonc` → `MARKING_MODEL`), set for the calibration comparison.
+  The teacher hasn't decided between Haiku and Sonnet yet.
+- Logins for automated checks: the "Compo Ai marker" environment has a Basic-auth network secret for
+  `compoai.maviseng.workers.dev` (user sharudin). `POST /api/login` with no body signs in.
+
+## Calibration results so far (project "test", shared with yeehui)
+| Pupil | Teacher C/L/T | Haiku 5.5 | Sonnet 5.5 (medium effort, no thinking used) |
+| --- | --- | --- | --- |
+| Alishah | 14/14/28 | 15/14/29 | 12/12/24 |
+| Genevieve | 14/12/26 | 14/14/28, then 16/14/30 on re-mark | 13/12/25 |
+- Page sorting: correct (after the "several header sheets" prompt fix). Box positions: accurate on both models.
+- Haiku ≈ US$0.008–0.015 per pupil (thinking-heavy); Sonnet ≈ $0.06–0.07 per attempt. Both sometimes return
+  malformed JSON (report too large for strict output); retries cover it. Splitting the report into two strict parts would fix it.
+- Teacher seems to credit ambitious-but-imperfect phrasing more than the models (Alishah L14 vs 12). Consider adding that to the guide.
+- Next: more teacher-marked scripts (5–10) before choosing the model; optionally Sonnet at high effort.
+
 ## Calibration (still to do: needs `ANTHROPIC_API_KEY` in the session)
 The previous session could not run it: the `ANTHROPIC_API_KEY` env var on the "Compo Ai marker" environment is only loaded
 when a session **starts**, and it wasn't present in that session's shell. Start a **new** session on that environment and check
