@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { api, ApiError, type FileKind, type Guide, type Project } from "../api";
 import { compressImage } from "../lib/compress-image";
+import { isPdf, pdfToImages } from "../lib/pdf-pages";
 
-type Page = { id: string; url: string; blob: Blob | null; error?: string };
+/** One page. url is empty while a PDF page is still being drawn; note says where it came from. */
+type Page = { id: string; url: string; blob: Blob | null; error?: string; note?: string };
 type Phase = { step: "idle" } | { step: "uploading"; done: number; total: number } | { step: "submitting" };
 
 const UPLOAD_CONCURRENCY = 3;
@@ -15,36 +17,68 @@ function usePages() {
   const pagesRef = useRef(pages);
   pagesRef.current = pages;
 
-  useEffect(() => () => pagesRef.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
+  useEffect(() => () => pagesRef.current.forEach((p) => p.url && URL.revokeObjectURL(p.url)), []);
 
-  async function add(files: FileList | null) {
+  const update = (id: string, change: (p: Page) => Page) => setPages((ps) => ps.map((p) => (p.id === id ? change(p) : p)));
+  const ready = (id: string, blob: Blob) =>
+    update(id, (p) => {
+      if (p.url) URL.revokeObjectURL(p.url);
+      return { ...p, blob, url: URL.createObjectURL(blob) };
+    });
+
+  /** Adds photos and PDFs in the order chosen. Each PDF page becomes its own page. */
+  async function add(files: FileList | File[] | null) {
     if (!files?.length) return;
-    const added: Page[] = [...files].map((f) => ({ id: crypto.randomUUID(), url: URL.createObjectURL(f), blob: null }));
-    setPages((ps) => [...ps, ...added]);
+    const list = [...files];
+    // Placeholders first, so pages keep the chosen order however long each takes to prepare.
+    const slots: Page[] = list.map((f) => ({
+      id: crypto.randomUUID(),
+      url: isPdf(f) ? "" : URL.createObjectURL(f),
+      blob: null,
+      note: isPdf(f) ? `Reading ${f.name}…` : undefined,
+    }));
+    setPages((ps) => [...ps, ...slots]);
+    const pdfJobs: (() => Promise<void>)[] = [];
     await Promise.all(
-      [...files].map(async (file, i) => {
-        const id = added[i].id;
+      list.map(async (file, i) => {
+        const slot = slots[i];
+        if (isPdf(file)) {
+          // PDFs are drawn one after another: rendering several at once can run a phone out of memory.
+          pdfJobs.push(() => addPdf(file, slot.id));
+          return;
+        }
         try {
-          const blob = await compressImage(file);
-          const url = URL.createObjectURL(blob);
-          setPages((ps) =>
-            ps.map((p) => {
-              if (p.id !== id) return p;
-              URL.revokeObjectURL(p.url);
-              return { ...p, blob, url };
-            }),
-          );
+          ready(slot.id, await compressImage(file));
         } catch (e) {
-          setPages((ps) => ps.map((p) => (p.id === id ? { ...p, error: (e as Error).message } : p)));
+          update(slot.id, (p) => ({ ...p, error: (e as Error).message }));
         }
       }),
     );
+    for (const job of pdfJobs) await job();
+  }
+
+  async function addPdf(file: File, slotId: string) {
+    let ids: string[] = [];
+    try {
+      await pdfToImages(
+        file,
+        (count) => {
+          ids = Array.from({ length: count }, () => crypto.randomUUID());
+          const pageSlots = ids.map((id, n) => ({ id, url: "", blob: null, note: `${file.name} · p${n + 1}` }));
+          setPages((ps) => ps.flatMap((p) => (p.id === slotId ? pageSlots : [p])));
+        },
+        (index, blob) => ready(ids[index], blob),
+      );
+    } catch (e) {
+      const message = (e as Error).message;
+      setPages((ps) => ps.map((p) => (p.id === slotId || (ids.includes(p.id) && !p.blob) ? { ...p, error: message } : p)));
+    }
   }
 
   function remove(id: string) {
     setPages((ps) => {
       const gone = ps.find((p) => p.id === id);
-      if (gone) URL.revokeObjectURL(gone.url);
+      if (gone?.url) URL.revokeObjectURL(gone.url);
       return ps.filter((p) => p.id !== id);
     });
   }
@@ -331,17 +365,23 @@ function PagePicker({
           onClick={() => library.current?.click()}
           className="flex-1 rounded-lg bg-white px-4 py-2.5 font-medium text-blue-900 ring-1 ring-slate-300 hover:bg-slate-50 sm:flex-none"
         >
-          🖼 Choose photos
+          🖼 Choose photos or PDFs
         </button>
         <input ref={camera} type="file" accept="image/*" capture="environment" hidden aria-label={`Take a photo of the ${label}`} onChange={(e) => onFiles(e.currentTarget)} />
-        <input ref={library} type="file" accept="image/*" multiple hidden aria-label={`Choose ${label} photos`} onChange={(e) => onFiles(e.currentTarget)} />
+        <input ref={library} type="file" accept="image/*,application/pdf,.pdf" multiple hidden aria-label={`Choose ${label} photos or PDFs`} onChange={(e) => onFiles(e.currentTarget)} />
       </div>
 
       {pages.pages.length > 0 && (
         <ol className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
           {pages.pages.map((p, i) => (
             <li key={p.id} className="relative overflow-hidden rounded-lg bg-white ring-1 ring-slate-200">
-              <img src={p.url} alt={`${label} page ${i + 1}`} className={`aspect-[3/4] w-full object-cover ${p.blob ? "" : "opacity-50"}`} />
+              {p.url ? (
+                <img src={p.url} alt={`${label} page ${i + 1}`} className={`aspect-[3/4] w-full object-cover ${p.blob ? "" : "opacity-50"}`} />
+              ) : (
+                <div className="flex aspect-[3/4] w-full items-center justify-center bg-slate-100 p-2 text-center text-xs text-slate-500">
+                  {p.note ?? "Preparing…"}
+                </div>
+              )}
               <span className="absolute left-1 top-1 rounded bg-black/70 px-1.5 text-xs font-semibold text-white">
                 {numbered ? i + 1 : `p${i + 1}`}
               </span>
