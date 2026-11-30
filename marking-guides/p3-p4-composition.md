@@ -1,6 +1,6 @@
 # p3-p4 composition marking scheme
 
-Version: 1.3.1 | Created: 29 November 2026 | Updated: 30 November 2026 (teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
+Version: 1.4 | Created: 29 November 2026 | Updated: 30 November 2026 (teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
 
 ## 1. Purpose and status
 
@@ -175,11 +175,12 @@ Give two sub-marks on the full 10-mark scale, each with its own range from the t
    relevant; do not mark the build-up down here. A story built around the topic is typically 7–8; fully focused, 9–10.
 2. **Development and interest.** How well developed and interesting the composition is, judged on the **topic itself**: what
    the character does at the key moment, why, and how they feel afterwards. If the set-up is well developed while the key
-   moment is brief, told rather than shown, or rushed, this sub-mark is typically 5–6. An unexplained jump in time or place
-   between paragraphs also lowers it.
+   moment is brief, told rather than shown, or rushed, this sub-mark goes at the **lower end of 7–8: 7** (v1.4, teacher's
+   decision). A well-developed key moment earns 8 or 9–10. An unexplained jump in time or place between paragraphs also
+   lowers it.
 
-**Content = the average of the two, rounded (halves round up).** Examples: relevance 8 and development and interest 6 give 7;
-relevance 9 and development and interest 6 give 7.5, so 8.
+**Content = the average of the two, rounded (halves round up).** Examples: relevance 8 and development and interest 7 give
+7.5, so 8; relevance 7 and 7 give 7; relevance 9 and 7 give 8.
 
 Report a thin topic part, or an unexplained jump in time or place, as a content gap; the feasible revision names the paragraph
 and what to add there. A minor unexplained detail is not penalised.
