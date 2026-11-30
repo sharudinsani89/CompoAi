@@ -245,13 +245,19 @@ export function ScriptReport() {
                   )}
                 </div>
               </Details>
-              <Details title="Transcript">
-                <ol className="space-y-1 text-sm">
-                  {report.transcript.map((t, i) => (
-                    <li key={i}><span className="mr-2 text-slate-400">{t.ref}</span>{t.text}</li>
-                  ))}
-                </ol>
-              </Details>
+              {/* Reports marked before 30 Nov 2026 include a transcript; newer ones don't. */}
+              {(() => {
+                const transcript = (report as { transcript?: { ref: string; text: string }[] }).transcript;
+                return transcript?.length ? (
+                  <Details title="Transcript">
+                    <ol className="space-y-1 text-sm">
+                      {transcript.map((t, i) => (
+                        <li key={i}><span className="mr-2 text-slate-400">{t.ref}</span>{t.text}</li>
+                      ))}
+                    </ol>
+                  </Details>
+                ) : null;
+              })()}
               <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-slate-400">AI draft{data?.marking?.model ? ` by ${data.marking.model}` : ""}. Check before sharing with pupils.</p>
                 {!viewingOld && (s.status === "done" || s.status === "failed") && (

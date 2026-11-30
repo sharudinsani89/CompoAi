@@ -57,7 +57,8 @@ Output rules:
 - Inside JSON strings, quote the pupil's words with single quotes ('like this'). If a double quote is needed, escape it as \\".
   Pupils' own speech marks become single quotes in your JSON.
 - Marks: ${marks}. Choose the band first, then the mark within the band, as the guide describes.
-- The transcript must cover every line of the pupil's final writing in order, using the guide's P/L references.
+- Do NOT write out the full annotated composition (Section 9F) or any transcript of the script: it is not part of the report.
+  Still read every line carefully and use the guide's P/L references in refs.
 - Use annotation IDs exactly as the guide defines: L+NN positive, ENN confirmed error, CNN content gap, ONN optional, UNN uncertain.
 - The photos may contain a teacher's handwritten marks (often red pen: ticks, "sp", "exp", "?", underlines, circles). These are NOT the pupil's writing. Ignore them completely: do not let them decide what counts as an error, and do not mention them.
 - Be concise in explanations; completeness of the correction log matters more than long prose.

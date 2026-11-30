@@ -39,9 +39,6 @@ export const MarkingReport = z.object({
   pupil_name: z.string().nullable(),
   summary: z.string().describe("One or two sentences for the teacher: the script's main strengths and what holds it back"),
   provisional_note: z.string().nullable().describe("Why the assessment is provisional (missing or unreadable material), or null"),
-  transcript: z
-    .array(z.object({ ref: Ref, text: z.string().describe("Pupil's final wording on this line, cancelled words excluded"), annotation_ids: z.array(z.string()) }))
-    .describe("Full annotated copy: every writing line in order, with the IDs of annotations that apply to it"),
   content: z.object({
     mark: z.number().int(),
     band: z.string(),
