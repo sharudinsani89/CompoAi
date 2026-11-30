@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { api, ApiError, type FileKind, type Guide, type Project } from "../api";
+import { CameraCapture, cameraSupported } from "../components/CameraCapture";
 import { compressImage } from "../lib/compress-image";
 import { isPdf, pdfToImages } from "../lib/pdf-pages";
 
@@ -343,6 +344,13 @@ function PagePicker({
 }) {
   const camera = useRef<HTMLInputElement>(null);
   const library = useRef<HTMLInputElement>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraNote, setCameraNote] = useState<string | null>(null);
+  const openCamera = () => {
+    setCameraNote(null);
+    if (cameraSupported()) setCameraOpen(true);
+    else camera.current?.click(); // older browsers: the phone's own camera, one photo at a time
+  };
   const onFiles = (input: HTMLInputElement) => {
     void pages.add(input.files);
     input.value = ""; // allow picking the same file again
@@ -354,10 +362,10 @@ function PagePicker({
         <button
           type="button"
           disabled={disabled}
-          onClick={() => camera.current?.click()}
+          onClick={openCamera}
           className="flex-1 rounded-lg bg-white px-4 py-2.5 font-medium text-blue-900 ring-1 ring-slate-300 hover:bg-slate-50 sm:flex-none"
         >
-          📷 Take photo
+          📷 Take photos
         </button>
         <button
           type="button"
@@ -367,9 +375,31 @@ function PagePicker({
         >
           🖼 Choose photos or PDFs
         </button>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => camera.current?.click()}
+          className="w-full text-left text-sm text-slate-600 underline-offset-2 hover:underline sm:w-auto"
+        >
+          or use the phone's camera app (one photo at a time)
+        </button>
         <input ref={camera} type="file" accept="image/*" capture="environment" hidden aria-label={`Take a photo of the ${label}`} onChange={(e) => onFiles(e.currentTarget)} />
         <input ref={library} type="file" accept="image/*,application/pdf,.pdf" multiple hidden aria-label={`Choose ${label} photos or PDFs`} onChange={(e) => onFiles(e.currentTarget)} />
       </div>
+
+      {cameraNote && <p className="mt-2 text-sm text-amber-800">{cameraNote}</p>}
+      {cameraOpen && (
+        <CameraCapture
+          label={label}
+          onPhoto={(file) => void pages.add([file])}
+          onClose={() => setCameraOpen(false)}
+          onUnavailable={(reason) => {
+            setCameraOpen(false);
+            setCameraNote(`${reason} Using the phone's camera app instead.`);
+            camera.current?.click();
+          }}
+        />
+      )}
 
       {pages.pages.length > 0 && (
         <ol className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
