@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.4 | Created: 14 October 2026 | Updated: 30 November 2026 (teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.5 | Created: 14 October 2026 | Updated: 30 November 2026 (teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -178,12 +178,19 @@ Give two sub-marks on the full 18-mark scale, each with its own band from the ta
 2. **Development and interest.** How well developed and interesting the composition is, judged on the **theme itself**: the
    dilemma at the point of decision, the reasons for the honest choice, and the feelings and consequences that follow.
    Description, scene-setting and build-up add interest, but if the set-up is well developed while the theme moment is brief,
-   told rather than shown, or rushed, this sub-mark goes at the **lower end of Band 4: 13** (v1.4, teacher's decision). A
-   well-developed theme moment earns the middle or top of Band 4 or Band 5. An unexplained jump in time or place between
-   paragraphs also lowers it.
+   told rather than shown, or rushed, this sub-mark depends on how much of the theme moment is there (teacher's decision):
+
+   | Theme moment | Development and interest |
+   | --- | --- |
+   | Well developed: the decision, reasons and feelings are shown | Middle or top of Band 4 (14–15), or Band 5 |
+   | **Thin:** brief, told rather than shown, or rushed, but with some reasons or feelings | **13**, the lower end of Band 4 (v1.4) |
+   | **Barely there:** a single sentence, with no reason given and no feelings shown | **Band 3 (9–12)**, typically 11–12 when the build-up is interesting (v1.5) |
+
+   An unexplained jump in time or place between paragraphs also lowers it.
 
 **Content = the average of the two, rounded (halves round up).** Examples: relevance 15 and development and interest 13 give
-14; relevance 14 and 13 give 13.5, so 14; relevance 13 and 13 give 13.
+14; relevance 14 and 13 give 13.5, so 14; relevance 13 and 13 give 13; a barely-there theme moment, relevance 14 and 11, gives
+12.5, so 13, and relevance 13 and 11 give 12.
 
 Report a thin theme part as a content gap, and an unexplained jump in time or place as a content gap with a bridging sentence.
 The feasible revision names the paragraph and what to add there: the character's thoughts at the moment of choice, the reason

@@ -52,7 +52,8 @@ Output rules:
 - Marks (${marks}) come from SUB-MARKS, exactly as the guide's "How the teacher marks Content" and "How the teacher marks
   Language & Organisation" sections describe (the teacher's own method; it overrides the guide's rule against separately
   scored subcategories):
-  - Content: relevance; development_and_interest (judged on the theme moment itself).
+  - Content: relevance; development_and_interest (judged on the theme moment itself, using the guide's table: well developed,
+    thin = lower end of the second-highest band, barely there = the band below).
   - Language: accuracy (the only place errors count); range (vocabulary, expressions, structures; ambitious choices are
     credited even if a few are slightly misused); organisation (sequencing, paragraphing, linking; not grammar).
   - Give each sub-mark a whole number on the component's FULL scale, in the band whose descriptor fits that aspect alone,
