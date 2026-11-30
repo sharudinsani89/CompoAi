@@ -1,7 +1,9 @@
 import type { MarkingReport } from "../../worker/src/marking/schema";
 
 export type { MarkingReport };
-export type Me = { username: string; anthropicKeyConfigured: boolean; markingConfigured: boolean };
+export type Role = "superadmin" | "user";
+export type Me = { username: string; role: Role; anthropicKeyConfigured: boolean; markingConfigured: boolean };
+export type AdminUser = { username: string; role: Role; fixed: boolean; createdAt: string; updatedAt: string; projects: number };
 export type Guide = { id: string; name: string; levels: string; totalMarks: number; version: string };
 export type Project = {
   id: string;
@@ -92,6 +94,12 @@ export const fileUrl = (submissionId: string, kind: FileKind, index: number) =>
 export const scriptPageUrl = (scriptId: string, n: number) => `/api/scripts/${encodeURIComponent(scriptId)}/pages/${n}`;
 
 export const api = {
+  users: () => request<{ users: AdminUser[]; roles: Role[] }>("/admin/users"),
+  addUser: (username: string, password: string, role: Role) =>
+    request<{ user: { username: string } }>("/admin/users", { method: "POST", body: JSON.stringify({ username, password, role }) }),
+  updateUser: (username: string, changes: { role?: Role; password?: string }) =>
+    request<{ ok: true }>(`/admin/users/${encodeURIComponent(username)}`, { method: "PATCH", body: JSON.stringify(changes) }),
+  removeUser: (username: string) => request<{ ok: true }>(`/admin/users/${encodeURIComponent(username)}`, { method: "DELETE" }),
   script: (id: string, version?: string) =>
     request<ScriptDetail>(`/scripts/${encodeURIComponent(id)}${version ? `?version=${encodeURIComponent(version)}` : ""}`),
   versions: (id: string) => request<{ versions: ReportVersion[] }>(`/scripts/${encodeURIComponent(id)}/versions`).then((r) => r.versions),

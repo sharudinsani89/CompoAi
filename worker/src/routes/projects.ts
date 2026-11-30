@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { loadUsers } from "../auth";
+import { getUser } from "../auth";
 import { getGuide } from "../marking/guides";
 import type { AppEnv } from "../types";
 
@@ -176,7 +176,7 @@ projects.post("/:id/members", async (c) => {
   if (project.role !== "owner") return c.json({ error: "Only the project's owner can share it." }, 403);
   const body = await c.req.json<{ username?: unknown }>().catch(() => ({}) as Record<string, unknown>);
   const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
-  if (!username || !loadUsers(c.env)?.has(username)) return c.json({ error: "There's no teacher with that username." }, 400);
+  if (!username || !(await getUser(c.env, username))) return c.json({ error: "There's no teacher with that username." }, 400);
   if (username === project.owner) return c.json({ error: "That's the project's owner." }, 400);
   await c.env.DB.prepare(
     "INSERT INTO project_members (project_id, username, added_by, added_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
