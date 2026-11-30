@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { api, ApiError, type Me } from "./api";
 import { Layout } from "./components/Layout";
+import { Admin } from "./pages/Admin";
 import { Login } from "./pages/Login";
 import { NewSubmission } from "./pages/NewSubmission";
 import { ProjectDetail } from "./pages/ProjectDetail";
@@ -55,6 +56,7 @@ export function App() {
               <Route path="new" element={<NewSubmission />} />
               <Route path="projects/:id" element={<ProjectDetail />} />
               <Route path="scripts/:id" element={<ScriptReport />} />
+              {state.me.role === "superadmin" && <Route path="admin" element={<Admin me={state.me} />} />}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

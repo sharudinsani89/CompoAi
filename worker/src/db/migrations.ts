@@ -117,4 +117,17 @@ export const MIGRATIONS: { id: string; statements: string[] }[] = [
       `CREATE INDEX IF NOT EXISTS idx_members_user ON project_members(username)`,
     ],
   },
+  {
+    id: "0007_users",
+    statements: [
+      // Teacher accounts. Filled once from the USERS secret, then managed on the Admin page.
+      `CREATE TABLE IF NOT EXISTS users (
+        username       TEXT PRIMARY KEY,               -- lower case
+        password_hash  TEXT NOT NULL,                  -- pbkdf2$...
+        role           TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('superadmin', 'user')),
+        created_at     TEXT NOT NULL,
+        updated_at     TEXT NOT NULL
+      )`,
+    ],
+  },
 ];

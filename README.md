@@ -23,17 +23,14 @@ Secrets such as `ANTHROPIC_API_KEY` are added in the Cloudflare dashboard under 
 
 ## Teacher accounts
 
-Logins come from two Worker secrets:
+Accounts are managed by a **superadmin** on the in-app **Admin** page: add teachers, change their role (`superadmin` or `user`), reset passwords, and remove accounts. Removing an account signs that teacher out immediately; their projects stay. Sessions otherwise last 30 days.
 
-| Secret | Contents |
-|---|---|
-| `USERS` | JSON `{"username": "pbkdf2$…"}`. Passwords are stored only as salted PBKDF2 hashes |
-| `SESSION_SECRET` | A random string that signs login cookies. Changing it logs everyone out |
+Accounts are stored in the D1 `users` table (passwords only as salted PBKDF2 hashes). Settings:
 
-To create or change accounts:
+| Setting | Where | Contents |
+|---|---|---|
+| `SESSION_SECRET` | Worker secret | A random string that signs login cookies. Changing it logs everyone out |
+| `SUPERADMINS` | `wrangler.jsonc` vars | Usernames that are always superadmin and can't be demoted or removed (currently `sharudin`) |
+| `USERS` | Worker secret | Only used once: when the `users` table is empty, its accounts are imported. JSON `{"username": "pbkdf2$…"}` |
 
-1. Write a file with one `username,password` per line. Usernames may use letters, numbers, `.`, `_` and `-`, and aren't case-sensitive.
-2. Run `npm run make-users -- users.csv`. It prints the `USERS` value and a fresh `SESSION_SECRET`.
-3. In the Cloudflare dashboard, go to **compoai → Settings → Variables and Secrets** and set both as **Secret**. Then delete `users.csv`.
-
-Removing a user from `USERS` signs them out immediately. Sessions otherwise last 30 days.
+First-time setup (or recovery if every account is lost): write one `username,password` per line in a file, run `npm run make-users -- users.csv`, set the printed `USERS` and `SESSION_SECRET` as **Secrets** in the Cloudflare dashboard (**compoai → Settings → Variables and Secrets**), then delete `users.csv`.

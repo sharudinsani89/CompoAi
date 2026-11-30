@@ -3,7 +3,7 @@ import {
   checkCredentials,
   clearSessionCookie,
   createSessionToken,
-  loadUsers,
+  ensureUsers,
   requireAuth,
   setSessionCookie,
 } from "./auth";
@@ -12,6 +12,7 @@ import { GUIDES } from "./marking/guides";
 import { configFromEnv, runMarkingTick, sdkBatchClient } from "./marking/pipeline";
 import { verifyFileToken } from "./marking/signed-url";
 import { projects } from "./routes/projects";
+import { admin } from "./routes/admin";
 import { scripts } from "./routes/scripts";
 import { submissions } from "./routes/submissions";
 import type { AppEnv, Env } from "./types";
@@ -35,9 +36,10 @@ function basicCredentials(header: string | undefined): { username: string; passw
 app.get("/health", (c) => c.json({ ok: true, service: "compoai" }));
 
 app.post("/login", async (c) => {
-  if (!loadUsers(c.env) || !c.env.SESSION_SECRET) {
-    return c.json({ error: "Login is not set up yet. Add the USERS and SESSION_SECRET secrets." }, 503);
-  }
+  const notSetUp = () => c.json({ error: "Login is not set up yet. Add the USERS and SESSION_SECRET secrets." }, 503);
+  if (!c.env.SESSION_SECRET || !c.env.DB) return notSetUp();
+  await ensureUsers(c.env);
+  if (!(await c.env.DB.prepare("SELECT 1 FROM users LIMIT 1").first())) return notSetUp();
   const body = await c.req.json<{ username?: unknown; password?: unknown }>().catch(() => ({}) as Record<string, unknown>);
   // Scripts and automated tests may sign in with an HTTP Basic header instead of a JSON body.
   const { username, password } = typeof body.username === "string" ? body : (basicCredentials(c.req.header("authorization")) ?? body);
@@ -76,6 +78,7 @@ app.use("/*", async (c, next) => {
 app.get("/me", (c) =>
   c.json({
     username: c.var.username,
+    role: c.var.role,
     anthropicKeyConfigured: Boolean(c.env.ANTHROPIC_API_KEY),
     markingConfigured: Boolean(configFromEnv(c.env)),
   }),
@@ -87,6 +90,7 @@ app.get("/guides", (c) =>
 app.route("/projects", projects);
 app.route("/submissions", submissions);
 app.route("/scripts", scripts);
+app.route("/admin", admin);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));
 

@@ -8,7 +8,7 @@ export const SECRET = "test-secret";
 
 export async function testEnv(): Promise<Partial<Env>> {
   const h = await hashPassword("pw");
-  return { USERS: JSON.stringify({ alice: h, bob: h }), SESSION_SECRET: SECRET, DB: fakeD1(), FILES: fakeR2() };
+  return { USERS: JSON.stringify({ alice: h, bob: h }), SUPERADMINS: "alice", SESSION_SECRET: SECRET, DB: fakeD1(), FILES: fakeR2() };
 }
 
 export async function as(user: string, init: RequestInit = {}): Promise<RequestInit> {

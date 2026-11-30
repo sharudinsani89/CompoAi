@@ -21,6 +21,8 @@
   // Message Batches and collects finished ones (free plan: no Queues needed).
   "triggers": { "crons": ["* * * * *"] },
   "vars": {
+    // Always superadmin (can't be demoted or removed on the Admin page).
+    "SUPERADMINS": "sharudin",
     "PUBLIC_URL": "https://compoai.maviseng.workers.dev",
     // Haiku 5.5 marked 1-4 marks above the teacher and varied between runs; comparing Sonnet 5.5 (calibration, 29 Nov 2026).
     "MARKING_MODEL": "claude-sonnet-5-5",
