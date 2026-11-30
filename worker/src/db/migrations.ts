@@ -130,4 +130,11 @@ export const MIGRATIONS: { id: string; statements: string[] }[] = [
       )`,
     ],
   },
+  {
+    id: "0008_comments",
+    statements: [
+      // The current report's comments, as JSON { content: Comment, language: Comment }, for the Students' comments sheet.
+      `ALTER TABLE reports ADD COLUMN comments TEXT`,
+    ],
+  },
 ];

@@ -72,8 +72,8 @@ const report = (name: string, content: number, language: number): MarkingReport 
   pupil_name: name,
   summary: "A complete story held back by tense slips.",
   provisional_note: null,
-  content: { mark: content, band: "B3", reason: "r", student_comment: "Good plot.", theme_and_requirements: "t", picture_use: "wallet", strengths: [], gaps: [] },
-  language: { mark: language, band: "B3", reason: "r", student_comment: "Watch tenses." },
+  content: { mark: content, band: "B3", reason: "r", comment: { good: ["Clear plot."], improve: ["The ending is rushed."], suggestions: ["In the last paragraph, add how Ann felt."] }, theme_and_requirements: "t", picture_use: "wallet", strengths: [], gaps: [] },
+  language: { mark: language, band: "B3", reason: "r", comment: { good: ["Vivid verbs."], improve: ["Tense slips."], suggestions: ["Check every verb is in the past tense."] } },
   positives: [],
   corrections: [
     {
@@ -90,7 +90,6 @@ const report = (name: string, content: number, language: number): MarkingReport 
   ],
   optional_refinements: [],
   uncertain_readings: [],
-  feedback: { does_well: "Clear plot.", priorities: ["Check tenses."], suggested_wording: null },
 });
 
 let env: Partial<Env>;
@@ -484,5 +483,29 @@ describe("restoring a saved report", () => {
       ["claude-haiku-5-5", 15, false],
     ]);
     expect((await detail(projectId)).submissions[0].scripts[0].total).toBe(24);
+  });
+});
+
+describe("students' comments sheet", () => {
+  it("lists every marked pupil's current comments without marks", async () => {
+    const { projectId } = await submitUpload(2);
+    await tick();
+    fake.finish(fake.pending()[0][0], {
+      pupils: [
+        { name: "Ann", class: "5A", pages: [1], confidence: "high", evidence: "" },
+        { name: "Ben", class: "5A", pages: [2], confidence: "high", evidence: "" },
+      ],
+      unassigned_pages: [],
+      notes: "",
+    });
+    await tick();
+    fake.finish(fake.pending()[0][0], report("Ann", 10, 10)); // only Ann is marked so far
+    await tick();
+    const res = await call("GET", `/projects/${projectId}/comments`);
+    const body = (await res.json()) as { pupils: { name: string; comments: { content: { good: string[] }; language: { suggestions: string[] } } }[] };
+    expect(body.pupils).toHaveLength(1);
+    expect(body.pupils[0]).toMatchObject({ name: expect.any(String), comments: { content: { good: ["Clear plot."] }, language: { suggestions: ["Check every verb is in the past tense."] } } });
+    expect(JSON.stringify(body)).not.toMatch(/"mark"|"total"/);
+    expect((await call("GET", `/projects/${projectId}/comments`, undefined, "bob")).status).toBe(404);
   });
 });

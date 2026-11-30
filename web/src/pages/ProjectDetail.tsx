@@ -72,12 +72,20 @@ export function ProjectDetail() {
 
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-2xl font-semibold">Results</h1>
+        <div className="flex flex-wrap gap-2">
+        <Link
+          to={`/projects/${id}/comments`}
+          className="rounded-lg bg-white px-4 py-2.5 font-semibold text-blue-900 shadow-sm ring-1 ring-slate-300 hover:bg-slate-50"
+        >
+          Students' comments
+        </Link>
         <Link
           to={`/new?project=${id}`}
           className="rounded-lg bg-blue-900 px-4 py-2.5 font-semibold text-white shadow-sm hover:bg-blue-800"
         >
           + Add scripts
         </Link>
+        </div>
       </div>
 
       <label className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200">

@@ -8,6 +8,7 @@ import { NewSubmission } from "./pages/NewSubmission";
 import { ProjectDetail } from "./pages/ProjectDetail";
 import { Projects } from "./pages/Projects";
 import { ScriptReport } from "./pages/ScriptReport";
+import { StudentComments } from "./pages/StudentComments";
 
 type State = { status: "loading" } | { status: "signedOut" } | { status: "signedIn"; me: Me } | { status: "error" };
 
@@ -56,6 +57,7 @@ export function App() {
               <Route path="new" element={<NewSubmission />} />
               <Route path="projects/:id" element={<ProjectDetail />} />
               <Route path="scripts/:id" element={<ScriptReport />} />
+              <Route path="projects/:id/comments" element={<StudentComments />} />
               {state.me.role === "superadmin" && <Route path="admin" element={<Admin me={state.me} />} />}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

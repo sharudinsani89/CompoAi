@@ -13,7 +13,7 @@ import { ensureSchema } from "../db/schema";
 import type { Env } from "../types";
 import { getGuide, type Guide } from "./guides";
 import { buildMarkRequest, buildSplitRequest } from "./prompts";
-import { MarkingReport, SplitResult } from "./schema";
+import { MarkingReport, SplitResult, type Comment } from "./schema";
 import { storedImageSize } from "./image-size";
 import { signedFileUrl } from "./signed-url";
 
@@ -449,14 +449,17 @@ async function applyMark(env: Env, cfg: MarkingConfig, script: ScriptRow, r: Bat
     content: { mark: report.content.mark, outOf: c.marks, band: report.content.band },
     language: { mark: report.language.mark, outOf: l.marks, band: report.language.band },
   };
-  const feedback = [report.feedback.does_well, ...report.feedback.priorities.map((p, i) => `${i + 1}. ${p}`)].join("\n\n");
+  const comments = { content: report.content.comment, language: report.language.comment };
+  const asText = (title: string, c: Comment) =>
+    [`${title}`, ...c.good.map((g) => `+ ${g}`), ...c.improve.map((i) => `- ${i}`), ...c.suggestions.map((s) => `> ${s}`)].join("\n");
+  const feedback = [asText("Content", comments.content), asText("Language", comments.language)].join("\n\n");
   await db.batch([
     db
       .prepare(
-        `INSERT INTO reports (id, script_id, project_id, owner, student_label, scores, total, feedback_md, summary, file_key, model, rubric_version, created_at, updated_at)
-         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        `INSERT INTO reports (id, script_id, project_id, owner, student_label, scores, total, feedback_md, comments, summary, file_key, model, rubric_version, created_at, updated_at)
+         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
          WHERE EXISTS (SELECT 1 FROM scripts WHERE id = ? AND status = 'marking' AND batch_id = ?)
-         ON CONFLICT (script_id) DO UPDATE SET scores = excluded.scores, total = excluded.total, feedback_md = excluded.feedback_md,
+         ON CONFLICT (script_id) DO UPDATE SET scores = excluded.scores, total = excluded.total, feedback_md = excluded.feedback_md, comments = excluded.comments,
            summary = excluded.summary, approved_at = NULL,
            file_key = excluded.file_key, model = excluded.model, rubric_version = excluded.rubric_version,
            edited_by_teacher = 0, updated_at = excluded.updated_at`,
@@ -470,6 +473,7 @@ async function applyMark(env: Env, cfg: MarkingConfig, script: ScriptRow, r: Bat
         JSON.stringify(scores),
         report.content.mark + report.language.mark,
         feedback,
+        JSON.stringify(comments),
         report.summary,
         fileKey,
         cfg.model,

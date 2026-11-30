@@ -205,3 +205,33 @@ projects.post("/", async (c) => {
   if (!result.ok) return c.json({ error: result.error, id: result.id }, result.status);
   return c.json({ project: result.project }, 201);
 });
+
+type CommentRow = { id: string; student_label: string; class_label: string | null; comments: string | null; file_key: string | null };
+
+/**
+ * Every marked pupil's current comments (no marks), for the printable Students' comments sheet.
+ * Reports from before comments were stored in D1 are read from their file and shown as plain text.
+ */
+projects.get("/:id/comments", async (c) => {
+  const project = await getAccessibleProject(c.env.DB, c.var.username, c.req.param("id"));
+  if (!project) return c.json({ error: "Project not found" }, 404);
+  const { results } = await c.env.DB.prepare(
+    `SELECT s.id, s.student_label, s.class_label, r.comments, r.file_key
+     FROM scripts s JOIN reports r ON r.script_id = s.id
+     WHERE s.project_id = ? AND s.status = 'done' ORDER BY s.created_at`,
+  )
+    .bind(project.id)
+    .all<CommentRow>();
+  const pupils = await Promise.all(
+    results.map(async (r) => {
+      let comments: unknown = r.comments ? JSON.parse(r.comments) : null;
+      if (!comments && r.file_key) {
+        const obj = await c.env.FILES.get(r.file_key);
+        const old = obj ? ((await obj.json()) as { report?: { content?: { student_comment?: string }; language?: { student_comment?: string } } }) : null;
+        comments = { content: { text: old?.report?.content?.student_comment ?? "" }, language: { text: old?.report?.language?.student_comment ?? "" } };
+      }
+      return { scriptId: r.id, name: r.student_label, classLabel: r.class_label, comments };
+    }),
+  );
+  return c.json({ project, pupils });
+});

@@ -3,8 +3,8 @@ import type { Me } from "../api";
 
 export function Layout({ me, onLogout }: { me: Me; onLogout: () => void }) {
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div className="min-h-dvh bg-slate-50 text-slate-900 print:bg-white">
+      <header className="sticky top-0 z-10 print:hidden border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <Link to="/" className="text-xl font-bold text-blue-900">CompoAI</Link>
           <div className="flex items-center gap-3 text-sm">
@@ -23,7 +23,7 @@ export function Layout({ me, onLogout }: { me: Me; onLogout: () => void }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8 print:max-w-none print:p-0">
         <Outlet />
       </main>
     </div>

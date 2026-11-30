@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, scriptPageUrl, type ReportVersion, type ScriptDetail } from "../api";
 import { Avatar, Chip } from "../components/StudentBits";
+import { CommentBody } from "../components/CommentBody";
+import { commentsOf, type CommentView } from "../lib/comments";
 import { canvasesToPdf, coordinateUnit, loadImage, renderScript, type Scores } from "../lib/annotate";
 
 /** One pupil's marked composition: score card, approval, annotated pages and full comments. */
@@ -187,13 +189,13 @@ export function ScriptReport() {
                 {s.approvedAt ? "✓ Approved · tap to undo" : "Approve"}
               </button>}
 
-              <Comments title={`Content (${scores.content.mark}/${scores.content.outOf})`} body={report.content.student_comment} />
-              <Comments title={`Language (${scores.language.mark}/${scores.language.outOf})`} body={report.language.student_comment} />
-              {report.feedback.priorities.length > 0 && (
+              <Comments title={`Content (${scores.content.mark}/${scores.content.outOf})`} comment={commentsOf(report).content} />
+              <Comments title={`Language (${scores.language.mark}/${scores.language.outOf})`} comment={commentsOf(report).language} />
+              {commentsOf(report).nextSteps.length > 0 && (
                 <section className="mt-6">
                   <h2 className="text-lg font-semibold">Next steps</h2>
                   <ol className="mt-2 list-decimal space-y-1 pl-6">
-                    {report.feedback.priorities.map((p, i) => <li key={i}>{p}</li>)}
+                    {commentsOf(report).nextSteps.map((p, i) => <li key={i}>{p}</li>)}
                   </ol>
                 </section>
               )}
@@ -297,11 +299,11 @@ function Bar({ label, mark, outOf, band }: { label: string; mark: number; outOf:
   );
 }
 
-function Comments({ title, body }: { title: string; body: string }) {
+function Comments({ title, comment }: { title: string; comment: CommentView }) {
   return (
     <section className="mt-6">
       <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="mt-1 leading-relaxed text-slate-800">{body}</p>
+      <CommentBody comment={comment} />
     </section>
   );
 }
