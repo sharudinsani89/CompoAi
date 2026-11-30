@@ -72,7 +72,6 @@ const report = (name: string, content: number, language: number): MarkingReport 
   pupil_name: name,
   summary: "A complete story held back by tense slips.",
   provisional_note: null,
-  transcript: [{ ref: "P1 L1", text: "Once upon a time", annotation_ids: [] }],
   content: { mark: content, band: "B3", reason: "r", student_comment: "Good plot.", theme_and_requirements: "t", picture_use: "wallet", strengths: [], gaps: [] },
   language: { mark: language, band: "B3", reason: "r", student_comment: "Watch tenses." },
   positives: [],

@@ -169,8 +169,6 @@ function renderMarkdown(r: MarkingReport, components: { name: string; marks: num
     ...r.corrections.map((c) => `| ${c.id} | ${c.refs.join(", ")} | ${c.original} | ${c.correction} | ${c.category} | ${c.severity} |`),
     `\n## Uncertain readings`,
     ...r.uncertain_readings.map((u) => `- ${u.id} ${u.ref}: ${u.possible_readings.join(" / ")}`),
-    `\n## Annotated transcript`,
-    ...r.transcript.map((t) => `- **${t.ref}** ${t.text}${t.annotation_ids.length ? `  _[${t.annotation_ids.join(", ")}]_` : ""}`),
     `\n## Feedback\n${r.feedback.does_well}\n`,
     ...r.feedback.priorities.map((p, i) => `${i + 1}. ${p}`),
   ];
