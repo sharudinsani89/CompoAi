@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "compoai",
+  "name": "marking",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
@@ -23,7 +23,7 @@
   "vars": {
     // Always superadmin (can't be demoted or removed on the Admin page).
     "SUPERADMINS": "sharudin",
-    "PUBLIC_URL": "https://compoai.maviseng.workers.dev",
+    "PUBLIC_URL": "https://marking.maviseng.workers.dev",
     // Haiku 5.5 marked 1-4 marks above the teacher and varied between runs; comparing Sonnet 5.5 (calibration, 29 Nov 2026).
     "MARKING_MODEL": "claude-sonnet-5-5",
     "MARKING_EFFORT": "medium"

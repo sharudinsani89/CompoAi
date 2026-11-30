@@ -232,7 +232,7 @@ compoai/
 
 | Topic | Decision |
 |---|---|
-| Hosting | Cloudflare Workers at `compoai.maviseng.workers.dev`, deployed from `main` with Cloudflare's Git integration |
+| Hosting | Cloudflare Workers at `marking.maviseng.workers.dev`, deployed from `main` with Cloudflare's Git integration |
 | Login | Username + password. Teacher list in the `USERS` secret (hashed) |
 | Photo storage | **R2**. Photos are kept, because photo underlining and on-image corrections are planned later |
 | Marking guides | Three: **P3/P4 composition** (20 marks), **P5/P6 continuous writing** (36 marks), **situational writing** (rubric to come). See `marking-guides/` |
