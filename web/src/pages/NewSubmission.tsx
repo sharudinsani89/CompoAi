@@ -1,3 +1,4 @@
+import { Camera, FileImage } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { api, ApiError, type FileKind, type Guide, type Project } from "../api";
@@ -203,8 +204,8 @@ export function NewSubmission() {
 
   return (
     <div className="pb-28">
-      <Link to="/" className="text-sm font-medium text-blue-900 hover:underline">← Projects</Link>
-      <h1 className="mt-2 text-2xl font-semibold">New marking</h1>
+      <Link to="/" className="text-sm font-medium text-slate-500 hover:text-brand-800">← Projects</Link>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">New marking</h1>
 
       <Section n={1} title="Project">
         {projects && projects.length > 0 && (
@@ -245,7 +246,7 @@ export function NewSubmission() {
             maxLength={120}
             disabled={busy}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
           />
         )}
       </Section>
@@ -266,7 +267,7 @@ export function NewSubmission() {
                 disabled={busy}
                 onClick={() => setGuideId(g.id)}
                 className={`rounded-xl bg-white px-4 py-3 text-left ring-1 transition ${
-                  guideId === g.id ? "ring-2 ring-blue-800" : "ring-slate-200 hover:ring-blue-300"
+                  guideId === g.id ? "ring-2 ring-brand-800" : "ring-slate-200 hover:ring-brand-300"
                 }`}
               >
                 <span className="block font-semibold">{g.name}</span>
@@ -295,7 +296,7 @@ export function NewSubmission() {
           {phase.step === "uploading" && (
             <div className="mb-2" aria-live="polite">
               <div className="h-2 overflow-hidden rounded-full bg-slate-200">
-                <div className="h-full bg-blue-800 transition-all" style={{ width: `${(phase.done / phase.total) * 100}%` }} />
+                <div className="h-full bg-brand-800 transition-all" style={{ width: `${(phase.done / phase.total) * 100}%` }} />
               </div>
               <p className="mt-1 text-sm text-slate-600">Uploading {phase.done} of {phase.total} pages… keep this page open.</p>
             </div>
@@ -304,7 +305,7 @@ export function NewSubmission() {
             type="button"
             onClick={submit}
             disabled={busy}
-            className="w-full rounded-lg bg-blue-900 px-4 py-3 font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+            className="btn btn-primary w-full py-3 text-base"
           >
             {phase.step === "submitting"
               ? "Finishing…"
@@ -322,7 +323,7 @@ function Section({ n, title, hint, children }: { n: number; title: string; hint?
   return (
     <section className="mt-6">
       <h2 className="text-lg font-semibold">
-        <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-900 text-sm text-white">{n}</span>
+        <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-900 text-sm text-white">{n}</span>
         {title}
       </h2>
       {hint && <p className="mt-1 text-sm text-slate-600">{hint}</p>}
@@ -363,17 +364,19 @@ function PagePicker({
           type="button"
           disabled={disabled}
           onClick={openCamera}
-          className="flex-1 rounded-lg bg-white px-4 py-2.5 font-medium text-blue-900 ring-1 ring-slate-300 hover:bg-slate-50 sm:flex-none"
+          className="btn btn-secondary flex-1 sm:flex-none"
         >
-          📷 Take photos
+          <Camera className="h-4 w-4" aria-hidden />
+          Take photos
         </button>
         <button
           type="button"
           disabled={disabled}
           onClick={() => library.current?.click()}
-          className="flex-1 rounded-lg bg-white px-4 py-2.5 font-medium text-blue-900 ring-1 ring-slate-300 hover:bg-slate-50 sm:flex-none"
+          className="btn btn-secondary flex-1 sm:flex-none"
         >
-          🖼 Choose photos or PDFs
+          <FileImage className="h-4 w-4" aria-hidden />
+          Choose photos or PDFs
         </button>
         <button
           type="button"

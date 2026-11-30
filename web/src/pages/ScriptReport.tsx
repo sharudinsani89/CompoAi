@@ -1,3 +1,4 @@
+import { Check, ChevronRight, Printer } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, scriptPageUrl, type ReportVersion, type ScriptDetail } from "../api";
@@ -113,7 +114,7 @@ export function ScriptReport() {
 
   return (
     <>
-      <Link to={s ? `/projects/${s.projectId}` : "/"} className="text-sm font-medium text-blue-900 hover:underline">← Results</Link>
+      <Link to={s ? `/projects/${s.projectId}` : "/"} className="text-sm font-medium text-slate-500 hover:text-brand-800">← Results</Link>
       {error && <p role="alert" className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-red-800">{error}</p>}
       {!data && !error && <p className="mt-8 text-slate-500">Loading…</p>}
 
@@ -122,7 +123,7 @@ export function ScriptReport() {
           <header className="mt-4 flex items-start gap-4">
             <Avatar name={s.name} tone={s.approvedAt ? "emerald" : "amber"} size="lg" />
             <div className="min-w-0">
-              <h1 className="text-3xl font-bold">{s.name}</h1>
+              <h1 className="text-3xl font-semibold tracking-tight">{s.name}</h1>
               <p className="mt-1 text-slate-600">
                 {s.guide?.name ?? "Composition"} · {s.projectTitle}
                 {s.classLabel && !s.projectTitle.includes(s.classLabel) && ` · ${s.classLabel}`}
@@ -160,14 +161,14 @@ export function ScriptReport() {
                           setError((e as Error).message);
                         }
                       }}
-                      className="rounded-lg px-2.5 py-1 font-medium text-red-800 ring-1 ring-red-200 hover:bg-red-50"
+                      className="btn btn-danger btn-sm"
                     >
                       Delete this version
                     </button>
                   )}
                 </div>
               )}
-              <section className="mt-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+              <section className="card mt-6 p-5 sm:p-6">
                 <div className="flex items-baseline justify-between">
                   <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Score</h2>
                   <p className="text-5xl font-bold tabular-nums">
@@ -186,24 +187,22 @@ export function ScriptReport() {
               <button
                 onClick={downloadPdf}
                 disabled={!pages || pdfBusy}
-                className="mt-4 flex w-full items-center justify-between rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200 hover:ring-blue-300 disabled:opacity-60"
+                className="card card-hover group mt-4 flex w-full items-center justify-between p-4 text-left hover:ring-brand-300 disabled:opacity-60"
               >
                 <span className="flex items-center gap-3 text-lg font-semibold">
-                  <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-50 text-red-700">⎙</span>
+                  <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><Printer className="h-5 w-5" /></span>
                   {pdfBusy ? "Preparing PDF…" : pages ? "Print: Annotated Script (PDF)" : "Drawing annotated pages…"}
                 </span>
-                <span aria-hidden className="text-slate-400">›</span>
+                <ChevronRight aria-hidden className="h-5 w-5 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-700" />
               </button>
               {pageError && <p className="mt-2 text-sm text-red-800">{pageError}</p>}
 
               {!viewingOld && <button
                 onClick={toggleApprove}
                 disabled={saving}
-                className={`mt-4 w-full rounded-2xl px-4 py-4 text-xl font-semibold shadow-sm disabled:opacity-60 ${
-                  s.approvedAt ? "bg-white text-emerald-800 ring-1 ring-emerald-300" : "bg-emerald-500 text-white hover:bg-emerald-600"
-                }`}
+                className={`btn mt-4 w-full rounded-2xl py-4 text-lg ${s.approvedAt ? "bg-white text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-50" : "btn-success"}`}
               >
-                {s.approvedAt ? "✓ Approved · tap to undo" : "Approve"}
+                {s.approvedAt ? <><Check className="h-5 w-5" aria-hidden />Approved · tap to undo</> : <><Check className="h-5 w-5" aria-hidden />Approve</>}
               </button>}
 
               <Comments title={`Content (${scores.content.mark}/${scores.content.outOf})`} comment={commentsOf(report).content} />
@@ -284,13 +283,13 @@ export function ScriptReport() {
                   <button
                     onClick={remark}
                     disabled={saving}
-                    className="rounded-lg px-3 py-1.5 text-sm font-medium text-blue-900 ring-1 ring-slate-300 hover:bg-slate-100 disabled:opacity-60"
+                    className="btn btn-secondary btn-sm"
                   >
                     Re-mark
                   </button>
                 )}
                 {!viewingOld && s.role === "owner" && s.status !== "marking" && (
-                  <button onClick={remove} className="rounded-lg px-3 py-1.5 text-sm font-medium text-red-800 ring-1 ring-red-200 hover:bg-red-50">
+                  <button onClick={remove} className="btn btn-danger btn-sm">
                     Delete
                   </button>
                 )}
@@ -311,7 +310,7 @@ function Bar({ label, mark, outOf, band }: { label: string; mark: number; outOf:
         <span className="tabular-nums text-slate-600">{mark}/{outOf}</span>
       </div>
       <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
-        <div className="h-full rounded-full bg-blue-800" style={{ width: `${Math.max(0, Math.min(100, (mark / outOf) * 100))}%` }} />
+        <div className="h-full rounded-full bg-brand-800" style={{ width: `${Math.max(0, Math.min(100, (mark / outOf) * 100))}%` }} />
       </div>
     </div>
   );
@@ -328,7 +327,7 @@ function Comments({ title, comment }: { title: string; comment: CommentView }) {
 
 function Details({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="mt-4 rounded-xl bg-white p-4 ring-1 ring-slate-200">
+    <details className="card mt-4 p-4">
       <summary className="cursor-pointer font-semibold">{title}</summary>
       <div className="mt-3 overflow-x-auto">{children}</div>
     </details>
@@ -376,12 +375,12 @@ function VersionPicker({
               key={v.version}
               onClick={() => onSelect(v.current ? null : v.version)}
               aria-pressed={active}
-              className={`rounded-xl px-3 py-2 text-left text-sm ring-1 ${active ? "bg-blue-900 text-white ring-blue-900" : "bg-white ring-slate-300 hover:ring-blue-300"}`}
+              className={`rounded-xl px-3 py-2 text-left text-sm ring-1 ${active ? "bg-brand-900 text-white ring-brand-900" : "bg-white ring-slate-300 hover:ring-brand-300"}`}
             >
               <span className="block font-semibold">
                 {modelName(v.model)} · {v.content + v.language}/{total}
               </span>
-              <span className={`block text-xs ${active ? "text-blue-100" : "text-slate-500"}`}>
+              <span className={`block text-xs ${active ? "text-brand-100" : "text-slate-500"}`}>
                 C {v.content} · L {v.language} · {v.markedAt ? versionTime.format(new Date(v.markedAt)) : "earlier"}
                 {v.current ? " · current" : ""}
               </span>

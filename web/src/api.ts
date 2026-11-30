@@ -40,6 +40,8 @@ export type Script = {
   total: number | null;
   summary: string | null;
   approved: boolean;
+  /** When the current report was marked (null until marked). */
+  gradedAt: string | null;
 };
 export type ReportVersion = { version: string; model: string; markedAt: string; content: number; language: number; current: boolean };
 export type ScriptDetail = {
@@ -81,7 +83,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       credentials: "same-origin",
     });
   } catch {
-    throw new ApiError(0, "Can't reach CompoAI. Check your internet connection.");
+    throw new ApiError(0, "Can't reach MarkingPod. Check your internet connection.");
   }
   const data = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (res.status === 401 && path !== "/login") window.dispatchEvent(new Event("compoai:signed-out"));

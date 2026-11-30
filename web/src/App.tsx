@@ -42,8 +42,8 @@ export function App() {
     case "error":
       return (
         <p className="p-8 text-slate-700">
-          Can't reach CompoAI. Check your connection and{" "}
-          <button className="text-blue-900 underline" onClick={refresh}>try again</button>.
+          Can't reach MarkingPod. Check your connection and{" "}
+          <button className="text-brand-900 underline" onClick={refresh}>try again</button>.
         </p>
       );
     case "signedOut":

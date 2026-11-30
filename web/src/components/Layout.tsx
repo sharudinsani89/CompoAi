@@ -1,29 +1,65 @@
-import { Link, Outlet } from "react-router";
+import { FolderOpen, LogOut, Plus, ShieldCheck } from "lucide-react";
+import { Link, NavLink, Outlet } from "react-router";
 import type { Me } from "../api";
+import { LogoMark, Wordmark } from "./Brand";
+
+const navClass = ({ isActive }: { isActive: boolean }) =>
+  `inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+    isActive ? "bg-brand-50 text-brand-900" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+  }`;
 
 export function Layout({ me, onLogout }: { me: Me; onLogout: () => void }) {
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-900 print:bg-white">
-      <header className="sticky top-0 z-10 print:hidden border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <Link to="/" className="text-xl font-bold text-blue-900">CompoAI</Link>
-          <div className="flex items-center gap-3 text-sm">
+    <div className="min-h-dvh print:bg-white">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:shadow">
+        Skip to content
+      </a>
+      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/85 backdrop-blur-md print:hidden">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+          <Link to="/" className="flex items-center gap-2.5 rounded-lg pr-2" aria-label="MarkingPod home">
+            <LogoMark />
+            <Wordmark className="text-lg" />
+          </Link>
+          <nav className="ml-2 hidden items-center gap-1 sm:flex" aria-label="Main">
+            <NavLink to="/" end className={navClass}>
+              <FolderOpen className="h-4 w-4" aria-hidden />
+              Projects
+            </NavLink>
             {me.role === "superadmin" && (
-              <Link to="/admin" className="rounded-lg px-3 py-1.5 font-medium text-blue-900 hover:bg-slate-100">
+              <NavLink to="/admin" className={navClass}>
+                <ShieldCheck className="h-4 w-4" aria-hidden />
                 Admin
-              </Link>
+              </NavLink>
             )}
-            <span className="hidden text-slate-600 sm:inline">{me.username}</span>
-            <button
-              onClick={onLogout}
-              className="rounded-lg px-3 py-1.5 font-medium text-blue-900 ring-1 ring-slate-300 hover:bg-slate-100"
-            >
-              Log out
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            <Link to="/new" className="btn btn-primary btn-sm hidden sm:inline-flex">
+              <Plus className="h-4 w-4" aria-hidden />
+              New marking
+            </Link>
+            <Link to="/new" className="btn btn-primary btn-sm sm:hidden" aria-label="New marking">
+              <Plus className="h-4 w-4" aria-hidden />
+              New
+            </Link>
+            {me.role === "superadmin" && (
+              <NavLink to="/admin" className={(s) => `${navClass(s)} sm:hidden`} aria-label="Admin">
+                <ShieldCheck className="h-4 w-4" aria-hidden />
+              </NavLink>
+            )}
+            <span className="hidden items-center gap-2 rounded-full bg-slate-100 py-1 pl-1 pr-3 text-sm text-slate-700 md:inline-flex">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-900 text-xs font-semibold text-white" aria-hidden>
+                {me.username[0]?.toUpperCase()}
+              </span>
+              {me.username}
+            </span>
+            <button onClick={onLogout} className="btn btn-ghost btn-sm" aria-label="Log out">
+              <LogOut className="h-4 w-4" aria-hidden />
+              <span className="hidden sm:inline">Log out</span>
             </button>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8 print:max-w-none print:p-0">
+      <main id="main" className="mx-auto max-w-6xl px-4 py-6 sm:py-10 print:max-w-none print:p-0">
         <Outlet />
       </main>
     </div>

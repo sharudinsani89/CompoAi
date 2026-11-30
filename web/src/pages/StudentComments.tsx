@@ -1,3 +1,4 @@
+import { Printer } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api, type Project } from "../api";
@@ -29,10 +30,10 @@ export function StudentComments() {
   return (
     <>
       <div className="print:hidden">
-        <Link to={`/projects/${id}`} className="text-sm font-medium text-blue-900 hover:underline">← Results</Link>
+        <Link to={`/projects/${id}`} className="text-sm font-medium text-slate-500 hover:text-brand-800">← Results</Link>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold">Students' comments</h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Students' comments</h1>
             {data && <p className="mt-1 text-slate-600">{data.project.title} · {pupils.length} marked pupil{pupils.length === 1 ? "" : "s"}</p>}
           </div>
           <div className="flex items-center gap-2">
@@ -40,8 +41,9 @@ export function StudentComments() {
               <option value="upload">Upload order</option>
               <option value="name">Name A–Z</option>
             </select>
-            <button onClick={() => window.print()} disabled={!pupils.length} className="rounded-lg bg-blue-900 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60">
-              Print
+            <button onClick={() => window.print()} disabled={!pupils.length} className="btn btn-primary">
+              <Printer className="h-4 w-4" aria-hidden />
+            Print
             </button>
           </div>
         </div>
