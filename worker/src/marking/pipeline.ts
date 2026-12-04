@@ -90,10 +90,11 @@ type ScriptRow = {
   guide_id: string | null;
   question_paper_keys: string;
   coord_unit: string | null;
+  use_teacher_marks: number | null;
 };
 
 const SCRIPT_SELECT = `SELECT s.id, s.submission_id, s.project_id, s.owner, s.student_label, s.image_keys, s.batch_id, s.attempts, s.coord_unit,
-                              sub.guide_id, sub.question_paper_keys
+                              sub.guide_id, sub.question_paper_keys, sub.use_teacher_marks
                        FROM scripts s JOIN submissions sub ON sub.id = s.submission_id`;
 
 class Budget {
@@ -207,6 +208,7 @@ export async function runMarkingTick(env: Env, client: BatchClient, cfg: Marking
         model: cfg.model,
         effort: cfg.effort,
         part,
+        useTeacherMarks: script.use_teacher_marks === 1,
       });
       return { custom_id: partId(script.id, part), params: { ...req, output_config: { effort: cfg.effort, format: PART_FORMATS[part] } } };
     });

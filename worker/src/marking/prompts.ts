@@ -39,7 +39,18 @@ export function buildSplitRequest(pages: ImageSource[], model: string, effort: "
 }
 
 // ---------------------------------------------------------------- mark
-export function markingSystem(guide: GuideForPrompt) {
+const IGNORE_TEACHER_MARKS = `- The photos may contain a teacher's handwritten marks (often red pen: ticks, "sp", "exp", "?", underlines, circles). These are NOT the pupil's writing. Ignore them completely: do not let them decide what counts as an error, and do not mention them.`;
+const USE_TEACHER_MARKS = `- The photos carry the class teacher's own red-pen marking. The pupil wrote in pencil or dark ink; everything in red is the teacher's.
+  - Read the pupil's original words underneath; the red words are NOT the pupil's writing and earn no credit.
+  - Every red underline, circle, crossing-out, caret (^) with inserted words, or word written above the line marks a CONFIRMED
+    mistake. Put each one in the correction log (ENN), using the teacher's red correction as the fix where one is written.
+    Circled lower-case 'i', circled punctuation spots and added commas or full stops are capital and punctuation errors.
+  - Weigh these confirmed mistakes in the accuracy sub-mark. Also log any further mistakes you see that the teacher did not mark,
+    but do not overrule a red mark.
+  - Do not mention the teacher or the red pen in the report: write as the marker.`;
+export const teacherMarksRule = (use = false) => (use ? USE_TEACHER_MARKS : IGNORE_TEACHER_MARKS);
+
+export function markingSystem(guide: GuideForPrompt, opts: { useTeacherMarks?: boolean } = {}) {
   const marks = guide.components.map((c) => `${c.name}: whole number out of ${c.marks}`).join("; ");
   return `You are an experienced Singapore primary school English teacher marking a pupil's composition.
 
@@ -63,7 +74,7 @@ Output rules:
 - Do NOT write out the full annotated composition (Section 9F) or any transcript of the script: it is not part of the report.
   Still read every line carefully and use the guide's P/L references in refs.
 - Use annotation IDs exactly as the guide defines: L+NN positive, ENN confirmed error, CNN content gap, ONN optional, UNN uncertain.
-- The photos may contain a teacher's handwritten marks (often red pen: ticks, "sp", "exp", "?", underlines, circles). These are NOT the pupil's writing. Ignore them completely: do not let them decide what counts as an error, and do not mention them.
+${teacherMarksRule(opts.useTeacherMarks)}
 - Be concise in explanations; completeness of the correction log matters more than long prose.
 - Annotated script: every correction (E), optional refinement (O) and content gap (C) is drawn on the photos as a numbered margin note.
   - student_note: the margin note itself, one short sentence to the pupil, as a teacher would write it.
@@ -115,6 +126,8 @@ export function buildMarkRequest(args: {
   effort?: "low" | "medium" | "high";
   /** Which half of the report this request writes (two smaller structured outputs instead of one large one). */
   part: MarkPart;
+  /** The photos carry the teacher's red-pen corrections, to be used as confirmed errors. */
+  useTeacherMarks?: boolean;
 }) {
   const content: Anthropic.ContentBlockParam[] = [{ type: "text", text: "QUESTION PAPER (all pages):" }];
   args.questionPages.forEach((src, i) => {
@@ -135,7 +148,7 @@ export function buildMarkRequest(args: {
     model: args.model,
     // Thinking counts towards this too; a 4-page script's report alone can run past 10k tokens.
     max_tokens: 64000,
-    system: [{ type: "text" as const, text: markingSystem(args.guide), cache_control: { type: "ephemeral" as const, ttl: "1h" as const } }],
+    system: [{ type: "text" as const, text: markingSystem(args.guide, { useTeacherMarks: args.useTeacherMarks }), cache_control: { type: "ephemeral" as const, ttl: "1h" as const } }],
     output_config: { effort: args.effort ?? "medium" },
     messages: [{ role: "user" as const, content }],
   };

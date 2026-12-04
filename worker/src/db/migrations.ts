@@ -137,4 +137,11 @@ export const MIGRATIONS: { id: string; statements: string[] }[] = [
       `ALTER TABLE reports ADD COLUMN comments TEXT`,
     ],
   },
+  {
+    id: "0009_teacher_marks",
+    statements: [
+      // 1 = the photos carry the teacher's own red-pen corrections; the model treats them as confirmed errors.
+      `ALTER TABLE submissions ADD COLUMN use_teacher_marks INTEGER NOT NULL DEFAULT 0`,
+    ],
+  },
 ];

@@ -130,7 +130,7 @@ export const api = {
     request<{ ok: true }>(`/projects/${encodeURIComponent(projectId)}/members/${encodeURIComponent(username)}`, { method: "DELETE" }),
   deleteScript: (id: string) => request<{ ok: true }>(`/scripts/${encodeURIComponent(id)}`, { method: "DELETE" }),
   deleteSubmission: (id: string) => request<{ ok: true }>(`/submissions/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  openSubmission: (body: { projectId?: string; newProjectTitle?: string; guideId?: string }) =>
+  openSubmission: (body: { projectId?: string; newProjectTitle?: string; guideId?: string; useTeacherMarks?: boolean }) =>
     request<{ submission: { id: string; projectId: string; guideId: string } }>("/submissions", {
       method: "POST",
       body: JSON.stringify(body),
