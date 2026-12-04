@@ -98,7 +98,8 @@ export function ScriptReport() {
       const file = new File([blob], `${title.replace(/[\\/:*?"<>|]+/g, " ")}.pdf`, { type: "application/pdf" });
       // Phones: open the share sheet (print, save to Files, send). Elsewhere: download.
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title }).catch(() => {});
+        // Files only: on iPhone/iPad a title is saved as an extra text file next to the PDF.
+        await navigator.share({ files: [file] }).catch(() => {});
       } else {
         const url = URL.createObjectURL(file);
         const a = Object.assign(document.createElement("a"), { href: url, download: file.name });

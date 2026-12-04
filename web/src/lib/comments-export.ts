@@ -1,5 +1,5 @@
-// Students' comments as Word (.docx) and Excel (.xlsx) files, built in the browser from the saved
-// comments: no AI and no server work. Each library is downloaded only when its button is first used.
+// Students' comments as a Word (.docx) file, built in the browser from the saved comments: no AI and
+// no server work. The docx library is downloaded only when the button is first used.
 import { COMMENT_PARTS, isStructured, type CommentView } from "./comments";
 
 export type CommentPupil = {
@@ -16,7 +16,7 @@ const safeName = (s: string) =>
     .replace(/[^A-Za-z0-9 ._()-]+/g, "")
     .replace(/\s+/g, " ")
     .trim() || "Project";
-export const exportFileName = (projectTitle: string, ext: "docx" | "xlsx") => `${safeName(projectTitle)} - students comments.${ext}`;
+export const exportFileName = (projectTitle: string) => `${safeName(projectTitle)} - students comments.docx`;
 
 /** "What's good / What to improve / Suggestions" with bullet points, or an older report's single comment. */
 function commentLines(c: CommentView | undefined): { heading?: string; text: string }[] {
@@ -30,11 +30,6 @@ function commentLines(c: CommentView | undefined): { heading?: string; text: str
   }
   return out.length ? out : [{ text: "No comment." }];
 }
-
-const plainText = (c: CommentView | undefined) =>
-  commentLines(c)
-    .map((l) => (l.heading ? `${l.heading}:` : l.text))
-    .join("\n");
 
 // ---------------------------------------------------------------- Word
 
@@ -129,68 +124,14 @@ export async function buildCommentsDocx(projectTitle: string, pupils: CommentPup
   return d.Packer.toBlob(doc);
 }
 
-// ---------------------------------------------------------------- Excel
-
-export async function buildCommentsXlsx(projectTitle: string, pupils: CommentPupil[]): Promise<Blob> {
-  const { default: writeXlsxFile } = await import("write-excel-file/browser");
-  const border = { borderColor: "#94A3B8", borderStyle: "thin" as const };
-
-  // Sheet 1 mirrors the cut-out tables: name above two columns, Content and Language.
-  const tables: Parameters<typeof writeXlsxFile>[0] = [];
-  const rows = tables as unknown as unknown[][];
-  rows.push([{ value: `Students' comments · ${projectTitle}`, columnSpan: 2, fontWeight: "bold", fontSize: 14, textColor: "#0C406E" }, null]);
-  rows.push([null, null]);
-  for (const p of pupils) {
-    rows.push([
-      { value: p.classLabel ? `${p.name}  (${p.classLabel})` : p.name, columnSpan: 2, fontWeight: "bold", fontSize: 13, backgroundColor: "#EEF6FF", ...border },
-      null,
-    ]);
-    rows.push([
-      { value: "Content", fontWeight: "bold", backgroundColor: "#F1F5F9", ...border },
-      { value: "Language", fontWeight: "bold", backgroundColor: "#F1F5F9", ...border },
-    ]);
-    rows.push([
-      { value: plainText(p.comments?.content), wrap: true, alignVertical: "top", ...border },
-      { value: plainText(p.comments?.language), wrap: true, alignVertical: "top", ...border },
-    ]);
-    rows.push([null, null]);
-  }
-
-  // Sheet 2: one row per pupil, easy to sort and filter.
-  const list: unknown[][] = [
-    ["Name", "Class", "Content", "Language"].map((h) => ({ value: h, fontWeight: "bold", backgroundColor: "#F1F5F9", ...border })),
-    ...pupils.map((p) => [
-      { value: p.name, alignVertical: "top" },
-      { value: p.classLabel ?? "", alignVertical: "top" },
-      { value: plainText(p.comments?.content), wrap: true, alignVertical: "top" },
-      { value: plainText(p.comments?.language), wrap: true, alignVertical: "top" },
-    ]),
-  ];
-
-  const result = writeXlsxFile(
-    [
-      // Landscape, with widths that fit an A4 page, so printing keeps both columns side by side.
-      { data: rows, sheet: "Comment tables", columns: [{ width: 62 }, { width: 62 }], orientation: "landscape" },
-      {
-        data: list,
-        sheet: "One row per pupil",
-        columns: [{ width: 20 }, { width: 8 }, { width: 50 }, { width: 50 }],
-        stickyRowsCount: 1,
-        orientation: "landscape",
-      },
-    ] as never,
-    { fontFamily: "Calibri", fontSize: 11 },
-  );
-  return result.toBlob();
-}
-
 // ---------------------------------------------------------------- save
 
-/** Phones: the share sheet (save to Files, open in Word or Excel, send). Elsewhere: a normal download. */
+/** Phones: the share sheet (save to Files, open in Word, send). Elsewhere: a normal download. */
 export async function saveFile(blob: Blob, name: string) {
   const file = new File([blob], name, { type: blob.type });
   if (navigator.canShare?.({ files: [file] })) {
-    await navigator.share({ files: [file], title: name }).catch(() => {});
+    // Files only: on iPhone/iPad a title is saved as an extra text file next to the document.
+    await navigator.share({ files: [file] }).catch(() => {});
     return;
   }
   const url = URL.createObjectURL(file);

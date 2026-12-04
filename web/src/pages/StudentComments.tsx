@@ -1,10 +1,10 @@
-import { FileSpreadsheet, FileText, Loader2 } from "lucide-react";
+import { FileText, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api, type Project } from "../api";
 import { CommentBody } from "../components/CommentBody";
 import type { CommentView } from "../lib/comments";
-import { buildCommentsDocx, buildCommentsXlsx, exportFileName, saveFile } from "../lib/comments-export";
+import { buildCommentsDocx, exportFileName, saveFile } from "../lib/comments-export";
 
 type Pupil = { scriptId: string; name: string; classLabel: string | null; comments: { content: CommentView; language: CommentView } | null };
 
@@ -17,20 +17,20 @@ export function StudentComments() {
   const [data, setData] = useState<{ project: Project; pupils: Pupil[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<"upload" | "name">("upload");
-  const [making, setMaking] = useState<"docx" | "xlsx" | null>(null);
+  const [making, setMaking] = useState(false);
 
-  /** Builds the file in the browser from the comments already shown (no AI, nothing re-marked). */
-  async function download(kind: "docx" | "xlsx") {
+  /** Builds the Word file in the browser from the comments already shown (no AI, nothing re-marked). */
+  async function download() {
     if (!data) return;
-    setMaking(kind);
+    setMaking(true);
     setError(null);
     try {
-      const blob = kind === "docx" ? await buildCommentsDocx(data.project.title, pupils) : await buildCommentsXlsx(data.project.title, pupils);
-      await saveFile(blob, exportFileName(data.project.title, kind));
+      const blob = await buildCommentsDocx(data.project.title, pupils);
+      await saveFile(blob, exportFileName(data.project.title));
     } catch (e) {
       setError(`Couldn't create the file: ${(e as Error).message}`);
     } finally {
-      setMaking(null);
+      setMaking(false);
     }
   }
 
@@ -58,18 +58,14 @@ export function StudentComments() {
               <option value="upload">Upload order</option>
               <option value="name">Name A–Z</option>
             </select>
-            <button onClick={() => download("docx")} disabled={!pupils.length || making !== null} className="btn btn-primary">
-              {making === "docx" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileText className="h-4 w-4" aria-hidden />}
-              Word (.docx)
-            </button>
-            <button onClick={() => download("xlsx")} disabled={!pupils.length || making !== null} className="btn btn-secondary">
-              {making === "xlsx" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileSpreadsheet className="h-4 w-4 text-emerald-700" aria-hidden />}
-              Excel (.xlsx)
+            <button onClick={download} disabled={!pupils.length || making} className="btn btn-primary">
+              {making ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileText className="h-4 w-4" aria-hidden />}
+              Download Word (.docx)
             </button>
           </div>
         </div>
         <p className="mt-2 text-sm text-slate-600">
-          Download the comments as Word (cut along the dashed lines and attach each table to the pupil's script) or Excel. The files are
+          Download the comments as a Word file, then cut along the dashed lines and attach each table to the pupil's script. The file is
           made instantly from the saved comments; nothing is marked again.
         </p>
       </div>
