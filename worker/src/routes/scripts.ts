@@ -23,6 +23,7 @@ type Row = {
   file_key: string | null;
   approved_at: string | null;
   model: string | null;
+  use_teacher_marks: number | null;
   submission_id: string;
   project_owner: string;
 };
@@ -33,7 +34,7 @@ const getOwnedScript = (db: D1Database, user: string, id: string) =>
     .prepare(
       `SELECT s.id, s.project_id, p.title AS project_title, sub.guide_id, s.student_label, s.class_label, s.image_keys,
               s.page_numbers, s.split_confidence, s.status, s.error, r.file_key, r.approved_at, r.model,
-              s.submission_id, p.owner AS project_owner
+              s.submission_id, p.owner AS project_owner, sub.use_teacher_marks
        FROM scripts s JOIN projects p ON p.id = s.project_id JOIN submissions sub ON sub.id = s.submission_id
        LEFT JOIN reports r ON r.script_id = s.id
        WHERE s.id = ? AND ${CAN_ACCESS}`,
@@ -61,6 +62,7 @@ scripts.get("/:id", async (c) => {
     approvedAt: row.approved_at,
     model: row.model,
     role: row.project_owner === c.var.username ? "owner" : "member",
+    usesTeacherMarks: row.use_teacher_marks === 1,
   };
   // ?version=<name> shows an earlier report; otherwise the latest.
   const version = c.req.query("version");
@@ -73,6 +75,17 @@ scripts.get("/:id", async (c) => {
   return new Response(`{"script":${JSON.stringify(script)},"marking":${stored}}`, {
     headers: { "content-type": "application/json", "cache-control": "private, no-store" },
   });
+});
+
+/** Correct a pupil's name (the split step reads it from handwriting). */
+scripts.patch("/:id", async (c) => {
+  const row = await getOwnedScript(c.env.DB, c.var.username, c.req.param("id"));
+  if (!row) return c.json({ error: "Not found" }, 404);
+  const body = await c.req.json<{ name?: unknown }>().catch(() => ({}) as Record<string, unknown>);
+  const name = typeof body.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";
+  if (!name || name.length > 80) return c.json({ error: "Enter a name of 1 to 80 characters." }, 400);
+  await c.env.DB.prepare("UPDATE scripts SET student_label = ?, updated_at = ? WHERE id = ?").bind(name, new Date().toISOString(), row.id).run();
+  return c.json({ name });
 });
 
 /** Script page photo n (1 = first page in reading order). */

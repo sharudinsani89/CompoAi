@@ -591,3 +591,18 @@ describe("teacher's red-pen marks", () => {
     expect(row?.use_teacher_marks).toBe(1);
   });
 });
+
+describe("renaming a pupil", () => {
+  it("corrects the name read from handwriting and rejects a blank one", async () => {
+    const { projectId } = await submitUpload(1);
+    await tick();
+    fake.finish(fake.pending()[0][0], { pupils: [{ name: "Jarene Tay", class: null, pages: [1], confidence: "high", evidence: "" }], unassigned_pages: [], notes: "" });
+    await tick();
+    const d = await detail(projectId);
+    const scriptId = d.submissions[0].scripts[0].id;
+    expect((await call("PATCH", `/scripts/${scriptId}`, { name: "  Janele   Tay " })).status).toBe(200);
+    expect(((await (await call("GET", `/scripts/${scriptId}`)).json()) as { script: { name: string } }).script.name).toBe("Janele Tay");
+    expect((await call("PATCH", `/scripts/${scriptId}`, { name: " " })).status).toBe(400);
+    expect((await call("PATCH", `/scripts/${scriptId}`, { name: "X" }, "bob")).status).toBe(404);
+  });
+});
