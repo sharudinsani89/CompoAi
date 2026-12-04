@@ -60,6 +60,7 @@ export type ScriptDetail = {
     approvedAt: string | null;
     model: string | null;
     role: "owner" | "member";
+    usesTeacherMarks?: boolean;
   };
   marking: { model: string; markedAt: string; guideVersion: string; coordinates?: "px" | "permille"; report: MarkingReport } | null;
 };
@@ -115,6 +116,8 @@ export const api = {
   versions: (id: string) => request<{ versions: ReportVersion[] }>(`/scripts/${encodeURIComponent(id)}/versions`).then((r) => r.versions),
   remark: (id: string) => request<{ status: string }>(`/scripts/${encodeURIComponent(id)}/remark`, { method: "POST" }),
   retry: (id: string) => request<{ status: string }>(`/scripts/${encodeURIComponent(id)}/retry`, { method: "POST" }),
+  renameScript: (id: string, name: string) =>
+    request<{ name: string }>(`/scripts/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ name }) }),
   approve: (id: string, approved: boolean) =>
     request<{ approved: boolean }>(`/scripts/${encodeURIComponent(id)}/approve`, { method: "POST", body: JSON.stringify({ approved }) }),
   me: () => request<Me>("/me"),

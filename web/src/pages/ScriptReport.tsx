@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Printer } from "lucide-react";
+import { Check, ChevronRight, PenLine, Pencil, Printer } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, scriptPageUrl, type ReportVersion, type ScriptDetail } from "../api";
@@ -124,13 +124,39 @@ export function ScriptReport() {
           <header className="mt-4 flex items-start gap-4">
             <Avatar name={s.name} tone={s.approvedAt ? "emerald" : "amber"} size="lg" />
             <div className="min-w-0">
-              <h1 className="text-3xl font-semibold tracking-tight">{s.name}</h1>
+              <div className="flex items-center gap-2">
+                <h1 className="text-3xl font-semibold tracking-tight">{s.name}</h1>
+                <button
+                  type="button"
+                  className="btn btn-ghost rounded-lg p-1.5"
+                  aria-label="Edit the pupil's name"
+                  title="Edit name"
+                  onClick={async () => {
+                    const name = window.prompt("Pupil's name", s.name)?.trim();
+                    if (!name || name === s.name) return;
+                    try {
+                      const r = await api.renameScript(s.id, name);
+                      setData((d) => d && { ...d, script: { ...d.script, name: r.name } });
+                    } catch (e) {
+                      setError((e as Error).message);
+                    }
+                  }}
+                >
+                  <Pencil className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
               <p className="mt-1 text-slate-600">
                 {s.guide?.name ?? "Composition"} · {s.projectTitle}
                 {s.classLabel && !s.projectTitle.includes(s.classLabel) && ` · ${s.classLabel}`}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Chip kind={s.status !== "done" ? (s.status === "failed" ? "failed" : s.status === "marking" ? "marking" : "queued") : s.approvedAt ? "approved" : "review"} />
+                {s.usesTeacherMarks && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-800 ring-1 ring-red-200">
+                    <PenLine className="h-3.5 w-3.5" aria-hidden />
+                    Marked using your red-pen marks
+                  </span>
+                )}
                 {s.splitConfidence === "low" && <span className="text-sm text-amber-800">Check the name and pages (uploaded pages {s.uploadedPages.join(", ")})</span>}
               </div>
             </div>
