@@ -44,6 +44,11 @@ _Last updated: 30 Nov 2026_
   - Content = average of relevance + development & interest (halves round up). Set-up/build-up counts as relevant.
     Development & interest is judged on the key moment: well developed 14–15/Band 5 (P3/P4: 8/9–10); thin but with some
     reasons/feelings 13 (P3/P4: 7); barely there (one sentence, no reason, no feelings) Band 3 9–12 (P3/P4: 5–6).
+  - **P3/P4 is now v1.6 (4 Dec):** development & interest is judged across EVERY part of the story (beginning, build-up and
+    problem, climax, resolution, ending). Each part needs descriptive details, not just telling; the top ranges need all
+    parts roughly equal. A mostly-told story scores 3–4 (typically 4). The key moment still caps it (thin ≤7, barely there
+    ≤6). Calibration: teacher gave Janele Tay (P4 "Being Forgetful") Content 6 = relevance 8 + development 4.
+    P5/P6 is still v1.5 (key-moment rule) until the teacher confirms.
   - Language = average of accuracy (only place errors count), vocabulary & range (ambitious words credited), organisation.
   - Marks are computed by the app from the sub-marks (`worker/src/marking/combine.ts`); the model only gives sub-marks.
 - Report = two strict structured-output requests per pupil (assessment + annotations) in one batch; no transcript; merged
@@ -54,6 +59,9 @@ _Last updated: 30 Nov 2026_
 - Kept report versions in "test": latest Sonnet + the Haiku report (Alishah 29, Genevieve 30). Other Sonnet versions deleted.
 - Also live: users/roles + Admin page, project sharing (test shared with yeehui), Students' comments print sheet, PDF upload,
   in-app multi-photo camera, Retry / Re-mark / Delete.
+- Since 1 Dec: MarkingPod redesign (sortable pupil rows), Students' comments as Word (.docx) built in the browser,
+  the upload option "Use my red-pen marks as a guide" (`submissions.use_teacher_marks`; red marks = confirmed errors),
+  and renaming a pupil on the report page (`PATCH /api/scripts/:id`).
 - GitHub: the built-in GitHub MCP tools are retired for this org; use `gh api` (REST) for PRs and merges.
 
 ## State on 30 Nov 2026
