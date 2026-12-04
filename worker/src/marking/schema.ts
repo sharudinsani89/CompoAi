@@ -79,7 +79,7 @@ export const AssessmentPart = z.object({
   content: z.object({
     strands: z.object({
       relevance: Strand.describe("Does the whole story revolve around the theme? Set-up and build-up leading to the theme moment count as relevant"),
-      development_and_interest: Strand.describe("Development and interest, judged on the theme moment itself (decision, reasons, feelings, consequences)"),
+      development_and_interest: Strand.describe("Development and interest, judged as the guide's \"How the teacher marks Content\" table says"),
     }),
     reason: z.string().describe("Marker's overall reasoning for Content (teacher only)"),
     comment: Comment,

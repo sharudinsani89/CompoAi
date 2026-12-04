@@ -1,6 +1,6 @@
 # p3-p4 composition marking scheme
 
-Version: 1.5 | Created: 29 November 2026 | Updated: 30 November 2026 (teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
+Version: 1.6 | Created: 29 November 2026 | Updated: 4 December 2026 (v1.6: development judged across every part of the story; teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
 
 ## 1. Purpose and status
 
@@ -160,7 +160,7 @@ Apply these rules:
 - A picture can be developed imaginatively without copying every visual detail, provided the required connection remains identifiable.
 - Where helping words are given, using them is not automatically required unless the question says so. Do not penalise their absence on its own.
 - Judge interest through relevant development and engagement, not plot novelty alone.
-- Keep the standard appropriate to P3/P4. A clear beginning, middle and end with relevant details and feelings is strong development at this level. Do not demand adult reasoning or a complex plot.
+- Keep the standard appropriate to P3/P4. Do not demand adult reasoning or a complex plot. However, a clear beginning, middle and end is not development on its own: each part needs relevant descriptive details and feelings (see "How the teacher marks Content" below).
 - Do not automatically penalise familiar storylines, simple endings or age-appropriate imaginative reactions.
 - Distinguish a minor unexplained detail from a contradiction that genuinely disrupts the story.
 - If a minimum word count is supplied, check it where feasible. If a penalty is not supplied, describe any shortfall and its effect on development without inventing an automatic deduction or cap.
@@ -173,24 +173,48 @@ Give two sub-marks on the full 10-mark scale, each with its own range from the t
 
 1. **Relevance.** Does the whole story revolve around the topic? A story whose set-up and build-up lead to the main event is
    relevant; do not mark the build-up down here. A story built around the topic is typically 7–8; fully focused, 9–10.
-2. **Development and interest.** How well developed and interesting the composition is, judged on the **topic itself**: what
-   the character does at the key moment, why, and how they feel afterwards. If the set-up is well developed while the key
-   moment is brief, told rather than shown, or rushed, this sub-mark depends on how much of the key moment is there
-   (teacher's decision):
+2. **Development and interest (v1.6: the whole story).** Judge how well **every part** of the story is developed, not
+   only the key moment:
 
-   | Key moment | Development and interest |
+   - **Beginning:** setting the scene and the characters.
+   - **Build-up and problem.**
+   - **Climax:** the key moment of the topic.
+   - **Resolution.**
+   - **Ending:** reflection, feelings afterwards, lesson.
+
+   A part is **developed** when it has descriptive details that let the reader picture it and feel it:
+   - what the character sees and hears;
+   - actions shown step by step;
+   - thoughts and feelings shown, for example through body reactions;
+   - speech that moves the story on.
+
+   A part is **told** when it only reports what happened ("I went to the canteen and saw the wallet"). Telling the events in
+   order is not development. The top ranges need **all** parts relatively equally developed (teacher's decision):
+
+   | How the parts are developed | Development and interest |
    | --- | --- |
-   | Well developed: what the character does, why, and how they feel are shown | 8, or 9–10 |
-   | **Thin:** brief, told rather than shown, or rushed, but with some reasons or feelings | **7**, the lower end of 7–8 (v1.4) |
-   | **Barely there:** a single sentence, with no reason given and no feelings shown | **5–6**, typically 6 when the build-up is interesting (v1.5) |
+   | Every part developed with descriptive details; showing, not just telling, throughout; parts roughly equal | 9–10 |
+   | Most parts developed with descriptive details; one part, often the climax or the ending, is thinner | 7–8 (7 when the thinner part is the climax) |
+   | Two or more parts developed with descriptive details, but the others are mostly told | 5–6 |
+   | **Mostly told:** events follow one another with little descriptive detail; at most one part (often the build-up) has a few details or a feeling | **3–4**, typically 4 |
+   | Bare outline: hardly any detail in any part | 1–2 |
 
-   An unexplained jump in time or place between paragraphs also lowers it.
+   The key moment still matters most: if it is **thin** (brief, told rather than shown, or rushed, with some reasons or
+   feelings), this sub-mark is at most 7. If it is **barely there** (a single sentence with no reason and no feelings),
+   it is at most 6. Take the **lower** of this cap and the whole-story judgement above. An unexplained jump in time or place
+   between paragraphs also lowers it.
+
+   Calibration (teacher, P4 "Being Forgetful", wallet left at the canteen stall): the story matches the topic throughout
+   (relevance 8). But it is mostly told: only the panic while searching the bag has some details, such as sweaty hands and
+   a dropped pencil. The forgetting, the remembering, getting the wallet back and the ending are each a line or two of
+   events. Development and interest is therefore 4, and Content is 6.
 
 **Content = the average of the two, rounded (halves round up).** Examples: relevance 8 and development and interest 7 give
-7.5, so 8; relevance 7 and 7 give 7; relevance 9 and 7 give 8; a barely-there key moment, relevance 8 and 6, gives 7.
+7.5, so 8; relevance 7 and 7 give 7; relevance 9 and 7 give 8; relevance 8 and a mostly-told story at 4 give 6.
 
-Report a thin topic part, or an unexplained jump in time or place, as a content gap; the feasible revision names the paragraph
-and what to add there. A minor unexplained detail is not penalised.
+Report each told or thin part of the story as a content gap, and report any unexplained jump in time or place. The feasible
+revision names the paragraph and the descriptive details to add there (what the character sees, hears, does, thinks or
+feels). A minor unexplained detail is not penalised.
 
 ### Reporting content gaps
 
