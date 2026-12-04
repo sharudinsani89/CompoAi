@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.5 | Created: 14 October 2026 | Updated: 30 November 2026 (teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.7 | Created: 14 October 2026 | Updated: 4 December 2026 (v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -83,7 +83,7 @@ For example, **berated** can communicate severe criticism more precisely than **
 
 Mark the story the pupil wrote. A suggested improvement is not automatically a requirement that has been missed.
 
-Unless the question or supplied rubric requires them, do not insist on a particular opening, direct dialogue, a dramatic climax, an internal dilemma, an explicit moral, a specific consequence, a novel plot, a problem-and-solution route, or every picture being used.
+Unless the question or supplied rubric requires them, do not insist on a particular opening, direct dialogue, a dramatic climax, an internal dilemma, an explicit moral, a specific consequence, a novel plot, a problem-and-solution route, or every picture being used. This does not excuse thin parts: whatever route the pupil chooses, each part still needs descriptive details (see "How the teacher marks Content" in Section 6).
 
 ## 4. Default scoring framework: 36 marks
 
@@ -155,11 +155,11 @@ Construct a short task-specific assessment map before selecting Content:
 Apply these rules:
 
 - Use the actual question. If it says one or more pictures, one meaningful picture connection is enough.
-- Do not require equal attention to all pictures or all suggested planning prompts.
+- Do not require equal attention to all pictures or all suggested planning prompts. (This is about pictures and prompts; the parts of the story itself do need roughly equal development.)
 - Accept reasonable interpretations of the theme and picture. Do not require the examiner's imagined plot.
 - A picture can be developed imaginatively without copying every visual detail, provided the required connection remains identifiable.
 - Distinguish a meaningful picture link from a passing mention; explain any concern without inventing a numerical cap.
-- Accept problem, non-problem, reflective, humorous, descriptive or other appropriate routes.
+- Accept problem, non-problem, reflective, humorous, descriptive or other appropriate routes. A problem-and-solution story is judged on its five parts; any other route is judged on its own stages (see "How the teacher marks Content").
 - Judge interest through effective development and engagement, not plot novelty alone.
 - Keep the standard appropriate to P5/P6. Do not demand adult literary sophistication or airtight explanation of every everyday detail.
 - Do not automatically penalise hyperbole, familiar storylines or age-appropriate imaginative reactions.
@@ -175,26 +175,53 @@ Give two sub-marks on the full 18-mark scale, each with its own band from the ta
 1. **Relevance.** Does the whole story revolve around the theme? A story whose set-up and build-up lead to the theme moment
    (for "being honest": the honest choice) is relevant; do not mark the build-up down here. A story built around the theme
    is typically Band 4 (13–15); fully and consistently focused on it, Band 5. Drifting or only partly related material lowers it.
-2. **Development and interest.** How well developed and interesting the composition is, judged on the **theme itself**: the
-   dilemma at the point of decision, the reasons for the honest choice, and the feelings and consequences that follow.
-   Description, scene-setting and build-up add interest, but if the set-up is well developed while the theme moment is brief,
-   told rather than shown, or rushed, this sub-mark depends on how much of the theme moment is there (teacher's decision):
+2. **Development and interest (v1.7: the whole story).** Judge how well **every part** of the composition is developed,
+   not only the theme moment.
 
-   | Theme moment | Development and interest |
+   **Which parts:**
+   - **A problem-and-solution story** has five parts:
+     - **Beginning:** setting the scene and the characters.
+     - **Build-up and problem.**
+     - **Climax:** the theme moment.
+     - **Resolution.**
+     - **Ending:** reflection, feelings afterwards, lesson.
+   - **A non-problem, reflective, humorous or descriptive piece** is not forced into that shape. Judge its own stages, from
+     its opening through its main moment to its close, by the same standard (teacher's decision).
+
+   A part is **developed** when it has descriptive details that let the reader picture it and feel it:
+   - what the character sees and hears;
+   - actions shown step by step;
+   - thoughts and feelings shown, for example through body reactions;
+   - speech that moves the story on.
+
+   A part is **told** when it only reports what happened. Telling the events in order is not development. The top
+   bands need **all** parts relatively equally developed (teacher's decision):
+
+   | How the parts are developed | Development and interest |
    | --- | --- |
-   | Well developed: the decision, reasons and feelings are shown | Middle or top of Band 4 (14–15), or Band 5 |
-   | **Thin:** brief, told rather than shown, or rushed, but with some reasons or feelings | **13**, the lower end of Band 4 (v1.4) |
-   | **Barely there:** a single sentence, with no reason given and no feelings shown | **Band 3 (9–12)**, typically 11–12 when the build-up is interesting (v1.5) |
+   | Every part developed with descriptive details; showing, not just telling, throughout; parts roughly equal | Band 5 (16–18) |
+   | Most parts developed with descriptive details; one part, often the climax or the ending, is thinner | Band 4 (13–15) (13 when the thinner part is the climax) |
+   | **Mostly told:** at most one or two parts (often the build-up) have some details or feelings; the rest report events | **10–12** (12 when two parts are developed) |
+   | **Mostly told AND the theme moment is barely there** (a single sentence, with no reason and no feelings) | **9** (one step lower) |
+   | Hardly any descriptive detail in any part | Band 2 (5–8) |
+   | Bare outline, vague or confusing | Band 1 (1–4) |
+
+   **The theme moment still matters most.** In a story that is otherwise developed, use these caps:
+   - If the theme moment is **thin** (brief, told rather than shown, or rushed, but with some reasons or
+     feelings), this sub-mark is at most **13**.
+   - If it is **barely there**, it is at most **12** (typically 11–12 when the build-up is
+     interesting).
 
    An unexplained jump in time or place between paragraphs also lowers it.
 
 **Content = the average of the two, rounded (halves round up).** Examples: relevance 15 and development and interest 13 give
-14; relevance 14 and 13 give 13.5, so 14; relevance 13 and 13 give 13; a barely-there theme moment, relevance 14 and 11, gives
-12.5, so 13, and relevance 13 and 11 give 12.
+14; relevance 14 and 13 give 13.5, so 14; relevance 14 and a mostly-told 11 give 12.5, so 13; relevance 13 and a mostly-told
+story with a barely-there theme moment (9) give 11.
 
-Report a thin theme part as a content gap, and an unexplained jump in time or place as a content gap with a bridging sentence.
-The feasible revision names the paragraph and what to add there: the character's thoughts at the moment of choice, the reason
-for being honest, and how they felt afterwards. A minor unexplained detail is not penalised.
+Report each told or thin part as a content gap, and report an unexplained jump in time or place as a content gap with a
+bridging sentence. The feasible revision names the paragraph and the descriptive details to add there: what the character
+sees, hears, does, thinks or feels. At the theme moment, that means their thoughts at the moment of choice, their reasons,
+and how they felt afterwards. A minor unexplained detail is not penalised.
 
 ### Reporting content gaps
 

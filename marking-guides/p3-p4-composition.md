@@ -1,6 +1,6 @@
 # p3-p4 composition marking scheme
 
-Version: 1.6 | Created: 29 November 2026 | Updated: 4 December 2026 (v1.6: development judged across every part of the story; teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
+Version: 1.7 | Created: 29 November 2026 | Updated: 4 December 2026 (v1.6–1.7: development judged across every part of the story; teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
 
 ## 1. Purpose and status
 
@@ -84,7 +84,7 @@ For example, **trembled** shows fear more precisely than **was scared**, if that
 
 Mark the story the pupil wrote. A suggested improvement is not automatically a requirement that has been missed.
 
-Unless the question or supplied mark scheme requires them, do not insist on a particular opening, direct dialogue, a dramatic climax, an explicit moral, a specific consequence or a novel plot.
+Unless the question or supplied mark scheme requires them, do not insist on a particular opening, direct dialogue, a dramatic climax, an explicit moral, a specific consequence or a novel plot. This does not excuse thin parts: whatever route the pupil chooses, each part of the story still needs descriptive details (see "How the teacher marks Content" in Section 6).
 
 ## 4. Default scoring framework: 20 marks
 
@@ -173,14 +173,18 @@ Give two sub-marks on the full 10-mark scale, each with its own range from the t
 
 1. **Relevance.** Does the whole story revolve around the topic? A story whose set-up and build-up lead to the main event is
    relevant; do not mark the build-up down here. A story built around the topic is typically 7–8; fully focused, 9–10.
-2. **Development and interest (v1.6: the whole story).** Judge how well **every part** of the story is developed, not
-   only the key moment:
+2. **Development and interest (v1.7: the whole story).** Judge how well **every part** of the composition is developed,
+   not only the key moment.
 
-   - **Beginning:** setting the scene and the characters.
-   - **Build-up and problem.**
-   - **Climax:** the key moment of the topic.
-   - **Resolution.**
-   - **Ending:** reflection, feelings afterwards, lesson.
+   **Which parts:**
+   - **A problem-and-solution story** has five parts:
+     - **Beginning:** setting the scene and the characters.
+     - **Build-up and problem.**
+     - **Climax:** the key moment of the topic.
+     - **Resolution.**
+     - **Ending:** reflection, feelings afterwards, lesson.
+   - **A non-problem, reflective, humorous or descriptive piece** is not forced into that shape. Judge its own stages, from
+     its opening through its main moment to its close, by the same standard (teacher's decision).
 
    A part is **developed** when it has descriptive details that let the reader picture it and feel it:
    - what the character sees and hears;
@@ -188,29 +192,33 @@ Give two sub-marks on the full 10-mark scale, each with its own range from the t
    - thoughts and feelings shown, for example through body reactions;
    - speech that moves the story on.
 
-   A part is **told** when it only reports what happened ("I went to the canteen and saw the wallet"). Telling the events in
-   order is not development. The top ranges need **all** parts relatively equally developed (teacher's decision):
+   A part is **told** when it only reports what happened. Telling the events in order is not development. The top
+   ranges need **all** parts relatively equally developed (teacher's decision):
 
    | How the parts are developed | Development and interest |
    | --- | --- |
    | Every part developed with descriptive details; showing, not just telling, throughout; parts roughly equal | 9–10 |
    | Most parts developed with descriptive details; one part, often the climax or the ending, is thinner | 7–8 (7 when the thinner part is the climax) |
-   | Two or more parts developed with descriptive details, but the others are mostly told | 5–6 |
-   | **Mostly told:** events follow one another with little descriptive detail; at most one part (often the build-up) has a few details or a feeling | **3–4**, typically 4 |
-   | Bare outline: hardly any detail in any part | 1–2 |
+   | **Mostly told:** at most one or two parts (often the build-up) have some details or feelings; the rest report events | **5–6** (6 when two parts are developed) |
+   | **Mostly told AND the key moment is barely there** (a single sentence, with no reason and no feelings) | **4** (one step lower) |
+   | Hardly any descriptive detail in any part | 3–4 |
+   | Bare outline, vague or confusing | 1–2 |
 
-   The key moment still matters most: if it is **thin** (brief, told rather than shown, or rushed, with some reasons or
-   feelings), this sub-mark is at most 7. If it is **barely there** (a single sentence with no reason and no feelings),
-   it is at most 6. Take the **lower** of this cap and the whole-story judgement above. An unexplained jump in time or place
-   between paragraphs also lowers it.
+   **The key moment still matters most.** In a story that is otherwise developed, use these caps:
+   - If the key moment is **thin** (brief, told rather than shown, or rushed, but with some reasons or
+     feelings), this sub-mark is at most **7**.
+   - If it is **barely there**, it is at most **6** (typically 6 when the build-up is
+     interesting).
 
-   Calibration (teacher, P4 "Being Forgetful", wallet left at the canteen stall): the story matches the topic throughout
-   (relevance 8). But it is mostly told: only the panic while searching the bag has some details, such as sweaty hands and
-   a dropped pencil. The forgetting, the remembering, getting the wallet back and the ending are each a line or two of
-   events. Development and interest is therefore 4, and Content is 6.
+   An unexplained jump in time or place between paragraphs also lowers it.
+
+   Calibration (teacher, P4 "Being Forgetful", wallet left at the canteen stall): the story matches the topic throughout, but
+   plainly, so relevance is 7, the lower end of "relevant". It is mostly told: only the panic while searching the bag has
+   some details, such as sweaty hands and a dropped pencil. The moment she remembers is barely there: a single line with no
+   feeling. So development and interest is 4, and Content is (7 + 4) / 2 = 5.5, so 6.
 
 **Content = the average of the two, rounded (halves round up).** Examples: relevance 8 and development and interest 7 give
-7.5, so 8; relevance 7 and 7 give 7; relevance 9 and 7 give 8; relevance 8 and a mostly-told story at 4 give 6.
+7.5, so 8; relevance 7 and 7 give 7; relevance 8 and a mostly-told 5 give 6.5, so 7; relevance 7 and 4 give 6.
 
 Report each told or thin part of the story as a content gap, and report any unexplained jump in time or place. The feasible
 revision names the paragraph and the descriptive details to add there (what the character sees, hears, does, thinks or
