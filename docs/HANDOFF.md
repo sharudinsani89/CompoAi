@@ -44,11 +44,14 @@ _Last updated: 30 Nov 2026_
   - Content = average of relevance + development & interest (halves round up). Set-up/build-up counts as relevant.
     Development & interest is judged on the key moment: well developed 14–15/Band 5 (P3/P4: 8/9–10); thin but with some
     reasons/feelings 13 (P3/P4: 7); barely there (one sentence, no reason, no feelings) Band 3 9–12 (P3/P4: 5–6).
-  - **P3/P4 is now v1.6 (4 Dec):** development & interest is judged across EVERY part of the story (beginning, build-up and
-    problem, climax, resolution, ending). Each part needs descriptive details, not just telling; the top ranges need all
-    parts roughly equal. A mostly-told story scores 3–4 (typically 4). The key moment still caps it (thin ≤7, barely there
-    ≤6). Calibration: teacher gave Janele Tay (P4 "Being Forgetful") Content 6 = relevance 8 + development 4.
-    P5/P6 is still v1.5 (key-moment rule) until the teacher confirms.
+  - **Both guides are now v1.7 (4 Dec)**, and supersede the key-moment-only rule above. Development and interest is judged
+    across EVERY part of the story:
+    - A problem story has five parts: beginning, build-up and problem, climax, resolution, ending. Non-problem, reflective
+      or descriptive routes are judged on their own stages.
+    - Each part needs descriptive details, not just telling; the top ranges need all parts roughly equal.
+    - Mostly told: P3/P4 5–6, P5/P6 10–12. Mostly told AND a barely-there key moment: P3/P4 4, P5/P6 9.
+    - Otherwise the key moment caps it: thin ≤7 / ≤13; barely there ≤6 / ≤12.
+    - Teacher calibration: Janele Tay (P4 "Being Forgetful") Content 6 = relevance 7 + development 4.
   - Language = average of accuracy (only place errors count), vocabulary & range (ambitious words credited), organisation.
   - Marks are computed by the app from the sub-marks (`worker/src/marking/combine.ts`); the model only gives sub-marks.
 - Report = two strict structured-output requests per pupil (assessment + annotations) in one batch; no transcript; merged
