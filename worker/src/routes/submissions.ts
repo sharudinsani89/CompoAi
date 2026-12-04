@@ -37,7 +37,7 @@ export const submissions = new Hono<AppEnv>();
 /** Step 1: choose (or create) the project and guide, and open a submission for uploads. */
 submissions.post("/", async (c) => {
   const body = await c.req
-    .json<{ projectId?: unknown; newProjectTitle?: unknown; guideId?: unknown }>()
+    .json<{ projectId?: unknown; newProjectTitle?: unknown; guideId?: unknown; useTeacherMarks?: unknown }>()
     .catch(() => ({}) as Record<string, unknown>);
   // Uploads belong to the project's owner, even when a teacher it's shared with adds them.
   let owner = c.var.username;
@@ -72,11 +72,11 @@ submissions.post("/", async (c) => {
 
   const id = crypto.randomUUID();
   await c.env.DB.prepare(
-    "INSERT INTO submissions (id, project_id, owner, guide_id, status, created_at) VALUES (?, ?, ?, ?, 'uploading', ?)",
+    "INSERT INTO submissions (id, project_id, owner, guide_id, use_teacher_marks, status, created_at) VALUES (?, ?, ?, ?, ?, 'uploading', ?)",
   )
-    .bind(id, projectId, owner, guideId, new Date().toISOString())
+    .bind(id, projectId, owner, guideId, body.useTeacherMarks === true ? 1 : 0, new Date().toISOString())
     .run();
-  return c.json({ submission: { id, projectId, guideId } }, 201);
+  return c.json({ submission: { id, projectId, guideId, useTeacherMarks: body.useTeacherMarks === true } }, 201);
 });
 
 /** Step 2: upload each page (already resized on the phone). Re-uploading the same slot replaces it. */

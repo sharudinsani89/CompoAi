@@ -571,3 +571,23 @@ describe("deleting report versions", () => {
     expect((await call("DELETE", `/scripts/${sid}/versions/nope`)).status).toBe(404);
   });
 });
+
+describe("teacher's red-pen marks", () => {
+  it("ignores red marks by default and uses them as confirmed errors when the upload asks", async () => {
+    const { markingSystem } = await import("../worker/src/marking/prompts");
+    const { getGuide } = await import("../worker/src/marking/guides");
+    const guide = getGuide(P56)!;
+    expect(markingSystem(guide)).toContain("Ignore them completely");
+    const withMarks = markingSystem(guide, { useTeacherMarks: true });
+    expect(withMarks).toContain("CONFIRMED");
+    expect(withMarks).not.toContain("Ignore them completely");
+  });
+
+  it("stores the choice on the upload", async () => {
+    const res = await call("POST", "/submissions", { newProjectTitle: "Red pen", guideId: P56, useTeacherMarks: true });
+    const { submission } = (await res.json()) as { submission: { id: string; useTeacherMarks: boolean } };
+    expect(submission.useTeacherMarks).toBe(true);
+    const row = await env.DB!.prepare("SELECT use_teacher_marks FROM submissions WHERE id = ?").bind(submission.id).first<{ use_teacher_marks: number }>();
+    expect(row?.use_teacher_marks).toBe(1);
+  });
+});

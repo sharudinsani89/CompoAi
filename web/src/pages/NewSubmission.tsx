@@ -129,6 +129,7 @@ export function NewSubmission() {
   const selectedProject = useMemo(() => projects?.find((p) => p.id === projectId) ?? null, [projects, projectId]);
   const lockedGuide = mode === "existing" ? selectedProject?.guideId ?? null : null;
   const effectiveGuide = lockedGuide ?? guideId;
+  const [useTeacherMarks, setUseTeacherMarks] = useState(false);
   const busy = phase.step !== "idle";
   const preparing = [...question.pages, ...scripts.pages].some((p) => !p.blob && !p.error);
   const broken = [...question.pages, ...scripts.pages].some((p) => p.error);
@@ -153,7 +154,11 @@ export function NewSubmission() {
       // Changing the project details after a failed attempt starts a fresh upload.
       const target = mode === "existing" ? { projectId } : { newProjectTitle: title, guideId };
       if (!submissionRef.current) {
-        const sub = await api.openSubmission({ ...target, guideId: target.projectId && lockedGuide ? undefined : effectiveGuide });
+        const sub = await api.openSubmission({
+          ...target,
+          guideId: target.projectId && lockedGuide ? undefined : effectiveGuide,
+          useTeacherMarks,
+        });
         submissionRef.current = { id: sub.id, projectId: sub.projectId, uploaded: new Set() };
       }
       const sub = submissionRef.current;
@@ -276,6 +281,22 @@ export function NewSubmission() {
             ))}
           </div>
         )}
+        <label className="mt-3 flex items-start gap-3 rounded-lg bg-white px-4 py-3 ring-1 ring-slate-200">
+          <input
+            type="checkbox"
+            className="mt-1 size-4 accent-brand-800"
+            checked={useTeacherMarks}
+            disabled={busy}
+            onChange={(e) => setUseTeacherMarks(e.target.checked)}
+          />
+          <span>
+            <span className="block font-semibold">Use my red-pen marks as a guide</span>
+            <span className="text-sm text-slate-600">
+              Tick this if the scripts already carry your red corrections. Each red mark counts as a confirmed mistake.
+              Leave it unticked for clean scripts: red marks are then ignored.
+            </span>
+          </span>
+        </label>
       </Section>
 
       <Section n={3} title="Question paper" hint="Every page of the question, including the pictures.">
