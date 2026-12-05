@@ -65,7 +65,7 @@ export function StudentComments() {
           </div>
         </div>
         <p className="mt-2 text-sm text-slate-600">
-          Download the comments as a Word file, then cut along the dashed lines and attach each table to the pupil's script. The file is
+          Download the comments as a Word file: two pupils on each A4 landscape page. Cut each page along the dashed line into two A5 slips and attach each one to the pupil's script. The file is
           made instantly from the saved comments; nothing is marked again.
         </p>
       </div>

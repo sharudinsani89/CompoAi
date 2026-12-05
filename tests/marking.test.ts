@@ -606,3 +606,11 @@ describe("renaming a pupil", () => {
     expect((await call("PATCH", `/scripts/${scriptId}`, { name: "X" }, "bob")).status).toBe(404);
   });
 });
+
+describe("students' comments Word file", () => {
+  it("puts two pupils on each A4 landscape page, with the odd one out on its own", async () => {
+    const { pairUp } = await import("../web/src/lib/comments-export");
+    expect(pairUp(["A", "B", "C"])).toEqual([["A", "B"], ["C", null]]);
+    expect(pairUp([])).toEqual([]);
+  });
+});
