@@ -17,16 +17,18 @@ export function StudentComments() {
   const [data, setData] = useState<{ project: Project; pupils: Pupil[]; awaitingApproval?: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<"upload" | "name">("upload");
-  const [making, setMaking] = useState<"docx" | "pdf" | null>(null);
+  const [making, setMaking] = useState<"docx" | "pdf" | "pdf-a4" | null>(null);
 
   /** Builds the Word or PDF file in the browser from the comments already shown (no AI, nothing re-marked). */
-  async function download(kind: "docx" | "pdf") {
+  async function download(kind: "docx" | "pdf" | "pdf-a4") {
     if (!data) return;
     setMaking(kind);
     setError(null);
     try {
-      const blob = kind === "pdf" ? await buildCommentsPdf(data.project.title, pupils) : await buildCommentsDocx(data.project.title, pupils);
-      await saveFile(blob, exportFileName(data.project.title, kind));
+      const title = data.project.title;
+      const blob =
+        kind === "docx" ? await buildCommentsDocx(title, pupils) : await buildCommentsPdf(title, pupils, kind === "pdf-a4" ? "a4" : "a5-slips");
+      await saveFile(blob, exportFileName(title, kind === "docx" ? "docx" : "pdf", kind === "pdf-a4" ? " (A4)" : kind === "pdf" ? " (A5 slips)" : ""));
     } catch (e) {
       setError(`Couldn't create the file: ${(e as Error).message}`);
     } finally {
@@ -60,7 +62,11 @@ export function StudentComments() {
             </select>
             <button onClick={() => download("pdf")} disabled={!pupils.length || !!making} className="btn btn-primary">
               {making === "pdf" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileDown className="h-4 w-4" aria-hidden />}
-              Download PDF
+              PDF: 2 per page (A5)
+            </button>
+            <button onClick={() => download("pdf-a4")} disabled={!pupils.length || !!making} className="btn btn-primary">
+              {making === "pdf-a4" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileDown className="h-4 w-4" aria-hidden />}
+              PDF: 1 per page (A4)
             </button>
             <button onClick={() => download("docx")} disabled={!pupils.length || !!making} className="btn btn-secondary">
               {making === "docx" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileText className="h-4 w-4" aria-hidden />}
@@ -69,8 +75,9 @@ export function StudentComments() {
           </div>
         </div>
         <p className="mt-2 text-sm text-slate-600">
-          Only approved pupils are included. Download the PDF to print, or the Word file to edit first: both put two pupils on each A4
-          landscape page. Cut each page along the dashed line into two A5 slips and attach each one to the pupil's script. The files
+          Only approved pupils are included. Choose a PDF to print: <strong>2 per page</strong> puts two pupils on each A4 landscape page, to cut
+          along the dashed line into two A5 slips; <strong>1 per page</strong> gives each pupil a full A4 portrait page. The Word file
+          (2 per page) is for editing before printing. The files
           are made instantly from the saved comments; nothing is marked again.
         </p>
         {!!data?.awaitingApproval && (
