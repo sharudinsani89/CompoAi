@@ -16,7 +16,7 @@ const safeName = (s: string) =>
     .replace(/[^A-Za-z0-9 ._()-]+/g, "")
     .replace(/\s+/g, " ")
     .trim() || "Project";
-export const exportFileName = (projectTitle: string) => `${safeName(projectTitle)} - students comments.docx`;
+export const exportFileName = (projectTitle: string, ext: "docx" | "pdf" = "docx") => `${safeName(projectTitle)} - students comments.${ext}`;
 
 /** "What's good / What to improve / Suggestions" with bullet points, or an older report's single comment. */
 function commentLines(c: CommentView | undefined): { heading?: string; text: string }[] {
@@ -159,6 +159,142 @@ export async function buildCommentsDocx(projectTitle: string, pupils: CommentPup
     ],
   });
   return d.Packer.toBlob(doc);
+}
+
+// ---------------------------------------------------------------- PDF
+
+type PdfFont = { widthOfTextAtSize(text: string, size: number): number };
+
+/** Standard PDF fonts only cover Western characters; swap anything else for a plain stand-in. */
+function printable(font: PdfFont, text: string) {
+  let out = "";
+  for (const ch of text.replace(/\s+/g, " ")) {
+    try {
+      font.widthOfTextAtSize(ch, 10);
+      out += ch;
+    } catch {
+      out += "?";
+    }
+  }
+  return out;
+}
+
+/** Splits text into lines that fit the width (very long words are broken). */
+export function wrapText(text: string, width: number, measure: (s: string) => number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(" ").filter(Boolean)) {
+    const next = line ? `${line} ${word}` : word;
+    if (measure(next) <= width) {
+      line = next;
+      continue;
+    }
+    if (line) lines.push(line);
+    line = word;
+    while (measure(line) > width && line.length > 1) {
+      let cut = line.length - 1;
+      while (cut > 1 && measure(line.slice(0, cut)) > width) cut--;
+      lines.push(line.slice(0, cut));
+      line = line.slice(cut);
+    }
+  }
+  if (line) lines.push(line);
+  return lines.length ? lines : [""];
+}
+
+const hex = (h: string) => [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255] as const;
+
+/** The same layout as the Word file, as a PDF ready to print: A4 landscape, two A5 slips per page. */
+export async function buildCommentsPdf(projectTitle: string, pupils: CommentPupil[]): Promise<Blob> {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const colour = (h: string) => rgb(...hex(h));
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(`${projectTitle} - students' comments`);
+  pdf.setProducer("MarkingPod");
+  const regular = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+
+  const PW = 841.89; // A4 landscape, in points
+  const PH = 595.28;
+  const M = 28.35; // 1 cm
+  const HALF = (PW - 2 * M) / 2;
+  const GAP = 19.85; // 0.7 cm from the cut line
+  const W = HALF - 2 * GAP;
+  const PAD = 6;
+  const COL = W / 2;
+  const LINE = 1.25;
+
+  type Run = { text: string; font: typeof regular; size: number; colour: string; indent: number; gapBefore: number };
+  /** One comment column as wrapped lines, at body size `size`. */
+  const columnRuns = (c: CommentView | undefined, size: number): Run[] => {
+    const runs: Run[] = [];
+    const inner = COL - 2 * PAD;
+    for (const l of commentLines(c)) {
+      if (l.heading) {
+        const text = printable(bold, l.heading.toUpperCase());
+        runs.push({ text, font: bold, size: size * 0.82, colour: PART_COLOUR[l.heading] ?? NAVY, indent: 0, gapBefore: runs.length ? size * 0.6 : 0 });
+        continue;
+      }
+      const bullet = l.text.startsWith("• ");
+      const body = printable(regular, bullet ? l.text.slice(2) : l.text);
+      const indent = bullet ? size * 0.9 : 0;
+      wrapText(body, inner - indent, (t) => regular.widthOfTextAtSize(t, size)).forEach((t, i) =>
+        runs.push({ text: i === 0 && bullet ? `\u2022 ${t}` : t, font: regular, size, colour: "1E293B", indent: i === 0 && bullet ? 0 : indent, gapBefore: i === 0 ? size * 0.2 : 0 }),
+      );
+    }
+    return runs;
+  };
+  const runsHeight = (runs: Run[]) => runs.reduce((h, r) => h + r.gapBefore + r.size * LINE, 0);
+
+  /** Lays out one slip, shrinking the text until it fits the A5 half. */
+  const layout = (p: CommentPupil) => {
+    for (let size = 9.5; ; size -= 0.5) {
+      const content = columnRuns(p.comments?.content, size);
+      const language = columnRuns(p.comments?.language, size);
+      const header = 13 * LINE + 8 * LINE + 2 * PAD;
+      const colHead = size * LINE + 2 * PAD;
+      const body = Math.max(runsHeight(content), runsHeight(language)) + 2 * PAD;
+      if (header + colHead + body <= PH - 2 * M || size <= 6) return { size, content, language, header, colHead, body };
+    }
+  };
+
+  const drawSlip = (page: ReturnType<typeof pdf.addPage>, p: CommentPupil, x: number) => {
+    const L = layout(p);
+    const border = { borderColor: colour("CBD5E1"), borderWidth: 0.6 };
+    let top = PH - M;
+    // Name row
+    page.drawRectangle({ x, y: top - L.header, width: W, height: L.header, color: colour("EEF6FF"), ...border });
+    const name = printable(bold, p.name);
+    page.drawText(name, { x: x + PAD, y: top - PAD - 13, size: 13, font: bold, color: colour("0F172A") });
+    if (p.classLabel) {
+      page.drawText(printable(regular, p.classLabel), { x: x + PAD + bold.widthOfTextAtSize(name, 13) + 8, y: top - PAD - 13, size: 9, font: regular, color: colour("64748B") });
+    }
+    page.drawText(printable(regular, projectTitle), { x: x + PAD, y: top - PAD - 13 * LINE - 8, size: 8, font: regular, color: colour("64748B") });
+    top -= L.header;
+    // Column headings
+    for (const [i, h] of ["Content", "Language"].entries()) {
+      page.drawRectangle({ x: x + i * COL, y: top - L.colHead, width: COL, height: L.colHead, color: colour("F8FAFC"), ...border });
+      page.drawText(h, { x: x + i * COL + PAD, y: top - PAD - L.size, size: L.size, font: bold, color: colour("334155") });
+    }
+    top -= L.colHead;
+    // Comments
+    for (const [i, runs] of [L.content, L.language].entries()) {
+      page.drawRectangle({ x: x + i * COL, y: top - L.body, width: COL, height: L.body, ...border });
+      let y = top - PAD;
+      for (const r of runs) {
+        y -= r.gapBefore + r.size * LINE;
+        page.drawText(r.text, { x: x + i * COL + PAD + r.indent, y: y + r.size * (LINE - 1), size: r.size, font: r.font, color: colour(r.colour) });
+      }
+    }
+  };
+
+  for (const [left, right] of pairUp(pupils)) {
+    const page = pdf.addPage([PW, PH]);
+    page.drawLine({ start: { x: PW / 2, y: M / 2 }, end: { x: PW / 2, y: PH - M / 2 }, thickness: 0.8, color: colour("94A3B8"), dashArray: [5, 4] });
+    drawSlip(page, left, M + GAP);
+    if (right) drawSlip(page, right, PW / 2 + GAP);
+  }
+  return new Blob([(await pdf.save()) as BlobPart], { type: "application/pdf" });
 }
 
 // ---------------------------------------------------------------- save

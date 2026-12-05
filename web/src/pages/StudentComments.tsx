@@ -1,10 +1,10 @@
-import { FileText, Loader2 } from "lucide-react";
+import { FileDown, FileText, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api, type Project } from "../api";
 import { CommentBody } from "../components/CommentBody";
 import type { CommentView } from "../lib/comments";
-import { buildCommentsDocx, exportFileName, saveFile } from "../lib/comments-export";
+import { buildCommentsDocx, buildCommentsPdf, exportFileName, saveFile } from "../lib/comments-export";
 
 type Pupil = { scriptId: string; name: string; classLabel: string | null; comments: { content: CommentView; language: CommentView } | null };
 
@@ -14,23 +14,23 @@ type Pupil = { scriptId: string; name: string; classLabel: string | null; commen
  */
 export function StudentComments() {
   const { id = "" } = useParams();
-  const [data, setData] = useState<{ project: Project; pupils: Pupil[] } | null>(null);
+  const [data, setData] = useState<{ project: Project; pupils: Pupil[]; awaitingApproval?: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<"upload" | "name">("upload");
-  const [making, setMaking] = useState(false);
+  const [making, setMaking] = useState<"docx" | "pdf" | null>(null);
 
-  /** Builds the Word file in the browser from the comments already shown (no AI, nothing re-marked). */
-  async function download() {
+  /** Builds the Word or PDF file in the browser from the comments already shown (no AI, nothing re-marked). */
+  async function download(kind: "docx" | "pdf") {
     if (!data) return;
-    setMaking(true);
+    setMaking(kind);
     setError(null);
     try {
-      const blob = await buildCommentsDocx(data.project.title, pupils);
-      await saveFile(blob, exportFileName(data.project.title));
+      const blob = kind === "pdf" ? await buildCommentsPdf(data.project.title, pupils) : await buildCommentsDocx(data.project.title, pupils);
+      await saveFile(blob, exportFileName(data.project.title, kind));
     } catch (e) {
       setError(`Couldn't create the file: ${(e as Error).message}`);
     } finally {
-      setMaking(false);
+      setMaking(null);
     }
   }
 
@@ -51,28 +51,40 @@ export function StudentComments() {
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Students' comments</h1>
-            {data && <p className="mt-1 text-slate-600">{data.project.title} · {pupils.length} marked pupil{pupils.length === 1 ? "" : "s"}</p>}
+            {data && <p className="mt-1 text-slate-600">{data.project.title} · {pupils.length} approved pupil{pupils.length === 1 ? "" : "s"}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <select value={order} onChange={(e) => setOrder(e.target.value as "upload" | "name")} aria-label="Order" className="rounded-lg border border-slate-300 bg-white px-3 py-2">
               <option value="upload">Upload order</option>
               <option value="name">Name A–Z</option>
             </select>
-            <button onClick={download} disabled={!pupils.length || making} className="btn btn-primary">
-              {making ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileText className="h-4 w-4" aria-hidden />}
-              Download Word (.docx)
+            <button onClick={() => download("pdf")} disabled={!pupils.length || !!making} className="btn btn-primary">
+              {making === "pdf" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileDown className="h-4 w-4" aria-hidden />}
+              Download PDF
+            </button>
+            <button onClick={() => download("docx")} disabled={!pupils.length || !!making} className="btn btn-secondary">
+              {making === "docx" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <FileText className="h-4 w-4" aria-hidden />}
+              Word (.docx)
             </button>
           </div>
         </div>
         <p className="mt-2 text-sm text-slate-600">
-          Download the comments as a Word file: two pupils on each A4 landscape page. Cut each page along the dashed line into two A5 slips and attach each one to the pupil's script. The file is
-          made instantly from the saved comments; nothing is marked again.
+          Only approved pupils are included. Download the PDF to print, or the Word file to edit first: both put two pupils on each A4
+          landscape page. Cut each page along the dashed line into two A5 slips and attach each one to the pupil's script. The files
+          are made instantly from the saved comments; nothing is marked again.
         </p>
+        {!!data?.awaitingApproval && (
+          <p className="mt-3 rounded-lg bg-amber-50 px-4 py-2.5 text-sm text-amber-900 ring-1 ring-amber-200">
+            {data.awaitingApproval} marked pupil{data.awaitingApproval === 1 ? " is" : "s are"} not approved yet, so{" "}
+            {data.awaitingApproval === 1 ? "is" : "are"} left out. Approve {data.awaitingApproval === 1 ? "the report" : "their reports"} on the{" "}
+            <Link to={`/projects/${id}`} className="font-medium underline">results page</Link> to add them.
+          </p>
+        )}
       </div>
 
       {error && <p role="alert" className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-red-800">{error}</p>}
       {!data && !error && <p className="mt-8 text-slate-500">Loading…</p>}
-      {data && pupils.length === 0 && <p className="mt-8 text-slate-600">No pupils have been marked yet.</p>}
+      {data && pupils.length === 0 && <p className="mt-8 text-slate-600">No approved pupils yet. Approve a pupil's report to add their comments here.</p>}
 
       <div className="mt-6 space-y-6 print:mt-0 print:space-y-0">
         {pupils.map((p) => (

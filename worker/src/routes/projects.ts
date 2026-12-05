@@ -221,10 +221,17 @@ projects.get("/:id/comments", async (c) => {
   const { results } = await c.env.DB.prepare(
     `SELECT s.id, s.student_label, s.class_label, r.comments, r.file_key
      FROM scripts s JOIN reports r ON r.script_id = s.id
-     WHERE s.project_id = ? AND s.status = 'done' ORDER BY s.created_at`,
+     WHERE s.project_id = ? AND s.status = 'done' AND r.approved_at IS NOT NULL ORDER BY s.created_at`,
   )
     .bind(project.id)
     .all<CommentRow>();
+  // Marked pupils whose report isn't approved yet: left off the sheet until the teacher approves them.
+  const waiting = await c.env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM scripts s JOIN reports r ON r.script_id = s.id
+     WHERE s.project_id = ? AND s.status = 'done' AND r.approved_at IS NULL`,
+  )
+    .bind(project.id)
+    .first<{ n: number }>();
   const pupils = await Promise.all(
     results.map(async (r) => {
       let comments: unknown = r.comments ? JSON.parse(r.comments) : null;
@@ -236,5 +243,5 @@ projects.get("/:id/comments", async (c) => {
       return { scriptId: r.id, name: r.student_label, classLabel: r.class_label, comments };
     }),
   );
-  return c.json({ project, pupils });
+  return c.json({ project, pupils, awaitingApproval: waiting?.n ?? 0 });
 });

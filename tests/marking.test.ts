@@ -510,7 +510,7 @@ describe("restoring a saved report", () => {
 });
 
 describe("students' comments sheet", () => {
-  it("lists every marked pupil's current comments without marks", async () => {
+  it("lists approved pupils' current comments without marks", async () => {
     const { projectId } = await submitUpload(2);
     await tick();
     fake.finish(fake.pending()[0][0], {
@@ -524,8 +524,15 @@ describe("students' comments sheet", () => {
     await tick();
     fake.finish(fake.pending()[0][0], report("Ann", 10, 10)); // only Ann is marked so far
     await tick();
+    type Sheet = { awaitingApproval: number; pupils: { name: string; comments: { content: { good: string[] }; language: { suggestions: string[] } } }[] };
+    // Only approved reports go on the sheet.
+    const before = (await (await call("GET", `/projects/${projectId}/comments`)).json()) as Sheet;
+    expect(before).toMatchObject({ pupils: [], awaitingApproval: 1 });
+    const sid = (await detail(projectId)).submissions[0].scripts.find((s) => s.status === "done")!.id;
+    expect((await call("POST", `/scripts/${sid}/approve`, { approved: true })).status).toBe(200);
     const res = await call("GET", `/projects/${projectId}/comments`);
-    const body = (await res.json()) as { pupils: { name: string; comments: { content: { good: string[] }; language: { suggestions: string[] } } }[] };
+    const body = (await res.json()) as Sheet;
+    expect(body.awaitingApproval).toBe(0);
     expect(body.pupils).toHaveLength(1);
     expect(body.pupils[0]).toMatchObject({ name: expect.any(String), comments: { content: { good: ["Clear plot."] }, language: { suggestions: ["Check every verb is in the past tense."] } } });
     expect(JSON.stringify(body)).not.toMatch(/"mark"|"total"/);
@@ -612,5 +619,15 @@ describe("students' comments Word file", () => {
     const { pairUp } = await import("../web/src/lib/comments-export");
     expect(pairUp(["A", "B", "C"])).toEqual([["A", "B"], ["C", null]]);
     expect(pairUp([])).toEqual([]);
+  });
+});
+
+describe("students' comments PDF", () => {
+  it("wraps text to the column width and breaks very long words", async () => {
+    const { wrapText } = await import("../web/src/lib/comments-export");
+    const measure = (s: string) => s.length; // one unit per character
+    expect(wrapText("the quick brown fox jumps", 10, measure)).toEqual(["the quick", "brown fox", "jumps"]);
+    expect(wrapText("abcdefghijklmnop", 6, measure)).toEqual(["abcdef", "ghijkl", "mnop"]);
+    expect(wrapText("", 6, measure)).toEqual([""]);
   });
 });

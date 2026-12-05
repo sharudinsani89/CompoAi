@@ -108,6 +108,8 @@ export const api = {
     request<{
       project: Project;
       pupils: { scriptId: string; name: string; classLabel: string | null; comments: { content: CommentView; language: CommentView } | null }[];
+      /** Marked pupils not yet approved: left off the sheet. */
+      awaitingApproval?: number;
     }>(`/projects/${encodeURIComponent(id)}/comments`),
   script: (id: string, version?: string) =>
     request<ScriptDetail>(`/scripts/${encodeURIComponent(id)}${version ? `?version=${encodeURIComponent(version)}` : ""}`),
