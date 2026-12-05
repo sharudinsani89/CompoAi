@@ -16,7 +16,8 @@ const safeName = (s: string) =>
     .replace(/[^A-Za-z0-9 ._()-]+/g, "")
     .replace(/\s+/g, " ")
     .trim() || "Project";
-export const exportFileName = (projectTitle: string, ext: "docx" | "pdf" = "docx") => `${safeName(projectTitle)} - students comments.${ext}`;
+export const exportFileName = (projectTitle: string, ext: "docx" | "pdf" = "docx", suffix = "") =>
+  `${safeName(projectTitle)} - students comments${suffix}.${ext}`;
 
 /** "What's good / What to improve / Suggestions" with bullet points, or an older report's single comment. */
 function commentLines(c: CommentView | undefined): { heading?: string; text: string }[] {
@@ -204,8 +205,14 @@ export function wrapText(text: string, width: number, measure: (s: string) => nu
 
 const hex = (h: string) => [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255] as const;
 
-/** The same layout as the Word file, as a PDF ready to print: A4 landscape, two A5 slips per page. */
-export async function buildCommentsPdf(projectTitle: string, pupils: CommentPupil[]): Promise<Blob> {
+export type PdfLayout = "a5-slips" | "a4";
+
+/**
+ * Comments as a PDF ready to print.
+ * - "a5-slips": the Word file's layout, A4 landscape with two pupils per page, cut into two A5 slips.
+ * - "a4": one pupil per A4 portrait page, in larger text.
+ */
+export async function buildCommentsPdf(projectTitle: string, pupils: CommentPupil[], pdfLayout: PdfLayout = "a5-slips"): Promise<Blob> {
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const colour = (h: string) => rgb(...hex(h));
   const pdf = await PDFDocument.create();
@@ -214,13 +221,16 @@ export async function buildCommentsPdf(projectTitle: string, pupils: CommentPupi
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
 
-  const PW = 841.89; // A4 landscape, in points
-  const PH = 595.28;
-  const M = 28.35; // 1 cm
+  const slips = pdfLayout === "a5-slips";
+  const PW = slips ? 841.89 : 595.28; // A4, in points
+  const PH = slips ? 595.28 : 841.89;
+  const M = slips ? 28.35 : 42.5; // 1 cm, or 1.5 cm for a full page
   const HALF = (PW - 2 * M) / 2;
   const GAP = 19.85; // 0.7 cm from the cut line
-  const W = HALF - 2 * GAP;
-  const PAD = 6;
+  const W = slips ? HALF - 2 * GAP : PW - 2 * M;
+  const PAD = slips ? 6 : 9;
+  const NAME = slips ? 13 : 18; // name size
+  const SUB = slips ? 8 : 10; // project title size
   const COL = W / 2;
   const LINE = 1.25;
 
@@ -248,10 +258,10 @@ export async function buildCommentsPdf(projectTitle: string, pupils: CommentPupi
 
   /** Lays out one slip, shrinking the text until it fits the A5 half. */
   const layout = (p: CommentPupil) => {
-    for (let size = 9.5; ; size -= 0.5) {
+    for (let size = slips ? 9.5 : 12; ; size -= 0.5) {
       const content = columnRuns(p.comments?.content, size);
       const language = columnRuns(p.comments?.language, size);
-      const header = 13 * LINE + 8 * LINE + 2 * PAD;
+      const header = NAME * LINE + SUB * LINE + 2 * PAD;
       const colHead = size * LINE + 2 * PAD;
       const body = Math.max(runsHeight(content), runsHeight(language)) + 2 * PAD;
       if (header + colHead + body <= PH - 2 * M || size <= 6) return { size, content, language, header, colHead, body };
@@ -265,11 +275,11 @@ export async function buildCommentsPdf(projectTitle: string, pupils: CommentPupi
     // Name row
     page.drawRectangle({ x, y: top - L.header, width: W, height: L.header, color: colour("EEF6FF"), ...border });
     const name = printable(bold, p.name);
-    page.drawText(name, { x: x + PAD, y: top - PAD - 13, size: 13, font: bold, color: colour("0F172A") });
+    page.drawText(name, { x: x + PAD, y: top - PAD - NAME, size: NAME, font: bold, color: colour("0F172A") });
     if (p.classLabel) {
-      page.drawText(printable(regular, p.classLabel), { x: x + PAD + bold.widthOfTextAtSize(name, 13) + 8, y: top - PAD - 13, size: 9, font: regular, color: colour("64748B") });
+      page.drawText(printable(regular, p.classLabel), { x: x + PAD + bold.widthOfTextAtSize(name, NAME) + 8, y: top - PAD - NAME, size: SUB + 1, font: regular, color: colour("64748B") });
     }
-    page.drawText(printable(regular, projectTitle), { x: x + PAD, y: top - PAD - 13 * LINE - 8, size: 8, font: regular, color: colour("64748B") });
+    page.drawText(printable(regular, projectTitle), { x: x + PAD, y: top - PAD - NAME * LINE - SUB, size: SUB, font: regular, color: colour("64748B") });
     top -= L.header;
     // Column headings
     for (const [i, h] of ["Content", "Language"].entries()) {
@@ -288,7 +298,10 @@ export async function buildCommentsPdf(projectTitle: string, pupils: CommentPupi
     }
   };
 
-  for (const [left, right] of pairUp(pupils)) {
+  if (!slips) {
+    for (const p of pupils) drawSlip(pdf.addPage([PW, PH]), p, M);
+  }
+  for (const [left, right] of slips ? pairUp(pupils) : []) {
     const page = pdf.addPage([PW, PH]);
     page.drawLine({ start: { x: PW / 2, y: M / 2 }, end: { x: PW / 2, y: PH - M / 2 }, thickness: 0.8, color: colour("94A3B8"), dashArray: [5, 4] });
     drawSlip(page, left, M + GAP);
