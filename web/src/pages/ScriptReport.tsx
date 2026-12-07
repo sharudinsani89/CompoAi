@@ -1,6 +1,7 @@
 import { Check, ChevronRight, PenLine, Pencil, Printer } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
+import { BackLink } from "../components/Layout";
 import { api, scriptPageUrl, type ReportVersion, type ScriptDetail } from "../api";
 import { Avatar, Chip } from "../components/StudentBits";
 import { CommentBody } from "../components/CommentBody";
@@ -115,7 +116,7 @@ export function ScriptReport() {
 
   return (
     <>
-      <Link to={s ? `/projects/${s.projectId}` : "/"} className="text-sm font-medium text-slate-500 hover:text-brand-800">← Results</Link>
+      <BackLink to={s ? `/projects/${s.projectId}` : "/"}>{s?.projectTitle ?? "Results"}</BackLink>
       {error && <p role="alert" className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-red-800">{error}</p>}
       {!data && !error && <p className="mt-8 text-slate-500">Loading…</p>}
 

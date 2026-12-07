@@ -14,7 +14,21 @@ export type Project = {
   compositionCount: number;
   owner: string;
   role: "owner" | "member";
+  /** The class it's tagged to; null shows it under "Others". */
+  classId: string | null;
+  className: string | null;
 };
+export type ClassSummary = {
+  id: string;
+  name: string;
+  owner: string;
+  role: "owner" | "member";
+  studentCount: number;
+  projectCount: number;
+  createdAt: string;
+};
+/** Route id for projects that have no class. */
+export const OTHERS = "others";
 export type Submission = {
   id: string;
   status: string;
@@ -128,6 +142,16 @@ export const api = {
   logout: () => request<{ ok: true }>("/logout", { method: "POST" }),
   guides: () => request<{ guides: Guide[] }>("/guides").then((r) => r.guides),
   projects: () => request<{ projects: Project[] }>("/projects").then((r) => r.projects),
+  updateProject: (id: string, changes: { classId?: string | null; title?: string }) =>
+    request<{ project: Project }>(`/projects/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(changes) }).then((r) => r.project),
+  classes: () => request<{ classes: ClassSummary[]; othersCount: number }>("/classes"),
+  class: (id: string) =>
+    request<{ class: ClassSummary | null; students: string[]; projects: Project[] }>(`/classes/${encodeURIComponent(id)}`),
+  createClass: (name: string, students: string[]) =>
+    request<{ class: ClassSummary }>("/classes", { method: "POST", body: JSON.stringify({ name, students }) }).then((r) => r.class),
+  updateClass: (id: string, changes: { name?: string; students?: string[] }) =>
+    request<{ class: ClassSummary; students: string[] }>(`/classes/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(changes) }),
+  deleteClass: (id: string) => request<{ ok: true }>(`/classes/${encodeURIComponent(id)}`, { method: "DELETE" }),
   project: (id: string) => request<{ project: Project; submissions: Submission[]; members: string[] }>(`/projects/${encodeURIComponent(id)}`),
   share: (projectId: string, username: string) =>
     request<{ shared: string }>(`/projects/${encodeURIComponent(projectId)}/members`, { method: "POST", body: JSON.stringify({ username }) }),
@@ -135,7 +159,7 @@ export const api = {
     request<{ ok: true }>(`/projects/${encodeURIComponent(projectId)}/members/${encodeURIComponent(username)}`, { method: "DELETE" }),
   deleteScript: (id: string) => request<{ ok: true }>(`/scripts/${encodeURIComponent(id)}`, { method: "DELETE" }),
   deleteSubmission: (id: string) => request<{ ok: true }>(`/submissions/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  openSubmission: (body: { projectId?: string; newProjectTitle?: string; guideId?: string; useTeacherMarks?: boolean }) =>
+  openSubmission: (body: { projectId?: string; newProjectTitle?: string; guideId?: string; classId?: string; useTeacherMarks?: boolean }) =>
     request<{ submission: { id: string; projectId: string; guideId: string } }>("/submissions", {
       method: "POST",
       body: JSON.stringify(body),

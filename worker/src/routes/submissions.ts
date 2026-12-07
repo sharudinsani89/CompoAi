@@ -37,7 +37,7 @@ export const submissions = new Hono<AppEnv>();
 /** Step 1: choose (or create) the project and guide, and open a submission for uploads. */
 submissions.post("/", async (c) => {
   const body = await c.req
-    .json<{ projectId?: unknown; newProjectTitle?: unknown; guideId?: unknown; useTeacherMarks?: unknown }>()
+    .json<{ projectId?: unknown; newProjectTitle?: unknown; guideId?: unknown; classId?: unknown; useTeacherMarks?: unknown }>()
     .catch(() => ({}) as Record<string, unknown>);
   // Uploads belong to the project's owner, even when a teacher it's shared with adds them.
   let owner = c.var.username;
@@ -64,7 +64,7 @@ submissions.post("/", async (c) => {
     projectId = project.id;
   } else {
     if (!requestedGuide) return c.json({ error: "Choose a marking guide." }, 400);
-    const created = await createProject(c.env.DB, owner, body.newProjectTitle, requestedGuide.id);
+    const created = await createProject(c.env.DB, owner, body.newProjectTitle, requestedGuide.id, body.classId);
     if (!created.ok) return c.json({ error: created.error, id: created.id }, created.status);
     projectId = created.project.id;
     guideId = requestedGuide.id;

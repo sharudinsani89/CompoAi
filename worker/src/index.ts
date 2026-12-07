@@ -11,6 +11,7 @@ import { ensureSchema } from "./db/schema";
 import { GUIDES } from "./marking/guides";
 import { configFromEnv, runMarkingTick, sdkBatchClient } from "./marking/pipeline";
 import { verifyFileToken } from "./marking/signed-url";
+import { classes } from "./routes/classes";
 import { projects } from "./routes/projects";
 import { admin } from "./routes/admin";
 import { scripts } from "./routes/scripts";
@@ -87,6 +88,7 @@ app.get("/me", (c) =>
 app.get("/guides", (c) =>
   c.json({ guides: GUIDES.map(({ id, name, levels, totalMarks, components, version }) => ({ id, name, levels, totalMarks, components, version })) }),
 );
+app.route("/classes", classes);
 app.route("/projects", projects);
 app.route("/submissions", submissions);
 app.route("/scripts", scripts);
