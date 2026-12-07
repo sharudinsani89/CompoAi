@@ -144,4 +144,23 @@ export const MIGRATIONS: { id: string; statements: string[] }[] = [
       `ALTER TABLE submissions ADD COLUMN use_teacher_marks INTEGER NOT NULL DEFAULT 0`,
     ],
   },
+  {
+    id: "0010_classes",
+    statements: [
+      // A teacher's class: a name and its pupils' names. Projects are tagged to one class; untagged ones show under "Others".
+      `CREATE TABLE IF NOT EXISTS classes (
+        id          TEXT PRIMARY KEY,
+        owner       TEXT NOT NULL,
+        name        TEXT NOT NULL,
+        name_key    TEXT NOT NULL,                -- lower-cased name, for duplicate checks
+        students    TEXT NOT NULL DEFAULT '[]',   -- JSON array of pupil names, in the teacher's order
+        created_at  TEXT NOT NULL,
+        updated_at  TEXT NOT NULL,
+        UNIQUE (owner, name_key)
+      )`,
+      `ALTER TABLE projects ADD COLUMN class_id TEXT REFERENCES classes(id) ON DELETE SET NULL`,
+      `CREATE INDEX IF NOT EXISTS idx_classes_owner ON classes(owner)`,
+      `CREATE INDEX IF NOT EXISTS idx_projects_class ON projects(class_id)`,
+    ],
+  },
 ];

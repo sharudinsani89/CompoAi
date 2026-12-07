@@ -3,10 +3,12 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { api, ApiError, type Me } from "./api";
 import { Layout } from "./components/Layout";
 import { Admin } from "./pages/Admin";
+import { ClassDetail } from "./pages/ClassDetail";
+import { ClassForm } from "./pages/ClassForm";
+import { Classes } from "./pages/Classes";
 import { Login } from "./pages/Login";
 import { NewSubmission } from "./pages/NewSubmission";
 import { ProjectDetail } from "./pages/ProjectDetail";
-import { Projects } from "./pages/Projects";
 import { ScriptReport } from "./pages/ScriptReport";
 import { StudentComments } from "./pages/StudentComments";
 
@@ -53,7 +55,10 @@ export function App() {
         <BrowserRouter>
           <Routes>
             <Route element={<Layout me={state.me} onLogout={logout} />}>
-              <Route index element={<Projects />} />
+              <Route index element={<Classes />} />
+              <Route path="classes/new" element={<ClassForm />} />
+              <Route path="classes/:id" element={<ClassDetail />} />
+              <Route path="classes/:id/edit" element={<ClassForm />} />
               <Route path="new" element={<NewSubmission />} />
               <Route path="projects/:id" element={<ProjectDetail />} />
               <Route path="scripts/:id" element={<ScriptReport />} />

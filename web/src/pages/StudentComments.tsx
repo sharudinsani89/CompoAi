@@ -1,6 +1,7 @@
 import { FileDown, FileText, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
+import { BackLink } from "../components/Layout";
 import { api, type Project } from "../api";
 import { CommentBody } from "../components/CommentBody";
 import type { CommentView } from "../lib/comments";
@@ -49,7 +50,7 @@ export function StudentComments() {
   return (
     <>
       <div className="print:hidden">
-        <Link to={`/projects/${id}`} className="text-sm font-medium text-slate-500 hover:text-brand-800">← Results</Link>
+        <BackLink to={`/projects/${id}`}>Results</BackLink>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Students' comments</h1>

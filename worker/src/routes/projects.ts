@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { getUser } from "../auth";
 import { getGuide } from "../marking/guides";
 import type { AppEnv } from "../types";
+import { CAN_ACCESS, getOwnClass } from "./access";
 
 export type ProjectSummary = {
   id: string;
@@ -12,9 +13,21 @@ export type ProjectSummary = {
   owner: string;
   /** "owner" can share and delete; "member" (shared with) can do everything else. */
   role: "owner" | "member";
+  /** The class the project is tagged to; null means "Others". */
+  classId: string | null;
+  className: string | null;
 };
 
-type Row = { id: string; owner: string; title: string; guide_id: string | null; created_at: string; composition_count: number };
+type Row = {
+  id: string;
+  owner: string;
+  title: string;
+  guide_id: string | null;
+  created_at: string;
+  composition_count: number;
+  class_id: string | null;
+  class_name: string | null;
+};
 const toSummary = (r: Row, user: string): ProjectSummary => ({
   id: r.id,
   title: r.title,
@@ -23,15 +36,16 @@ const toSummary = (r: Row, user: string): ProjectSummary => ({
   compositionCount: Number(r.composition_count),
   owner: r.owner,
   role: r.owner === user ? "owner" : "member",
+  classId: r.class_id,
+  className: r.class_name,
 });
 
 const SELECT_SUMMARY = `
-  SELECT p.id, p.owner, p.title, p.guide_id, p.created_at,
+  SELECT p.id, p.owner, p.title, p.guide_id, p.created_at, p.class_id, cl.name AS class_name,
          (SELECT COUNT(*) FROM scripts s WHERE s.project_id = p.id) AS composition_count
-  FROM projects p`;
+  FROM projects p LEFT JOIN classes cl ON cl.id = p.class_id`;
 
-/** SQL condition: project p is owned by, or shared with, the user. Bind the username twice. */
-export const CAN_ACCESS = `(p.owner = ? OR EXISTS (SELECT 1 FROM project_members m WHERE m.project_id = p.id AND m.username = ?))`;
+export { CAN_ACCESS };
 
 export const MAX_TITLE = 120;
 export const normaliseTitle = (t: string) => t.replace(/\s+/g, " ").trim();
@@ -40,6 +54,14 @@ export const normaliseTitle = (t: string) => t.replace(/\s+/g, " ").trim();
 export async function getAccessibleProject(db: D1Database, user: string, id: string) {
   const row = await db.prepare(`${SELECT_SUMMARY} WHERE p.id = ? AND ${CAN_ACCESS}`).bind(id, user, user).first<Row>();
   return row ? toSummary(row, user) : null;
+}
+
+/** Projects the user can see that match an extra SQL condition on p, newest first. */
+export async function listProjects(db: D1Database, user: string, where = "1 = 1", params: string[] = []) {
+  const { results } = await db.prepare(`${SELECT_SUMMARY} WHERE ${CAN_ACCESS} AND ${where} ORDER BY p.created_at DESC`)
+    .bind(user, user, ...params)
+    .all<Row>();
+  return results.map((r) => toSummary(r, user));
 }
 
 type CreateResult =
@@ -52,10 +74,16 @@ export async function createProject(
   owner: string,
   rawTitle: unknown,
   guideId: string | null,
+  rawClassId: unknown = null,
 ): Promise<CreateResult> {
   const title = typeof rawTitle === "string" ? normaliseTitle(rawTitle) : "";
   if (!title) return { ok: false, status: 400, error: "Enter a project title." };
   if (title.length > MAX_TITLE) return { ok: false, status: 400, error: `Keep the title under ${MAX_TITLE} characters.` };
+  let cls: { id: string; name: string } | null = null;
+  if (typeof rawClassId === "string" && rawClassId) {
+    cls = await getOwnClass(db, owner, rawClassId);
+    if (!cls) return { ok: false, status: 400, error: "Choose one of your classes." };
+  }
   const titleKey = title.toLowerCase();
   const existing = await db
     .prepare("SELECT id FROM projects WHERE owner = ? AND title_key = ?")
@@ -72,10 +100,12 @@ export async function createProject(
     compositionCount: 0,
     owner,
     role: "owner",
+    classId: cls?.id ?? null,
+    className: cls?.name ?? null,
   };
   await db
-    .prepare("INSERT INTO projects (id, owner, title, title_key, guide_id, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-    .bind(project.id, owner, title, titleKey, guideId, project.createdAt)
+    .prepare("INSERT INTO projects (id, owner, title, title_key, guide_id, class_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(project.id, owner, title, titleKey, guideId, project.classId, project.createdAt)
     .run();
   return { ok: true, project };
 }
@@ -109,12 +139,35 @@ type ScriptRow = {
 
 export const projects = new Hono<AppEnv>();
 
-projects.get("/", async (c) => {
+projects.get("/", async (c) => c.json({ projects: await listProjects(c.env.DB, c.var.username) }));
+
+/** Rename a project or move it to another class (owner only). classId null moves it to "Others". */
+projects.patch("/:id", async (c) => {
   const user = c.var.username;
-  const { results } = await c.env.DB.prepare(`${SELECT_SUMMARY} WHERE ${CAN_ACCESS} ORDER BY p.created_at DESC`)
-    .bind(user, user)
-    .all<Row>();
-  return c.json({ projects: results.map((r) => toSummary(r, user)) });
+  const project = await getAccessibleProject(c.env.DB, user, c.req.param("id"));
+  if (!project) return c.json({ error: "Project not found" }, 404);
+  if (project.role !== "owner") return c.json({ error: "Only the project's owner can change it." }, 403);
+  const body = await c.req.json<{ title?: unknown; classId?: unknown }>().catch(() => ({}) as Record<string, unknown>);
+  if (body.classId !== undefined) {
+    let classId: string | null = null;
+    if (body.classId !== null && body.classId !== "") {
+      const cls = typeof body.classId === "string" ? await getOwnClass(c.env.DB, user, body.classId) : null;
+      if (!cls) return c.json({ error: "Choose one of your classes." }, 400);
+      classId = cls.id;
+    }
+    await c.env.DB.prepare("UPDATE projects SET class_id = ? WHERE id = ?").bind(classId, project.id).run();
+  }
+  if (body.title !== undefined) {
+    const title = typeof body.title === "string" ? normaliseTitle(body.title) : "";
+    if (!title) return c.json({ error: "Enter a project title." }, 400);
+    if (title.length > MAX_TITLE) return c.json({ error: `Keep the title under ${MAX_TITLE} characters.` }, 400);
+    const clash = await c.env.DB.prepare("SELECT id FROM projects WHERE owner = ? AND title_key = ? AND id != ?")
+      .bind(user, title.toLowerCase(), project.id)
+      .first();
+    if (clash) return c.json({ error: "You already have a project with this title." }, 409);
+    await c.env.DB.prepare("UPDATE projects SET title = ?, title_key = ? WHERE id = ?").bind(title, title.toLowerCase(), project.id).run();
+  }
+  return c.json({ project: await getAccessibleProject(c.env.DB, user, project.id) });
 });
 
 projects.get("/:id", async (c) => {
@@ -201,10 +254,10 @@ projects.delete("/:id/members/:username", async (c) => {
 });
 
 projects.post("/", async (c) => {
-  const body = await c.req.json<{ title?: unknown; guideId?: unknown }>().catch(() => ({}) as Record<string, unknown>);
+  const body = await c.req.json<{ title?: unknown; guideId?: unknown; classId?: unknown }>().catch(() => ({}) as Record<string, unknown>);
   const guide = body.guideId === undefined || body.guideId === null ? null : getGuide(body.guideId);
   if (body.guideId != null && !guide) return c.json({ error: "Unknown marking guide." }, 400);
-  const result = await createProject(c.env.DB, c.var.username, body.title, guide?.id ?? null);
+  const result = await createProject(c.env.DB, c.var.username, body.title, guide?.id ?? null, body.classId);
   if (!result.ok) return c.json({ error: result.error, id: result.id }, result.status);
   return c.json({ project: result.project }, 201);
 });

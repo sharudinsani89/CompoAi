@@ -1,8 +1,9 @@
 import { Camera, FileImage } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { api, ApiError, type FileKind, type Guide, type Project } from "../api";
+import { api, ApiError, OTHERS, type ClassSummary, type FileKind, type Guide, type Project } from "../api";
 import { CameraCapture, cameraSupported } from "../components/CameraCapture";
+import { BackLink } from "../components/Layout";
 import { compressImage } from "../lib/compress-image";
 import { isPdf, pdfToImages } from "../lib/pdf-pages";
 
@@ -103,7 +104,10 @@ export function NewSubmission() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [projects, setProjects] = useState<Project[] | null>(null);
+  const [classes, setClasses] = useState<ClassSummary[] | null>(null);
   const [guides, setGuides] = useState<Guide[]>([]);
+  // The class comes first; "" until chosen, OTHERS for projects without a class.
+  const [classId, setClassId] = useState(params.get("class") ?? "");
   const [mode, setMode] = useState<"existing" | "new">("existing");
   const [projectId, setProjectId] = useState(params.get("project") ?? "");
   const [title, setTitle] = useState("");
@@ -116,17 +120,29 @@ export function NewSubmission() {
   const submissionRef = useRef<{ id: string; projectId: string; uploaded: Set<string> } | null>(null);
 
   useEffect(() => {
-    Promise.all([api.projects(), api.guides()]).then(
-      ([ps, gs]) => {
+    Promise.all([api.projects(), api.guides(), api.classes()]).then(
+      ([ps, gs, cs]) => {
         setProjects(ps);
         setGuides(gs);
-        if (ps.length === 0) setMode("new");
+        setClasses(cs.classes);
+        // Adding scripts to a project: its class is chosen for the teacher.
+        const preset = ps.find((p) => p.id === params.get("project"));
+        if (preset) setClassId(preset.classId ?? OTHERS);
       },
       (e: Error) => setError(e.message),
     );
-  }, []);
+  }, [params]);
 
-  const selectedProject = useMemo(() => projects?.find((p) => p.id === projectId) ?? null, [projects, projectId]);
+  const selectedClass = classes?.find((c) => c.id === classId) ?? null;
+  const classProjects = useMemo(
+    () => (classId ? (projects ?? []).filter((p) => (p.classId ?? OTHERS) === classId) : []),
+    [projects, classId],
+  );
+  // A class with no projects yet starts on "New project".
+  useEffect(() => {
+    if (projects && classId) setMode((m) => (classProjects.length === 0 ? "new" : m));
+  }, [projects, classId, classProjects.length]);
+  const selectedProject = useMemo(() => classProjects.find((p) => p.id === projectId) ?? null, [classProjects, projectId]);
   const lockedGuide = mode === "existing" ? selectedProject?.guideId ?? null : null;
   const effectiveGuide = lockedGuide ?? guideId;
   const [useTeacherMarks, setUseTeacherMarks] = useState(false);
@@ -135,6 +151,8 @@ export function NewSubmission() {
   const broken = [...question.pages, ...scripts.pages].some((p) => p.error);
 
   function problem(): string | null {
+    if (!classId) return "Choose a class.";
+    if (mode === "new" && selectedClass?.role === "member") return `Only ${selectedClass.owner} can start new projects in ${selectedClass.name}.`;
     if (mode === "existing" && !selectedProject) return "Choose a project.";
     if (mode === "new" && !title.trim()) return "Enter a title for the new project.";
     if (!effectiveGuide) return "Choose a marking guide.";
@@ -152,7 +170,8 @@ export function NewSubmission() {
     setError(null);
     try {
       // Changing the project details after a failed attempt starts a fresh upload.
-      const target = mode === "existing" ? { projectId } : { newProjectTitle: title, guideId };
+      const target =
+        mode === "existing" ? { projectId } : { newProjectTitle: title, guideId, classId: classId === OTHERS ? undefined : classId };
       if (!submissionRef.current) {
         const sub = await api.openSubmission({
           ...target,
@@ -205,60 +224,83 @@ export function NewSubmission() {
   useEffect(() => {
     submissionRef.current = null;
     setError(null);
-  }, [mode, projectId, title, guideId]);
+  }, [mode, projectId, title, guideId, classId]);
 
   return (
     <div className="pb-28">
-      <Link to="/" className="text-sm font-medium text-slate-500 hover:text-brand-800">← Projects</Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">New marking</h1>
+      <BackLink to={classId && classId !== OTHERS ? `/classes/${classId}` : "/"}>{selectedClass?.name ?? "Classes"}</BackLink>
+      <h1 className="title-large mt-2">New marking</h1>
 
-      <Section n={1} title="Project">
-        {projects && projects.length > 0 && (
-          <div className="mb-3 inline-flex rounded-lg bg-slate-200 p-1 text-sm font-medium" role="radiogroup">
-            {(["existing", "new"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={mode === m}
-                disabled={busy}
-                onClick={() => setMode(m)}
-                className={`min-h-10 rounded-md px-4 ${mode === m ? "bg-white ring-1 ring-[var(--color-line)]" : "text-slate-600 hover:text-slate-900"}`}
-              >
-                {m === "existing" ? "Existing project" : "New project"}
-              </button>
-            ))}
-          </div>
-        )}
-        {mode === "existing" ? (
+      <Section n={1} title="Class" hint="Which class are these compositions from?">
+        <div className="flex flex-wrap gap-2">
           <select
-            aria-label="Project"
-            value={projectId}
-            disabled={busy || !projects}
-            onChange={(e) => setProjectId(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base"
+            aria-label="Class"
+            value={classId}
+            disabled={busy || !classes}
+            onChange={(e) => {
+              setClassId(e.target.value);
+              setProjectId("");
+            }}
+            className="input min-w-0 flex-1 sm:max-w-md"
           >
-            <option value="">{projects ? "Choose a project…" : "Loading…"}</option>
-            {projects?.map((p) => (
-              <option key={p.id} value={p.id}>{p.title}</option>
+            <option value="">{classes ? "Choose a class…" : "Loading…"}</option>
+            {classes?.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+                {c.role === "member" ? ` (${c.owner})` : ""}
+              </option>
             ))}
+            <option value={OTHERS}>Others (no class)</option>
           </select>
+          <Link to="/classes/new?next=new" className="btn btn-secondary">New class</Link>
+        </div>
+      </Section>
+
+      <Section n={2} title="Project">
+        {!classId ? (
+          <p className="text-slate-500">Choose a class first.</p>
         ) : (
-          <input
-            aria-label="New project title"
-            placeholder="e.g. 6A Narrative – Term 3"
-            value={title}
-            maxLength={120}
-            disabled={busy}
-            onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200"
-          />
+          <>
+            {classProjects.length > 0 && (
+              <div className="segmented mb-3" role="radiogroup" aria-label="Project">
+                {(["existing", "new"] as const).map((m) => (
+                  <button key={m} type="button" role="radio" aria-checked={mode === m} disabled={busy} onClick={() => setMode(m)}>
+                    {m === "existing" ? "Existing project" : "New project"}
+                  </button>
+                ))}
+              </div>
+            )}
+            {mode === "existing" ? (
+              <select
+                aria-label="Project"
+                value={projectId}
+                disabled={busy || !projects}
+                onChange={(e) => setProjectId(e.target.value)}
+                className="input"
+              >
+                <option value="">{projects ? "Choose a project…" : "Loading…"}</option>
+                {classProjects.map((p) => (
+                  <option key={p.id} value={p.id}>{p.title}</option>
+                ))}
+              </select>
+            ) : (
+              <input
+                aria-label="New project title"
+                placeholder="e.g. Being honest – Term 4"
+                value={title}
+                maxLength={120}
+                disabled={busy}
+                onChange={(e) => setTitle(e.target.value)}
+                className="input"
+              />
+            )}
+          </>
         )}
       </Section>
 
-      <Section n={2} title="Marking guide">
+      <Section n={3} title="Marking guide">
         {lockedGuide ? (
-          <p className="rounded-lg bg-white px-4 py-3 ring-1 ring-slate-200">
+          <p className="card px-4 py-3">
             This project is marked with <strong>{guides.find((g) => g.id === lockedGuide)?.name ?? lockedGuide}</strong>.
           </p>
         ) : (
@@ -271,8 +313,8 @@ export function NewSubmission() {
                 aria-checked={guideId === g.id}
                 disabled={busy}
                 onClick={() => setGuideId(g.id)}
-                className={`rounded-xl bg-white px-4 py-3 text-left ring-1 transition ${
-                  guideId === g.id ? "ring-2 ring-brand-800" : "ring-slate-200 hover:ring-brand-300"
+                className={`rounded-[var(--radius-card)] bg-white px-4 py-3 text-left transition ${
+                  guideId === g.id ? "ring-2 ring-brand-700" : "ring-1 ring-transparent hover:ring-slate-300"
                 }`}
               >
                 <span className="block font-semibold">{g.name}</span>
@@ -281,7 +323,7 @@ export function NewSubmission() {
             ))}
           </div>
         )}
-        <label className="mt-3 flex items-start gap-3 rounded-lg bg-white px-4 py-3 ring-1 ring-slate-200">
+        <label className="card mt-3 flex items-start gap-3 px-4 py-3">
           <input
             type="checkbox"
             className="mt-1 size-4 accent-brand-800"
@@ -299,19 +341,19 @@ export function NewSubmission() {
         </label>
       </Section>
 
-      <Section n={3} title="Question paper" hint="Every page of the question, including the pictures.">
+      <Section n={4} title="Question paper" hint="Every page of the question, including the pictures.">
         <PagePicker label="question paper" pages={question} disabled={busy} />
       </Section>
 
       <Section
-        n={4}
+        n={5}
         title="Pupils' scripts"
         hint="Add every page for the whole class, in order. Claude splits them into individual pupils and reads each name from the paper."
       >
         <PagePicker label="script" pages={scripts} disabled={busy} numbered />
       </Section>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur">
+      <div className="bar fixed inset-x-0 bottom-0 z-20 border-t border-[var(--color-line)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-5xl">
           {error && <p role="alert" className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
           {phase.step === "uploading" && (
@@ -344,7 +386,7 @@ function Section({ n, title, hint, children }: { n: number; title: string; hint?
   return (
     <section className="mt-6">
       <h2 className="text-lg font-semibold">
-        <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-900 text-sm text-white">{n}</span>
+        <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-700 text-sm text-white">{n}</span>
         {title}
       </h2>
       {hint && <p className="mt-1 text-sm text-slate-600">{hint}</p>}

@@ -1,7 +1,8 @@
 import { ArrowDown, ArrowUp, ChevronRight, ChevronsUpDown, MessageSquareText, Plus, RotateCw, Trash2, Users, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { api, fileUrl, type Guide, type Project, type Script, type Submission } from "../api";
+import { api, fileUrl, OTHERS, type ClassSummary, type Guide, type Project, type Script, type Submission } from "../api";
+import { BackLink } from "../components/Layout";
 import { Avatar, Chip, type ChipKind } from "../components/StudentBits";
 
 const when = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
@@ -64,7 +65,7 @@ export function ProjectDetail() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const [data, setData] = useState<Data | null>(null);
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [classes, setClasses] = useState<ClassSummary[]>([]);
   const [guides, setGuides] = useState<Guide[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
@@ -75,7 +76,7 @@ export function ProjectDetail() {
     api.project(id).then(setData, (e: Error) => setError(e.message));
   }, [id]);
   useEffect(() => {
-    api.projects().then(setProjects, () => {});
+    api.classes().then((r) => setClasses(r.classes.filter((c) => c.role === "owner")), () => {});
     api.guides().then(setGuides, () => {});
   }, []);
 
@@ -103,6 +104,11 @@ export function ProjectDetail() {
   const failedUploads = data?.submissions.filter((s) => s.status === "failed") ?? [];
   const reload = () => api.project(id).then(setData, (e: Error) => setError(e.message));
   const act = (p: Promise<unknown>) => p.then(reload, (e: Error) => setError(e.message));
+  const moveToClass = (classId: string) =>
+    api.updateProject(id, { classId: classId === OTHERS ? null : classId }).then(
+      (project) => setData((d) => (d ? { ...d, project } : d)),
+      (e: Error) => setError(e.message),
+    );
   const toggleSort = (key: SortKey) =>
     setSort((s) => (s.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "name" ? "asc" : "desc" }));
 
@@ -110,8 +116,8 @@ export function ProjectDetail() {
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 max-w-full">
-          <Link to="/" className="text-sm font-medium text-slate-500 hover:text-brand-800">Projects</Link>
-          <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight sm:text-3xl">{data?.project.title ?? "Results"}</h1>
+          <BackLink to={`/classes/${data?.project.classId ?? OTHERS}`}>{data ? (data.project.className ?? "Others") : "Class"}</BackLink>
+          <h1 className="title-large mt-1 break-words">{data?.project.title ?? "Results"}</h1>
           {data && (
             <p className="mt-1 text-sm text-slate-600">
               {guide?.name ?? "No guide chosen yet"} · {data.project.compositionCount} {data.project.compositionCount === 1 ? "pupil" : "pupils"}
@@ -132,19 +138,25 @@ export function ProjectDetail() {
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg bg-white px-3 text-sm ring-1 ring-[var(--color-line-strong)] sm:max-w-sm">
-          <span className="font-medium text-slate-500">Class</span>
-          <select
-            value={id}
-            onChange={(e) => navigate(`/projects/${e.target.value}`)}
-            className="min-w-0 flex-1 truncate bg-transparent font-medium text-slate-900 focus:outline-none"
-          >
-            {projects.length === 0 && data && <option value={id}>{data.project.title}</option>}
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>{p.title}</option>
-            ))}
-          </select>
-        </label>
+        {data && isOwner && (
+          <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[0.625rem] bg-white px-3 text-[0.9375rem] sm:max-w-sm">
+            <span className="text-slate-500">Class</span>
+            <select
+              value={data.project.classId ?? OTHERS}
+              onChange={(e) => void moveToClass(e.target.value)}
+              aria-label="Change this project's class"
+              className="min-w-0 flex-1 truncate bg-transparent text-right font-medium text-brand-800 focus:outline-none sm:text-left"
+            >
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+              {data.project.classId && !classes.some((c) => c.id === data.project.classId) && (
+                <option value={data.project.classId}>{data.project.className}</option>
+              )}
+              <option value={OTHERS}>Others (no class)</option>
+            </select>
+          </label>
+        )}
         {data && isOwner && <Sharing members={data.members} onShare={(u) => act(api.share(id, u))} onUnshare={(u) => act(api.unshare(id, u))} />}
       </div>
 
@@ -180,19 +192,17 @@ export function ProjectDetail() {
             <section className="mt-6" aria-labelledby="pupils-heading">
               <h2 id="pupils-heading" className="sr-only">Pupils</h2>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Filter pupils">
+                <div className="segmented max-w-full gap-0.5 overflow-x-auto" role="tablist" aria-label="Filter pupils">
                   {FILTERS.filter((f) => f.key === "all" || counts[f.key] > 0).map((f) => (
                     <button
                       key={f.key}
                       role="tab"
                       aria-selected={filter === f.key}
                       onClick={() => setFilter(f.key)}
-                      className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors ${
-                        filter === f.key ? "bg-white text-slate-900 ring-1 ring-[var(--color-line)]" : "text-slate-600 hover:text-slate-900"
-                      }`}
+                      className="inline-flex shrink-0 items-center gap-1.5 !px-3"
                     >
                       {f.label}
-                      <span className={`rounded-full px-1.5 text-xs num ${filter === f.key ? "bg-brand-50 text-brand-800" : "bg-slate-200 text-slate-600"}`}>
+                      <span className={`num text-xs font-medium ${filter === f.key ? "text-brand-800" : "text-slate-500"}`}>
                         {counts[f.key]}
                       </span>
                     </button>
@@ -203,7 +213,7 @@ export function ProjectDetail() {
                   <select
                     value={`${sort.key}-${sort.dir}`}
                     onChange={(e) => setSort(SORT_OPTIONS.find((o) => o.value === e.target.value)!.sort)}
-                    className="min-h-10 rounded-lg border border-[var(--color-line-strong)] bg-white px-2.5 font-medium text-slate-800"
+                    className="min-h-10 rounded-[0.625rem] bg-white px-2.5 font-medium text-brand-800"
                   >
                     {SORT_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>{o.label}</option>
@@ -214,7 +224,7 @@ export function ProjectDetail() {
 
               <div className="card mt-3 overflow-hidden">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[var(--color-line)] bg-slate-50 text-xs uppercase tracking-wider text-slate-600">
+                  <thead className="border-b border-[var(--color-line)] text-xs uppercase tracking-wide text-slate-500">
                     <tr>
                       <SortHeader label="Pupil" k="name" sort={sort} onSort={toggleSort} className="pl-4" />
                       <th scope="col" className="hidden px-3 py-3 font-semibold sm:table-cell">Status</th>
@@ -225,7 +235,7 @@ export function ProjectDetail() {
                       <th scope="col" className="w-px px-3 py-3"><span className="sr-only">Actions</span></th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[var(--color-line)]">
                     {rows.map((s) => (
                       <PupilRow
                         key={s.id}
@@ -313,7 +323,7 @@ function Stats({ pupils }: { pupils: Script[] }) {
     { label: "Average", value: avg == null ? "–" : avg.toFixed(1), sub: outOf ? `/${outOf}` : undefined },
   ];
   return (
-    <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-[var(--color-line)] ring-1 ring-[var(--color-line)] sm:grid-cols-4">
+    <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] bg-[var(--color-line)] sm:grid-cols-4">
       {items.map((it) => (
         <div key={it.label} className="bg-white px-4 py-3">
           <dt className="eyebrow">{it.label}</dt>
@@ -335,7 +345,7 @@ function PupilRow({ s, onOpen, onRetry, onDelete }: { s: Script; onOpen: () => v
   return (
     <tr
       onClick={openable ? onOpen : undefined}
-      className={`group transition-colors ${openable ? "cursor-pointer hover:bg-brand-50" : ""}`}
+      className={`group transition-colors ${openable ? "cursor-pointer hover:bg-[#f7f7fa] active:bg-slate-200" : ""}`}
     >
       <td className="py-3 pl-4 pr-3">
         <div className="flex items-center gap-3">
@@ -388,7 +398,7 @@ function PupilRow({ s, onOpen, onRetry, onDelete }: { s: Script; onOpen: () => v
               <Trash2 className="h-3.5 w-3.5" aria-hidden />
             </button>
           )}
-          {openable && <ChevronRight className="h-4 w-4 text-slate-500 transition-colors group-hover:text-brand-700" aria-hidden />}
+          {openable && <ChevronRight className="chevron" aria-hidden />}
         </div>
       </td>
     </tr>
@@ -461,7 +471,7 @@ function Sharing({ members, onShare, onUnshare }: { members: string[]; onShare: 
       <span className="text-slate-500">Shared with</span>
       {members.length === 0 && <span className="text-slate-500">nobody</span>}
       {members.map((m) => (
-        <span key={m} className="inline-flex items-center gap-1 rounded-full bg-white py-0.5 pl-2.5 pr-1 ring-1 ring-[var(--color-line)]">
+        <span key={m} className="inline-flex items-center gap-1 rounded-full bg-white py-0.5 pl-2.5 pr-1">
           {m}
           <button aria-label={`Stop sharing with ${m}`} onClick={() => onUnshare(m)} className="-my-1 rounded-full p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-700">
             <X className="h-3.5 w-3.5" aria-hidden />
@@ -481,7 +491,7 @@ function Sharing({ members, onShare, onUnshare }: { members: string[]; onShare: 
           onChange={(e) => setName(e.target.value)}
           placeholder="username"
           aria-label="Share with teacher (username)"
-          className="min-h-9 w-32 rounded-lg border border-[var(--color-line-strong)] bg-white px-2.5 text-sm"
+          className="input !min-h-9 w-32 !text-sm"
         />
         <button className="btn btn-secondary btn-sm">Share</button>
       </form>
