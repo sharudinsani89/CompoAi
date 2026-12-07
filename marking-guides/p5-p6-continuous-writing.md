@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.7 | Created: 14 October 2026 | Updated: 4 December 2026 (v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.8 | Created: 14 October 2026 | Updated: 7 December 2026 (v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -201,10 +201,20 @@ Give two sub-marks on the full 18-mark scale, each with its own band from the ta
    | --- | --- |
    | Every part developed with descriptive details; showing, not just telling, throughout; parts roughly equal | Band 5 (16–18) |
    | Most parts developed with descriptive details; one part, often the climax or the ending, is thinner | Band 4 (13–15) (13 when the thinner part is the climax) |
+   | **Developed build-up and shown dilemma (v1.8):** the build-up has descriptive details AND the dilemma is shown (the character's thoughts and feelings as they weigh the choice, e.g. body reactions, a rush of questions, recalling a rule or a parent's words); the choice itself, the resolution and the ending are brief | **13** (Band 4, lower). This is **not** "mostly told" |
+   | **Told dilemma, thin choice, otherwise sufficient (v1.8):** the parts are sufficiently developed, but the dilemma is only listed (options and consequences stated, without shown feelings) and the choice is a line or two with no thoughts or feelings | **10–11**, so that Content is the top of Band 3 (**12**) |
    | **Mostly told:** at most one or two parts (often the build-up) have some details or feelings; the rest report events | **10–12** (12 when two parts are developed) |
    | **Mostly told AND the theme moment is barely there** (a single sentence, with no reason and no feelings) | **9** (one step lower) |
    | Hardly any descriptive detail in any part | Band 2 (5–8) |
    | Bare outline, vague or confusing | Band 1 (1–4) |
+
+   **Shown dilemma or told dilemma (teacher's decision, v1.8).** In a choice story the dilemma is part of the climax. When
+   the character's struggle is shown, the climax counts as developed even if the decision is then stated briefly. When the
+   dilemma is only a list of options, and the decision is a bare statement, the climax is thin. Calibration: two
+   "being honest" scripts with developed build-ups and shown dilemmas (a dry throat, racing questions and a remembered
+   slogan; a tense debate over keeping money after a fall) but brief returns and endings were marked Content 14
+   (relevance 14, development 13). A script with a vivid opening and a listed pros-and-cons dilemma, followed by
+   "he wrote down the answers by himself", was marked Content 12.
 
    **The theme moment still matters most.** In a story that is otherwise developed, use these caps:
    - If the theme moment is **thin** (brief, told rather than shown, or rushed, but with some reasons or
@@ -322,6 +332,23 @@ fits that aspect, then take the average. One weak aspect does not pull the other
    ambitious, vivid word choices and imagery even when a few are slightly misused (an ambitious phrase with one wrong word
    still shows range; the wrong word is an accuracy point).
 3. **Organisation:** sequencing, paragraphing and linking of ideas. Judge it on structure and flow, not on grammar slips.
+
+**What separates scripts with similar error counts (teacher's decision, v1.8).** Do not let the number of minor slips
+decide the mark. Three things matter more:
+
+- **Vivid expression lifts Range.** Sustained, original, effective expression across the script (several strong images,
+  idioms or precise verbs, not one or two) puts Range at **15–16**, even when there are many minor slips. One or two good
+  phrases in otherwise plain writing is **12–13**.
+- **Sentence control drives Accuracy.** Judge how well the sentences are built and how smoothly they read. Well-controlled
+  sentences with surface slips (spelling, tense, missing articles, punctuation) that never make the reader reread: **12**.
+  Some tangled, awkward or run-on sentences that must be reread: **10–11**. A stretch of the script (for example the middle)
+  where sentences break down: **9–10**.
+- **Paragraph flow and linking drive Organisation.** Smooth transitions, with each paragraph clearly leading into the
+  next: **13–14**. An abrupt jump in time or place, an unsignposted flashback, or paragraphs that do not link: **10–11**.
+
+Calibration: three P5 "being honest" scripts each had about 25–35 confirmed errors, mostly minor. The one with sustained
+vivid expression and controlled sentences was Language 14; the one with some ambitious words but more awkward sentences was
+12; the one whose middle slipped into awkward sentences and which jumped in time was 11.
 
 **Language & Organisation = the average of the three, rounded (halves round up).** Example: accuracy in Band 3 (11) with
 vocabulary and organisation in Band 4 (14 each) gives 13. Do not limit the whole mark to 9–12 just because one sub-mark
