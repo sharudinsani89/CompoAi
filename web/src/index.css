@@ -1,20 +1,43 @@
 @import "tailwindcss";
 
-/* MarkingPod design tokens: calm, professional navy-blue for teachers. */
+/*
+ * MarkingPod design system (ui-ux-pro-max: "Minimalism & Swiss Style" for professional tools).
+ * - Navy primary #1E3A5F, green for success and approval, red only for destructive actions.
+ * - Plus Jakarta Sans throughout; tabular figures for every mark.
+ * - Flat surfaces: 1px borders, no decorative shadows. Interaction is shown with colour and a
+ *   short press, never by moving the layout. 44px touch targets on touch screens.
+ */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --color-brand-50: #f0f7ff;
-  --color-brand-100: #e0effe;
-  --color-brand-200: #bae0fd;
-  --color-brand-300: #7cc8fb;
-  --color-brand-400: #36acf6;
-  --color-brand-500: #0c91e7;
-  --color-brand-600: #0072c5;
-  --color-brand-700: #035ba0;
-  --color-brand-800: #074d84;
-  --color-brand-900: #0c406e;
-  --color-brand-950: #082849;
-  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Navy brand scale, anchored on the primary #1E3A5F (brand-800). */
+  --color-brand-50: #f2f6fa;
+  --color-brand-100: #e3ebf4;
+  --color-brand-200: #c5d5e7;
+  --color-brand-300: #9bb6d4;
+  --color-brand-400: #6b91bc;
+  --color-brand-500: #4a73a3;
+  --color-brand-600: #375b87;
+  --color-brand-700: #2b4a70;
+  --color-brand-800: #1e3a5f;
+  --color-brand-900: #172e4b;
+  --color-brand-950: #0f1f33;
+
+  /* Semantic tokens: use these in components instead of raw hex. */
+  --color-primary: var(--color-brand-800);
+  --color-primary-hover: var(--color-brand-900);
+  --color-on-primary: #ffffff;
+  --color-surface: #ffffff;
+  --color-canvas: #f8fafc;
+  --color-line: #e4e7eb;
+  --color-line-strong: #cbd2d9;
+  --color-fg: #0f172a;
+  --color-fg-muted: #475569;
+
+  --radius-card: 0.75rem;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
 }
 
 @layer base {
@@ -24,102 +47,126 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-slate-50 text-slate-900;
-    font-feature-settings: "cv11", "ss01";
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.015em;
   }
   :focus-visible {
-    outline: 2px solid var(--color-brand-600);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+    border-radius: 0.375rem;
   }
+  a,
   button:not(:disabled),
   [role="button"],
-  summary {
+  summary,
+  select,
+  label:has(input[type="checkbox"]) {
     cursor: pointer;
   }
-  /* Every button responds to the pointer: a gentle lift on hover, a press on tap. */
+  button,
+  a,
+  summary {
+    touch-action: manipulation;
+  }
+  /* Feedback without moving the layout: colour, border and shadow change; a short press on tap. */
   button,
   .btn {
     transition:
-      transform 180ms var(--ease-out-soft),
-      box-shadow 180ms var(--ease-out-soft),
-      background-color 150ms ease,
-      color 150ms ease,
-      border-color 150ms ease;
-  }
-  button:not(:disabled):hover,
-  .btn:hover {
-    transform: translateY(-1px);
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
   }
   button:not(:disabled):active,
   .btn:active {
-    transform: translateY(0) scale(0.98);
-    transition-duration: 80ms;
+    transform: scale(0.98);
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-brand-900 text-white shadow-sm hover:bg-brand-800;
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
   }
   .btn-primary:not(:disabled):hover {
-    box-shadow: 0 8px 20px -8px rgb(12 64 110 / 0.55);
+    background-color: var(--color-primary-hover);
+    box-shadow: 0 6px 16px -8px rgb(30 58 95 / 0.6);
   }
   .btn-secondary {
-    @apply bg-white text-slate-800 shadow-sm ring-1 ring-slate-300 hover:bg-slate-50 hover:ring-slate-400;
-  }
-  .btn-secondary:not(:disabled):hover {
-    box-shadow: 0 6px 16px -8px rgb(15 23 42 / 0.25);
+    @apply bg-white text-slate-800 ring-1 ring-[var(--color-line-strong)] hover:bg-slate-50 hover:ring-slate-400;
   }
   .btn-ghost {
     @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900;
   }
   .btn-danger {
-    @apply bg-white text-red-700 ring-1 ring-red-200 hover:bg-red-50;
+    @apply bg-white text-red-700 ring-1 ring-red-200 hover:bg-red-50 hover:ring-red-300;
   }
   .btn-success {
-    @apply bg-emerald-600 text-white shadow-sm hover:bg-emerald-700;
+    @apply bg-emerald-700 text-white hover:bg-emerald-800;
   }
+  /* Compact buttons stay 36px with a mouse, and grow to 44px on touch screens. */
   .btn-sm {
-    @apply px-3 py-1.5 text-sm;
+    @apply min-h-9 px-3 text-sm;
+  }
+  @media (pointer: coarse) {
+    .btn-sm {
+      min-height: 2.75rem;
+    }
   }
   .card {
-    @apply rounded-2xl bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04),0_1px_1px_rgb(15_23_42/0.03)] ring-1 ring-slate-200/80;
+    background-color: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow: 0 0 0 1px var(--color-line);
   }
   .card-hover {
-    transition:
-      transform 200ms var(--ease-out-soft),
-      box-shadow 200ms var(--ease-out-soft);
+    transition: box-shadow var(--duration-base) var(--ease-standard);
   }
   .card-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 28px -14px rgb(15 23 42 / 0.3);
+    box-shadow:
+      0 0 0 1px var(--color-line-strong),
+      0 8px 24px -16px rgb(15 23 42 / 0.35);
   }
   .input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+    @apply min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-base text-slate-900 transition-colors placeholder:text-slate-500 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+    border-color: var(--color-line-strong);
+  }
+  .input:focus {
+    border-color: var(--color-primary);
   }
   .label {
     @apply block text-sm font-medium text-slate-700;
   }
   .eyebrow {
-    @apply text-xs font-semibold tracking-wider text-slate-500 uppercase;
+    @apply text-xs font-semibold tracking-wider text-slate-600 uppercase;
+  }
+  /* Marks and dates: digits of equal width, so columns line up. */
+  .num {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* Respect "reduce motion": no lifts, presses or card movement. */
+/* Respect "reduce motion": no press scale and no animated state changes. */
 @media (prefers-reduced-motion: reduce) {
-  button,
-  .btn,
-  .card-hover {
-    transition: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-  button:hover,
   button:active,
-  .btn:hover,
-  .btn:active,
-  .card-hover:hover {
+  .btn:active {
     transform: none !important;
   }
 }

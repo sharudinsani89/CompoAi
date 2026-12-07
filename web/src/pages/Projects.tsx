@@ -33,7 +33,7 @@ export function Projects() {
       {!projects && !error && (
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading projects">
           {[0, 1, 2].map((i) => (
-            <li key={i} className="h-36 animate-pulse rounded-2xl bg-slate-200/70" />
+            <li key={i} className="h-36 animate-pulse rounded-xl bg-slate-200/70" />
           ))}
         </ul>
       )}
@@ -62,8 +62,8 @@ export function Projects() {
                 {p.role === "member" && <p className="mt-1 text-sm font-medium text-amber-800">Shared by {p.owner}</p>}
                 <div className="mt-auto flex items-end justify-between pt-5">
                   <p className="flex items-center gap-1.5 text-sm text-slate-600">
-                    <Users className="h-4 w-4 text-slate-400" aria-hidden />
-                    <span className="font-semibold tabular-nums text-slate-900">{p.compositionCount}</span>
+                    <Users className="h-4 w-4 text-slate-500" aria-hidden />
+                    <span className="font-semibold num text-slate-900">{p.compositionCount}</span>
                     {p.compositionCount === 1 ? "pupil" : "pupils"}
                   </p>
                   <p className="text-xs text-slate-500">{dateFmt.format(new Date(p.createdAt))}</p>

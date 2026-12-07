@@ -223,7 +223,7 @@ export function NewSubmission() {
                 aria-checked={mode === m}
                 disabled={busy}
                 onClick={() => setMode(m)}
-                className={`rounded-md px-4 py-1.5 ${mode === m ? "bg-white shadow-sm" : "text-slate-600"}`}
+                className={`min-h-10 rounded-md px-4 ${mode === m ? "bg-white ring-1 ring-[var(--color-line)]" : "text-slate-600 hover:text-slate-900"}`}
               >
                 {m === "existing" ? "Existing project" : "New project"}
               </button>

@@ -120,7 +120,7 @@ export function ScriptReport() {
       {!data && !error && <p className="mt-8 text-slate-500">Loading…</p>}
 
       {s && (
-        <div className="mx-auto max-w-2xl">
+        <div className="mx-auto max-w-2xl lg:max-w-none">
           <header className="mt-4 flex items-start gap-4">
             <Avatar name={s.name} tone={s.approvedAt ? "emerald" : "amber"} size="lg" />
             <div className="min-w-0">
@@ -128,7 +128,7 @@ export function ScriptReport() {
                 <h1 className="text-3xl font-semibold tracking-tight">{s.name}</h1>
                 <button
                   type="button"
-                  className="btn btn-ghost rounded-lg p-1.5"
+                  className="btn btn-ghost min-h-10 rounded-lg px-2.5"
                   aria-label="Edit the pupil's name"
                   title="Edit name"
                   onClick={async () => {
@@ -163,13 +163,15 @@ export function ScriptReport() {
           </header>
 
           {!report && (
-            <p className="mt-8 rounded-xl bg-white p-6 text-slate-700 ring-1 ring-slate-200">
+            <p className="card mt-8 p-6 text-slate-700">
               {s.status === "failed" ? `Marking failed: ${s.error ?? "unknown error"}` : "This script hasn't been marked yet. Check back in a few minutes."}
             </p>
           )}
 
           {report && scores && (
-            <>
+            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-8">
+              {/* Score and actions: first on phones; a sticky right-hand column on wide screens. */}
+              <aside className="lg:sticky lg:top-20 lg:order-2" aria-label="Score and actions">
               {versions.length > 1 && (
                 <VersionPicker versions={versions} selected={version} total={scores.content.outOf + scores.language.outOf} onSelect={setVersion} />
               )}
@@ -197,15 +199,15 @@ export function ScriptReport() {
               )}
               <section className="card mt-6 p-5 sm:p-6">
                 <div className="flex items-baseline justify-between">
-                  <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Score</h2>
-                  <p className="text-5xl font-bold tabular-nums">
+                  <h2 className="eyebrow">Score</h2>
+                  <p className="text-5xl font-bold num">
                     {scores.content.mark + scores.language.mark}
                     <span className="text-2xl font-medium text-slate-500">/{scores.content.outOf + scores.language.outOf}</span>
                   </p>
                 </div>
                 <Bar label="Content" mark={scores.content.mark} outOf={scores.content.outOf} band={report.content.band} />
                 <Bar label="Language" mark={scores.language.mark} outOf={scores.language.outOf} band={report.language.band} />
-                <p className="mt-5 border-t border-slate-100 pt-4 text-lg leading-relaxed">{report.summary}</p>
+                <p className="mt-5 border-t border-[var(--color-line)] pt-4 text-base leading-relaxed text-slate-800">{report.summary}</p>
                 {report.provisional_note && (
                   <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Provisional: {report.provisional_note}</p>
                 )}
@@ -214,24 +216,27 @@ export function ScriptReport() {
               <button
                 onClick={downloadPdf}
                 disabled={!pages || pdfBusy}
-                className="card card-hover group mt-4 flex w-full items-center justify-between p-4 text-left hover:ring-brand-300 disabled:opacity-60"
+                className="card card-hover group mt-4 flex w-full items-center justify-between p-4 text-left disabled:opacity-60"
               >
                 <span className="flex items-center gap-3 text-lg font-semibold">
                   <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><Printer className="h-5 w-5" /></span>
                   {pdfBusy ? "Preparing PDF…" : pages ? "Print: Annotated Script (PDF)" : "Drawing annotated pages…"}
                 </span>
-                <ChevronRight aria-hidden className="h-5 w-5 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-700" />
+                <ChevronRight aria-hidden className="h-5 w-5 text-slate-500 transition-colors group-hover:text-brand-700" />
               </button>
               {pageError && <p className="mt-2 text-sm text-red-800">{pageError}</p>}
 
               {!viewingOld && <button
                 onClick={toggleApprove}
                 disabled={saving}
-                className={`btn mt-4 w-full rounded-2xl py-4 text-lg ${s.approvedAt ? "bg-white text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-50" : "btn-success"}`}
+                className={`btn mt-4 min-h-14 w-full rounded-xl text-lg ${s.approvedAt ? "bg-white text-emerald-800 ring-1 ring-emerald-300 hover:bg-emerald-50" : "btn-success"}`}
               >
                 {s.approvedAt ? <><Check className="h-5 w-5" aria-hidden />Approved · tap to undo</> : <><Check className="h-5 w-5" aria-hidden />Approve</>}
               </button>}
 
+              </aside>
+
+              <div className="min-w-0 lg:order-1">
               <Comments title={`Content (${scores.content.mark}/${scores.content.outOf})`} comment={commentsOf(report).content} />
               <Comments title={`Language (${scores.language.mark}/${scores.language.outOf})`} comment={commentsOf(report).language} />
               {commentsOf(report).nextSteps.length > 0 && (
@@ -298,14 +303,14 @@ export function ScriptReport() {
                   <Details title="Transcript">
                     <ol className="space-y-1 text-sm">
                       {transcript.map((t, i) => (
-                        <li key={i}><span className="mr-2 text-slate-400">{t.ref}</span>{t.text}</li>
+                        <li key={i}><span className="mr-2 text-slate-500">{t.ref}</span>{t.text}</li>
                       ))}
                     </ol>
                   </Details>
                 ) : null;
               })()}
               <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-slate-400">AI draft{data?.marking?.model ? ` by ${data.marking.model}` : ""}. Check before sharing with pupils.</p>
+                <p className="text-xs text-slate-500">AI draft{data?.marking?.model ? ` by ${data.marking.model}` : ""}. Check before sharing with pupils.</p>
                 {!viewingOld && (s.status === "done" || s.status === "failed") && (
                   <button
                     onClick={remark}
@@ -321,7 +326,8 @@ export function ScriptReport() {
                   </button>
                 )}
               </div>
-            </>
+              </div>
+            </div>
           )}
         </div>
       )}
@@ -334,7 +340,7 @@ function Bar({ label, mark, outOf, band }: { label: string; mark: number; outOf:
     <div className="mt-4">
       <div className="flex justify-between text-lg">
         <span>{label} <span className="text-sm text-slate-500">{band}</span></span>
-        <span className="tabular-nums text-slate-600">{mark}/{outOf}</span>
+        <span className="num text-slate-600">{mark}/{outOf}</span>
       </div>
       <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
         <div className="h-full rounded-full bg-brand-800" style={{ width: `${Math.max(0, Math.min(100, (mark / outOf) * 100))}%` }} />
@@ -345,7 +351,7 @@ function Bar({ label, mark, outOf, band }: { label: string; mark: number; outOf:
 
 function Comments({ title, comment }: { title: string; comment: CommentView }) {
   return (
-    <section className="mt-6">
+    <section className="card mt-6 p-5 sm:p-6">
       <h2 className="text-lg font-semibold">{title}</h2>
       <CommentBody comment={comment} />
     </section>
@@ -354,9 +360,12 @@ function Comments({ title, comment }: { title: string; comment: CommentView }) {
 
 function Details({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="card mt-4 p-4">
-      <summary className="cursor-pointer font-semibold">{title}</summary>
-      <div className="mt-3 overflow-x-auto">{children}</div>
+    <details className="card group mt-4">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[var(--radius-card)] px-4 font-semibold hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-90" />
+      </summary>
+      <div className="overflow-x-auto px-4 pb-4">{children}</div>
     </details>
   );
 }
@@ -393,7 +402,7 @@ function VersionPicker({
 }) {
   return (
     <div className="mt-6">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Versions</h2>
+      <h2 className="eyebrow">Versions</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         {versions.map((v) => {
           const active = selected === null ? v.current : selected === v.version;
@@ -402,7 +411,7 @@ function VersionPicker({
               key={v.version}
               onClick={() => onSelect(v.current ? null : v.version)}
               aria-pressed={active}
-              className={`rounded-xl px-3 py-2 text-left text-sm ring-1 ${active ? "bg-brand-900 text-white ring-brand-900" : "bg-white ring-slate-300 hover:ring-brand-300"}`}
+              className={`min-h-11 rounded-lg px-3 py-2 text-left text-sm ring-1 ${active ? "bg-brand-800 text-white ring-brand-800" : "bg-white ring-[var(--color-line-strong)] hover:ring-brand-400"}`}
             >
               <span className="block font-semibold">
                 {modelName(v.model)} · {v.content + v.language}/{total}
@@ -446,13 +455,13 @@ function StrandTable({ report }: { report: ScriptDetail["marking"] extends infer
           ...Object.entries(strands).map(([name, s]) => (
             <tr key={`${k}-${name}`} className="align-top">
               <td className="py-1.5 pr-2">{STRAND_LABEL[name] ?? name}</td>
-              <td className="py-1.5 pr-2 tabular-nums">{s.mark}</td>
+              <td className="py-1.5 pr-2 num">{s.mark}</td>
               <td className="py-1.5">{s.reason}</td>
             </tr>
           )),
           <tr key={`${k}-avg`} className="font-semibold">
             <td className="py-1.5 pr-2">{k === "content" ? "Content" : "Language"} (average, rounded)</td>
-            <td className="py-1.5 pr-2 tabular-nums">{mark}</td>
+            <td className="py-1.5 pr-2 num">{mark}</td>
             <td />
           </tr>,
         ])}

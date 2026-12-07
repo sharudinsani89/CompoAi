@@ -103,7 +103,7 @@ export function CameraCapture({
         <span className="text-sm text-white/80">
           {count === 0 ? `Photograph each ${label} page` : `${count} page${count === 1 ? "" : "s"} taken`}
         </span>
-        <button onClick={onClose} className="rounded-full bg-white px-4 py-1.5 font-semibold text-black">
+        <button onClick={onClose} className="min-h-11 rounded-full bg-white px-5 font-semibold text-black">
           {count ? "Done" : "Cancel"}
         </button>
       </div>
