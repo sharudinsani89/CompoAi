@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.9 | Created: 14 October 2026 | Updated: 8 December 2026 (v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.9.1 | Created: 14 October 2026 | Updated: 8 December 2026 (v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -230,7 +230,7 @@ Give two sub-marks on the full 18-mark scale, each with its own band from the ta
    by step: "shot off like a bullet from a gun", "face first", "it felt like hours", "the look of disapproval… crushed me"),
    makes a schedule (a short bridge), then wins the next race in a second developed scene ("This time, I did not slip and
    fall"), and closes with the coach's echoing speech and a return to the present. The teacher marked Content 16
-   (relevance 17, development 16): Band 5. Compare the scripts marked 12–14 below, where everything after the choice is two
+   (relevance 16, development 16): Band 5. Compare the scripts marked 12–14 above, where everything after the choice is two
    to four sentences.
 
    **The theme moment still matters most.** In a story that is otherwise developed, use these caps:
