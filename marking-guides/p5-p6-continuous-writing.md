@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.8 | Created: 14 October 2026 | Updated: 7 December 2026 (v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.9 | Created: 14 October 2026 | Updated: 8 December 2026 (v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -133,7 +133,7 @@ Before scoring:
 - Do not guess an unclear word and then penalise the guess.
 - If handwriting supports more than one reading, show the alternatives and state the uncertainty.
 - An unclear **berated** must not become a confirmed **beated** error merely because an OCR system produces that reading.
-- Do not count crossed-out words or successfully corrected spellings as final errors.
+- Do not count crossed-out words or successfully corrected spellings as final errors. A word the pupil has struck through is not part of the text: read the sentence without it before judging it (v1.9).
 - Do not silently repair clear final errors before assessing them.
 - If an insertion is cramped, reconstruct its apparent intended placement transparently; do not invent additional grammatical penalties from layout alone.
 - If a small part is unclear, assess what is readable and state any material limitation.
@@ -200,6 +200,7 @@ Give two sub-marks on the full 18-mark scale, each with its own band from the ta
    | How the parts are developed | Development and interest |
    | --- | --- |
    | Every part developed with descriptive details; showing, not just telling, throughout; parts roughly equal | Band 5 (16–18) |
+   | **Band 5 story (v1.9):** the climax, the resolution and the ending each have their own developed scene (not a line or two after the choice), and the story has a deliberate shape: a frame or flashback, an echo of an earlier moment, or a second climax that answers the first | **16** (17–18 when the middle is as vivid as the climax) |
    | Most parts developed with descriptive details; one part, often the climax or the ending, is thinner | Band 4 (13–15) (13 when the thinner part is the climax) |
    | **Developed build-up and shown dilemma (v1.8):** the build-up has descriptive details AND the dilemma is shown (the character's thoughts and feelings as they weigh the choice, e.g. body reactions, a rush of questions, recalling a rule or a parent's words); the choice itself, the resolution and the ending are brief | **13** (Band 4, lower). This is **not** "mostly told" |
    | **Told dilemma, thin choice, otherwise sufficient (v1.8):** the parts are sufficiently developed, but the dilemma is only listed (options and consequences stated, without shown feelings) and the choice is a line or two with no thoughts or feelings | **10–11**, so that Content is the top of Band 3 (**12**) |
@@ -215,6 +216,22 @@ Give two sub-marks on the full 18-mark scale, each with its own band from the ta
    slogan; a tense debate over keeping money after a fall) but brief returns and endings were marked Content 14
    (relevance 14, development 13). A script with a vivid opening and a listed pros-and-cons dilemma, followed by
    "he wrote down the answers by himself", was marked Content 12.
+
+   **What is not a thin part (teacher's decision, v1.9).**
+   - **A summary that moves time on** between two developed scenes (for example "I made a schedule… my studies improved…"
+     between a failed race and the race that redeems it) is a bridge, not a told part. Judge the scenes on either side.
+   - **A stated lesson at the end** does not make the ending thin when the story has already shown that lesson in action
+     (for example, a second race that proves the character's new determination). A lesson stated *instead of* shown is
+     still thin.
+   - **A long closing speech** that echoes an earlier speech is part of the shape, not padding.
+
+   Calibration (P6 "an opportunity", 4 pages): the story opens in the present ("I sat on my bed… my mind drifted back to the
+   time when I had an opportunity, and nearly lost it"), is chosen for the team, fears failing, falls in a relay (shown step
+   by step: "shot off like a bullet from a gun", "face first", "it felt like hours", "the look of disapproval… crushed me"),
+   makes a schedule (a short bridge), then wins the next race in a second developed scene ("This time, I did not slip and
+   fall"), and closes with the coach's echoing speech and a return to the present. The teacher marked Content 16
+   (relevance 17, development 16): Band 5. Compare the scripts marked 12–14 below, where everything after the choice is two
+   to four sentences.
 
    **The theme moment still matters most.** In a story that is otherwise developed, use these caps:
    - If the theme moment is **thin** (brief, told rather than shown, or rushed, but with some reasons or
@@ -349,6 +366,21 @@ decide the mark. Three things matter more:
 Calibration: three P5 "being honest" scripts each had about 25–35 confirmed errors, mostly minor. The one with sustained
 vivid expression and controlled sentences was Language 14; the one with some ambitious words but more awkward sentences was
 12; the one whose middle slipped into awkward sentences and which jumped in time was 11.
+
+**Band 5 language with minor slips (teacher's decision, v1.9).** Top-band language need not be error-free:
+
+- **Accuracy 14** (above the 12 for simpler well-controlled sentences in the list above) when the script sustains complex sentences (subordinate clauses, "-ing" and "As…" openings, relative
+  clauses) that are mostly controlled, and the errors are mainly minor surface slips ("catched", "ever" for "even", a
+  missing comma) at a low rate for the script's length. Judge the rate against the length: 35–40 minor slips in about 750
+  words is not the same as 30 in 450.
+- **Range 17** when vivid, original expression appears in **every** paragraph: personification, idioms, similes and precise
+  verbs throughout, not clustered in one scene.
+- **Organisation 17** when a frame, flashback or mirrored ending is handled cleanly, with clear time markers between scenes.
+
+Calibration: the P6 "opportunity" script above had about 40 confirmed slips in about 750 words, mostly minor, with
+sustained imagery ("the rain sang its own melodious song", "rooted to the ground", "like a lightning bolt", "passed with
+flying colours", "etched in my mind forever") and a clean frame. The teacher marked Language 16 (accuracy 14, range 17,
+organisation 17).
 
 **Language & Organisation = the average of the three, rounded (halves round up).** Example: accuracy in Band 3 (11) with
 vocabulary and organisation in Band 4 (14 each) gives 13. Do not limit the whole mark to 9–12 just because one sub-mark

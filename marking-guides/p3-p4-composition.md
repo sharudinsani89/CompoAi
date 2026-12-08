@@ -1,6 +1,6 @@
 # p3-p4 composition marking scheme
 
-Version: 1.7 | Created: 29 November 2026 | Updated: 4 December 2026 (v1.6–1.7: development judged across every part of the story; teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
+Version: 1.8 | Created: 29 November 2026 | Updated: 8 December 2026 (v1.8: what a 9–10 story looks like; time-bridging summaries and earned lessons are not thin parts; top-range language sub-marks. v1.6–1.7: development judged across every part of the story; teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
 
 ## 1. Purpose and status
 
@@ -135,7 +135,7 @@ Younger pupils' handwriting is often less regular. Apply these safeguards carefu
 - Do not guess an unclear word and then penalise the guess.
 - If handwriting supports more than one reading, show the alternatives and state the uncertainty.
 - Letter reversals or unusual letter shapes are not spelling errors when the intended letter is clear.
-- Do not count crossed-out words or successfully corrected spellings as final errors.
+- Do not count crossed-out words or successfully corrected spellings as final errors. A word the pupil has struck through is not part of the text: read the sentence without it before judging it (v1.8).
 - Do not silently repair clear final errors before assessing them.
 - If an insertion is cramped, reconstruct its apparent intended placement transparently; do not invent additional grammatical penalties from layout alone.
 - If a small part is unclear, assess what is readable and state any material limitation.
@@ -198,11 +198,19 @@ Give two sub-marks on the full 10-mark scale, each with its own range from the t
    | How the parts are developed | Development and interest |
    | --- | --- |
    | Every part developed with descriptive details; showing, not just telling, throughout; parts roughly equal | 9–10 |
+   | **Top-range story (v1.8):** the key moment, what happens after it and the ending each have their own developed scene (not a line or two after the key moment), and the story has a deliberate shape: it starts and ends in the same place, looks back on a memory, or repeats an earlier moment with a different result | **9** (10 when every part is as vivid as the key moment) |
    | Most parts developed with descriptive details; one part, often the climax or the ending, is thinner | 7–8 (7 when the thinner part is the climax) |
    | **Mostly told:** at most one or two parts (often the build-up) have some details or feelings; the rest report events | **5–6** (6 when two parts are developed) |
    | **Mostly told AND the key moment is barely there** (a single sentence, with no reason and no feelings) | **4** (one step lower) |
    | Hardly any descriptive detail in any part | 3–4 |
    | Bare outline, vague or confusing | 1–2 |
+
+   **What is not a thin part (teacher's decision, v1.8, as for P5/P6).**
+   - **A short summary that moves time on** between two developed scenes ("Every day after that, I packed my bag the night
+     before…") is a bridge, not a told part. Judge the scenes on either side.
+   - **A stated lesson at the end** does not make the ending thin when the story has already shown that lesson in action
+     (for example, the next time, the character remembers and the reader sees it). A lesson stated *instead of* shown is
+     still thin.
 
    **The key moment still matters most.** In a story that is otherwise developed, use these caps:
    - If the key moment is **thin** (brief, told rather than shown, or rushed, but with some reasons or
@@ -322,6 +330,17 @@ fits that aspect, then take the average. One weak aspect does not pull the other
 2. **Vocabulary and range:** vocabulary and sentence variety. Credit ambitious word choices even when a few are slightly
    misused (the wrong word is an accuracy point).
 3. **Organisation:** sequencing, paragraphing and linking, judged on structure and flow, not on grammar slips.
+
+**Top-range language with minor slips (teacher's decision, v1.8, as for P5/P6).** Language in the 9–10 range need not be
+error-free. Do not let the number of minor slips decide the mark; judge the rate against the length of the script:
+
+- **Accuracy 8** when the pupil writes longer, joined sentences (with "when", "as", "because", "-ing" phrases) that are
+  mostly controlled, and the errors are mainly minor surface slips (a wrong past tense such as "catched", a missing comma,
+  a misspelt longer word) that never make the reader reread.
+- **Vocabulary and range 9** when good word choices appear in **every** paragraph (similes, idioms, sound words, precise
+  verbs such as "scrambled", "dashed", "wailed"), not just in one scene.
+- **Organisation 9** when the story starts and ends in the same place, or looks back on a memory, and handles it clearly,
+  with time words between scenes ("The next morning", "As soon as", "This time").
 
 **Language & Organisation = the average of the three, rounded (halves round up).** Example: accuracy in 5–6 (6) with
 vocabulary and organisation in 7–8 (8 each) gives 7.3, so 7. Do not limit the whole mark to 5–6 just because one sub-mark
