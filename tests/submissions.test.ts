@@ -29,7 +29,7 @@ describe("guides", () => {
     const { guides } = (await res.json()) as { guides: { id: string; totalMarks: number; text?: string; version: string }[] };
     expect(guides.map((g) => [g.id, g.totalMarks])).toEqual([[P34, 20], [P56, 36]]);
     expect(guides.every((g) => g.text === undefined)).toBe(true);
-    expect(guides.map((g) => g.version)).toEqual(["1.8", "1.12"]);
+    expect(guides.map((g) => g.version)).toEqual(["1.8", "1.13"]);
   });
 });
 
