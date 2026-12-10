@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { BackLink } from "../components/Layout";
 import { api, scriptPageUrl, type ReportVersion, type ScriptDetail } from "../api";
-import { Avatar, Chip } from "../components/StudentBits";
+import { Avatar, Chip, PupilPicker } from "../components/StudentBits";
 import { CommentBody } from "../components/CommentBody";
 import { commentsOf, type CommentView } from "../lib/comments";
 import { canvasesToPdf, coordinateUnit, loadImage, renderScript, type Scores } from "../lib/annotate";
@@ -33,6 +33,8 @@ export function ScriptReport() {
   const viewingOld = version !== null && !versions.find((v) => v.version === version)?.current;
 
   const s = data?.script;
+  // The class-list name once matched, else the name read from the script.
+  const pupil = s ? (s.student ?? s.name) : "";
   const report = data?.marking?.report;
   const [c, l] = s?.guide?.components ?? [];
   const scores: Scores | null =
@@ -68,7 +70,7 @@ export function ScriptReport() {
   }
 
   async function remark() {
-    if (!s || !window.confirm(`Mark ${s.name}'s script again from scratch? The new report replaces this one, and approval is cleared.`)) return;
+    if (!s || !window.confirm(`Mark ${pupil}'s script again from scratch? The new report replaces this one, and approval is cleared.`)) return;
     setSaving(true);
     try {
       await api.remark(s.id);
@@ -81,7 +83,7 @@ export function ScriptReport() {
   }
 
   async function remove() {
-    if (!s || !window.confirm(`Delete ${s.name}'s script and report? This can't be undone.`)) return;
+    if (!s || !window.confirm(`Delete ${pupil}'s script and report? This can't be undone.`)) return;
     try {
       await api.deleteScript(s.id);
       navigate(`/projects/${s.projectId}`);
@@ -94,7 +96,7 @@ export function ScriptReport() {
     if (!pages || !s) return;
     setPdfBusy(true);
     try {
-      const title = `${s.projectTitle} - ${s.name} (annotated)`;
+      const title = `${s.projectTitle} - ${pupil} (annotated)`;
       const blob = await canvasesToPdf(pages, title);
       const file = new File([blob], `${title.replace(/[\\/:*?"<>|]+/g, " ")}.pdf`, { type: "application/pdf" });
       // Phones: open the share sheet (print, save to Files, send). Elsewhere: download.
@@ -123,21 +125,21 @@ export function ScriptReport() {
       {s && (
         <div className="mx-auto max-w-2xl lg:max-w-none">
           <header className="mt-4 flex items-start gap-4">
-            <Avatar name={s.name} tone={s.approvedAt ? "emerald" : "amber"} size="lg" />
+            <Avatar name={pupil} tone={s.approvedAt ? "emerald" : "amber"} size="lg" />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-3xl font-semibold tracking-tight">{s.name}</h1>
+                <h1 className="text-3xl font-semibold tracking-tight">{pupil}</h1>
                 <button
                   type="button"
                   className="btn btn-ghost min-h-10 rounded-lg px-2.5"
-                  aria-label="Edit the pupil's name"
+                  aria-label="Edit the name read from the script"
                   title="Edit name"
                   onClick={async () => {
-                    const name = window.prompt("Pupil's name", s.name)?.trim();
+                    const name = window.prompt("Name on the script", s.name)?.trim();
                     if (!name || name === s.name) return;
                     try {
                       const r = await api.renameScript(s.id, name);
-                      setData((d) => d && { ...d, script: { ...d.script, name: r.name } });
+                      setData((d) => d && { ...d, script: { ...d.script, ...r } });
                     } catch (e) {
                       setError((e as Error).message);
                     }
@@ -150,6 +152,35 @@ export function ScriptReport() {
                 {s.guide?.name ?? "Composition"} · {s.projectTitle}
                 {s.classLabel && !s.projectTitle.includes(s.classLabel) && ` · ${s.classLabel}`}
               </p>
+              {s.roster && s.roster.length > 0 && (
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  {s.student ? (
+                    <span className="text-slate-600">
+                      {s.match === "manual" ? "Matched by you" : "Matched to the class list"}
+                      {s.match !== "exact" && s.student.toLowerCase() !== s.name.toLowerCase() && ` · written as “${s.name}”`}
+                    </span>
+                  ) : (
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900">
+                      “{s.name}” isn't on the class list
+                    </span>
+                  )}
+                  <PupilPicker
+                    roster={s.roster}
+                    suggestions={s.suggestions}
+                    student={s.student}
+                    manual={s.match === "manual"}
+                    label="Pupil on the class list"
+                    onPick={async (student) => {
+                      try {
+                        const r = await api.matchPupil(s.id, student);
+                        setData((d) => d && { ...d, script: { ...d.script, ...r } });
+                      } catch (e) {
+                        setError((e as Error).message);
+                      }
+                    }}
+                  />
+                </div>
+              )}
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Chip kind={s.status !== "done" ? (s.status === "failed" ? "failed" : s.status === "marking" ? "marking" : "queued") : s.approvedAt ? "approved" : "review"} />
                 {s.usesTeacherMarks && (

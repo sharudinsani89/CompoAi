@@ -163,4 +163,11 @@ export const MIGRATIONS: { id: string; statements: string[] }[] = [
       `CREATE INDEX IF NOT EXISTS idx_projects_class ON projects(class_id)`,
     ],
   },
+  {
+    id: "0011_script_student",
+    statements: [
+      // The class-list pupil the teacher matched this script to. Null: matched automatically from the name read on the script.
+      `ALTER TABLE scripts ADD COLUMN student TEXT`,
+    ],
+  },
 ];

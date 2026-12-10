@@ -1,8 +1,9 @@
 import { Hono } from "hono";
 import { getUser } from "../auth";
+import { matchName } from "../lib/names";
 import { getGuide } from "../marking/guides";
 import type { AppEnv } from "../types";
-import { CAN_ACCESS, getOwnClass } from "./access";
+import { CAN_ACCESS, classRoster, getOwnClass } from "./access";
 
 export type ProjectSummary = {
   id: string;
@@ -125,6 +126,7 @@ type ScriptRow = {
   id: string;
   submission_id: string;
   student_label: string;
+  student: string | null;
   class_label: string | null;
   page_numbers: string;
   split_confidence: string | null;
@@ -180,7 +182,7 @@ projects.get("/:id", async (c) => {
     .bind(project.id)
     .all<SubmissionRow>();
   const scriptRows = await c.env.DB.prepare(
-    `SELECT s.id, s.submission_id, s.student_label, s.class_label, s.page_numbers, s.split_confidence, s.status, s.error,
+    `SELECT s.id, s.submission_id, s.student_label, s.student, s.class_label, s.page_numbers, s.split_confidence, s.status, s.error,
             r.scores, r.total, r.summary, r.approved_at,
             CASE WHEN s.status = 'done' THEN s.updated_at END AS graded_at
      FROM scripts s LEFT JOIN reports r ON r.script_id = s.id
@@ -188,12 +190,15 @@ projects.get("/:id", async (c) => {
   )
     .bind(project.id)
     .all<ScriptRow>();
+  // The class list, for matching each script to a pupil (null when the project has no class).
+  const roster = project.classId ? await classRoster(c.env.DB, project.classId) : null;
   const scriptsBySubmission = new Map<string, unknown[]>();
   for (const r of scriptRows.results) {
     const list = scriptsBySubmission.get(r.submission_id) ?? [];
     list.push({
       id: r.id,
       name: r.student_label,
+      ...(roster ? matchName(r.student_label, roster, r.student) : { student: null, match: null, suggestions: [] }),
       classLabel: r.class_label,
       pages: JSON.parse(r.page_numbers) as number[],
       splitConfidence: r.split_confidence,
@@ -222,7 +227,7 @@ projects.get("/:id", async (c) => {
   const members = await c.env.DB.prepare("SELECT username FROM project_members WHERE project_id = ? ORDER BY added_at")
     .bind(project.id)
     .all<{ username: string }>();
-  return c.json({ project, submissions, members: members.results.map((m) => m.username) });
+  return c.json({ project, submissions, members: members.results.map((m) => m.username), roster });
 });
 
 /** Share a project with another teacher (owner only). */
@@ -262,7 +267,7 @@ projects.post("/", async (c) => {
   return c.json({ project: result.project }, 201);
 });
 
-type CommentRow = { id: string; student_label: string; class_label: string | null; comments: string | null; file_key: string | null };
+type CommentRow = { id: string; student_label: string; student: string | null; class_label: string | null; comments: string | null; file_key: string | null };
 
 /**
  * Every marked pupil's current comments (no marks), for the printable Students' comments sheet.
@@ -272,7 +277,7 @@ projects.get("/:id/comments", async (c) => {
   const project = await getAccessibleProject(c.env.DB, c.var.username, c.req.param("id"));
   if (!project) return c.json({ error: "Project not found" }, 404);
   const { results } = await c.env.DB.prepare(
-    `SELECT s.id, s.student_label, s.class_label, r.comments, r.file_key
+    `SELECT s.id, s.student_label, s.student, s.class_label, r.comments, r.file_key
      FROM scripts s JOIN reports r ON r.script_id = s.id
      WHERE s.project_id = ? AND s.status = 'done' AND r.approved_at IS NOT NULL ORDER BY s.created_at`,
   )
@@ -285,6 +290,7 @@ projects.get("/:id/comments", async (c) => {
   )
     .bind(project.id)
     .first<{ n: number }>();
+  const roster = project.classId ? await classRoster(c.env.DB, project.classId) : [];
   const pupils = await Promise.all(
     results.map(async (r) => {
       let comments: unknown = r.comments ? JSON.parse(r.comments) : null;
@@ -293,7 +299,7 @@ projects.get("/:id/comments", async (c) => {
         const old = obj ? ((await obj.json()) as { report?: { content?: { student_comment?: string }; language?: { student_comment?: string } } }) : null;
         comments = { content: { text: old?.report?.content?.student_comment ?? "" }, language: { text: old?.report?.language?.student_comment ?? "" } };
       }
-      return { scriptId: r.id, name: r.student_label, classLabel: r.class_label, comments };
+      return { scriptId: r.id, name: matchName(r.student_label, roster, r.student).student ?? r.student_label, classLabel: r.class_label, comments };
     }),
   );
   return c.json({ project, pupils, awaitingApproval: waiting?.n ?? 0 });

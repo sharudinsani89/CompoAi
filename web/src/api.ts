@@ -42,8 +42,18 @@ export type Submission = {
   scripts: Script[];
 };
 export type Score = { mark: number; outOf: number; band: string };
-export type Script = {
+/** How a script was matched to a pupil on the class list: the teacher chose, or the name read from it matched. */
+export type MatchKind = "manual" | "exact" | "partial" | "close";
+export type PupilMatch = {
+  /** The class-list pupil this script belongs to; null when it isn't matched yet. */
+  student: string | null;
+  match: MatchKind | null;
+  /** Likeliest pupils when unmatched. */
+  suggestions: string[];
+};
+export type Script = PupilMatch & {
   id: string;
+  /** The name read from the script. */
   name: string;
   classLabel: string | null;
   pages: number[];
@@ -65,6 +75,12 @@ export type ScriptDetail = {
     projectTitle: string;
     guide: { id: string; name: string; totalMarks: number; components: { name: string; marks: number }[] } | null;
     name: string;
+    student: string | null;
+    match: MatchKind | null;
+    suggestions: string[];
+    classId: string | null;
+    /** The class list; null when the project has no class. */
+    roster: string[] | null;
     classLabel: string | null;
     pageCount: number;
     uploadedPages: number[];
@@ -79,6 +95,31 @@ export type ScriptDetail = {
   marking: { model: string; markedAt: string; guideVersion: string; coordinates?: "px" | "permille"; report: MarkingReport } | null;
 };
 export type FileKind = "question" | "page";
+/** A script as listed on a class or pupil page. */
+export type ClassScript = {
+  id: string;
+  name: string;
+  student: string | null;
+  match: MatchKind | null;
+  projectId: string;
+  projectTitle: string;
+  guideId: string | null;
+  status: Script["status"];
+  scores: Script["scores"];
+  total: number | null;
+  approved: boolean;
+  gradedAt: string | null;
+  createdAt: string;
+};
+export type ClassDetailData = {
+  class: ClassSummary | null;
+  students: string[];
+  /** Scripts matched to each pupil, in the same order as students. */
+  scriptCounts?: number[];
+  /** Scripts whose name isn't on the class list yet. */
+  unmatched?: (ClassScript & { suggestions: string[] })[];
+  projects: Project[];
+};
 
 export class ApiError extends Error {
   constructor(
@@ -133,7 +174,14 @@ export const api = {
   remark: (id: string) => request<{ status: string }>(`/scripts/${encodeURIComponent(id)}/remark`, { method: "POST" }),
   retry: (id: string) => request<{ status: string }>(`/scripts/${encodeURIComponent(id)}/retry`, { method: "POST" }),
   renameScript: (id: string, name: string) =>
-    request<{ name: string }>(`/scripts/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ name }) }),
+    request<PupilMatch & { name: string }>(`/scripts/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ name }) }),
+  /** Match a script to a pupil on its class list; null goes back to matching by the name read from it. */
+  matchPupil: (id: string, student: string | null) =>
+    request<PupilMatch & { name: string }>(`/scripts/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ student }) }),
+  pupil: (classId: string, name: string) =>
+    request<{ class: ClassSummary; student: string; scripts: ClassScript[] }>(
+      `/classes/${encodeURIComponent(classId)}/pupils/${encodeURIComponent(name)}`,
+    ),
   approve: (id: string, approved: boolean) =>
     request<{ approved: boolean }>(`/scripts/${encodeURIComponent(id)}/approve`, { method: "POST", body: JSON.stringify({ approved }) }),
   me: () => request<Me>("/me"),
@@ -145,14 +193,13 @@ export const api = {
   updateProject: (id: string, changes: { classId?: string | null; title?: string }) =>
     request<{ project: Project }>(`/projects/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(changes) }).then((r) => r.project),
   classes: () => request<{ classes: ClassSummary[]; othersCount: number }>("/classes"),
-  class: (id: string) =>
-    request<{ class: ClassSummary | null; students: string[]; projects: Project[] }>(`/classes/${encodeURIComponent(id)}`),
+  class: (id: string) => request<ClassDetailData>(`/classes/${encodeURIComponent(id)}`),
   createClass: (name: string, students: string[]) =>
     request<{ class: ClassSummary }>("/classes", { method: "POST", body: JSON.stringify({ name, students }) }).then((r) => r.class),
   updateClass: (id: string, changes: { name?: string; students?: string[] }) =>
     request<{ class: ClassSummary; students: string[] }>(`/classes/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(changes) }),
   deleteClass: (id: string) => request<{ ok: true }>(`/classes/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  project: (id: string) => request<{ project: Project; submissions: Submission[]; members: string[] }>(`/projects/${encodeURIComponent(id)}`),
+  project: (id: string) => request<{ project: Project; submissions: Submission[]; members: string[]; roster: string[] | null }>(`/projects/${encodeURIComponent(id)}`),
   share: (projectId: string, username: string) =>
     request<{ shared: string }>(`/projects/${encodeURIComponent(projectId)}/members`, { method: "POST", body: JSON.stringify({ username }) }),
   unshare: (projectId: string, username: string) =>

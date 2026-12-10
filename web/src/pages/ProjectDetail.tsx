@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, fileUrl, OTHERS, type ClassSummary, type Guide, type Project, type Script, type Submission } from "../api";
 import { BackLink } from "../components/Layout";
-import { Avatar, Chip, type ChipKind } from "../components/StudentBits";
+import { Avatar, Chip, PupilPicker, type ChipKind } from "../components/StudentBits";
 
 const when = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 const graded = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -15,18 +15,22 @@ const UPLOAD_STATUS: Record<string, { label: string; tone: string }> = {
   done: { label: "Marked", tone: "bg-emerald-50 text-emerald-900 ring-emerald-200" },
   failed: { label: "Couldn't sort pages", tone: "bg-red-50 text-red-900 ring-red-200" },
 };
+const normal = (n: string) => n.toLowerCase().replace(/\s+/g, " ").trim();
 const IN_PROGRESS = new Set(["submitted", "splitting", "split"]);
 const POLL_MS = 15_000;
 const PREVIEW = 8;
 
-type Data = { project: Project; submissions: Submission[]; members: string[] };
-type Filter = "all" | "review" | "progress" | "attention" | "approved";
+type Data = { project: Project; submissions: Submission[]; members: string[]; roster: string[] | null };
+type Filter = "all" | "review" | "progress" | "attention" | "approved" | "unmatched";
+
+/** The class-list name once matched, else the name read from the script. */
+const shown = (s: Script) => s.student ?? s.name;
 type SortKey = "name" | "score" | "graded";
 type Sort = { key: SortKey; dir: "asc" | "desc" };
 
 const chipOf = (s: Script): ChipKind =>
   s.status === "done" ? (s.approved ? "approved" : "review") : s.status === "failed" ? "failed" : s.status === "marking" ? "marking" : "queued";
-const filterOf = (s: Script): Exclude<Filter, "all"> =>
+const filterOf = (s: Script): Exclude<Filter, "all" | "unmatched"> =>
   s.status === "done" ? (s.approved ? "approved" : "review") : s.status === "failed" ? "attention" : "progress";
 
 const FILTERS: { key: Filter; label: string }[] = [
@@ -35,6 +39,7 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "progress", label: "In progress" },
   { key: "attention", label: "Needs attention" },
   { key: "approved", label: "Approved" },
+  { key: "unmatched", label: "Not on class list" },
 ];
 const SORT_OPTIONS: { value: string; label: string; sort: Sort }[] = [
   { value: "name-asc", label: "Name (A–Z)", sort: { key: "name", dir: "asc" } },
@@ -48,15 +53,15 @@ const SORT_OPTIONS: { value: string; label: string; sort: Sort }[] = [
 /** Pupils without a score or graded date always sort to the bottom, whichever direction. */
 function sortPupils(list: Script[], { key, dir }: Sort) {
   const sign = dir === "asc" ? 1 : -1;
-  const value = (s: Script) => (key === "name" ? s.name.toLowerCase() : key === "score" ? s.total : s.gradedAt);
+  const value = (s: Script) => (key === "name" ? shown(s).toLowerCase() : key === "score" ? s.total : s.gradedAt);
   return [...list].sort((a, b) => {
     const va = value(a);
     const vb = value(b);
-    if (va == null && vb == null) return a.name.localeCompare(b.name);
+    if (va == null && vb == null) return shown(a).localeCompare(shown(b));
     if (va == null) return 1;
     if (vb == null) return -1;
     const cmp = typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb));
-    return cmp * sign || a.name.localeCompare(b.name);
+    return cmp * sign || shown(a).localeCompare(shown(b));
   });
 }
 
@@ -92,11 +97,21 @@ export function ProjectDetail() {
 
   const pupils = useMemo(() => data?.submissions.flatMap((s) => s.scripts) ?? [], [data]);
   const counts = useMemo(() => {
-    const c: Record<Filter, number> = { all: pupils.length, review: 0, progress: 0, attention: 0, approved: 0 };
-    for (const p of pupils) c[filterOf(p)]++;
+    const c: Record<Filter, number> = { all: pupils.length, review: 0, progress: 0, attention: 0, approved: 0, unmatched: 0 };
+    for (const p of pupils) {
+      c[filterOf(p)]++;
+      if (data?.roster && !p.student) c.unmatched++;
+    }
     return c;
-  }, [pupils]);
-  const rows = useMemo(() => sortPupils(filter === "all" ? pupils : pupils.filter((p) => filterOf(p) === filter), sort), [pupils, filter, sort]);
+  }, [pupils, data?.roster]);
+  const rows = useMemo(
+    () =>
+      sortPupils(
+        filter === "all" ? pupils : pupils.filter((p) => (filter === "unmatched" ? !p.student : filterOf(p) === filter)),
+        sort,
+      ),
+    [pupils, filter, sort],
+  );
 
   const guide = guides.find((g) => g.id === data?.project.guideId);
   const isOwner = data?.project.role === "owner";
@@ -179,6 +194,21 @@ export function ProjectDetail() {
             </div>
           ))}
 
+          {counts.unmatched > 0 && (
+            <div className="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
+              {counts.unmatched === 1 ? "1 script's name isn't" : `${counts.unmatched} scripts' names aren't`} on the class list.
+              Choose the right pupil for each in the list below.{" "}
+              {filter !== "unmatched" && (
+                <button onClick={() => setFilter("unmatched")} className="font-medium text-brand-800 underline">Show them</button>
+              )}
+            </div>
+          )}
+          {data.project.classId && data.roster?.length === 0 && pupils.length > 0 && (
+            <p className="mt-6 rounded-xl bg-white px-4 py-3 text-sm text-slate-600">
+              Add pupils to {data.project.className}'s class list to match scripts to them.
+            </p>
+          )}
+
           {pupils.length > 0 && <Stats pupils={pupils} />}
 
           {data.submissions.length === 0 ? (
@@ -240,11 +270,13 @@ export function ProjectDetail() {
                       <PupilRow
                         key={s.id}
                         s={s}
+                        roster={data.roster?.length ? data.roster : null}
+                        onMatch={(student) => act(api.matchPupil(s.id, student))}
                         onOpen={() => navigate(`/scripts/${s.id}`)}
                         onRetry={s.status === "failed" ? () => act(api.retry(s.id)) : undefined}
                         onDelete={
                           isOwner && s.status === "failed"
-                            ? () => window.confirm(`Delete ${s.name}? This can't be undone.`) && act(api.deleteScript(s.id))
+                            ? () => window.confirm(`Delete ${shown(s)}? This can't be undone.`) && act(api.deleteScript(s.id))
                             : undefined
                         }
                       />
@@ -337,7 +369,22 @@ function Stats({ pupils }: { pupils: Script[] }) {
   );
 }
 
-function PupilRow({ s, onOpen, onRetry, onDelete }: { s: Script; onOpen: () => void; onRetry?: () => void; onDelete?: () => void }) {
+function PupilRow({
+  s,
+  roster,
+  onMatch,
+  onOpen,
+  onRetry,
+  onDelete,
+}: {
+  s: Script;
+  roster: string[] | null;
+  onMatch: (student: string | null) => void;
+  onOpen: () => void;
+  onRetry?: () => void;
+  onDelete?: () => void;
+}) {
+  const name = shown(s);
   const chip = chipOf(s);
   const outOf = s.scores ? s.scores.content.outOf + s.scores.language.outOf : null;
   const openable = s.status === "done";
@@ -349,17 +396,26 @@ function PupilRow({ s, onOpen, onRetry, onDelete }: { s: Script; onOpen: () => v
     >
       <td className="py-3 pl-4 pr-3">
         <div className="flex items-center gap-3">
-          <Avatar name={s.name} tone={tone} size="sm" />
+          <Avatar name={name} tone={tone} size="sm" />
           <div className="min-w-0">
             {openable ? (
               <Link to={`/scripts/${s.id}`} onClick={(e) => e.stopPropagation()} className="font-semibold text-slate-900 hover:text-brand-800">
-                {s.name}
+                {name}
               </Link>
             ) : (
-              <span className="font-semibold text-slate-900">{s.name}</span>
+              <span className="font-semibold text-slate-900">{name}</span>
             )}
             {s.splitConfidence === "low" && (
               <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-900" title="Check the name and pages">check</span>
+            )}
+            {s.student && s.match !== "exact" && normal(s.student) !== normal(s.name) && (
+              <p className="break-words text-xs text-slate-500">Written as “{s.name}”</p>
+            )}
+            {roster && !s.student && (
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-900">Not on class list</span>
+                <PupilPicker roster={roster} suggestions={s.suggestions} student={null} manual={false} onPick={onMatch} label={`Match ${s.name} to a pupil`} />
+              </div>
             )}
             <p className="line-clamp-2 break-words text-xs text-slate-500">
               {s.status === "failed" ? s.error : `${s.pages.length} page${s.pages.length === 1 ? "" : "s"}${s.classLabel ? ` · ${s.classLabel}` : ""}`}
@@ -388,13 +444,13 @@ function PupilRow({ s, onOpen, onRetry, onDelete }: { s: Script; onOpen: () => v
       <td className="px-2 py-3 sm:px-3">
         <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:justify-end">
           {onRetry && (
-            <button onClick={(e) => { e.stopPropagation(); onRetry(); }} className="btn btn-secondary btn-sm" aria-label={`Retry ${s.name}`}>
+            <button onClick={(e) => { e.stopPropagation(); onRetry(); }} className="btn btn-secondary btn-sm" aria-label={`Retry ${name}`}>
               <RotateCw className="h-3.5 w-3.5" aria-hidden />
               <span className="hidden sm:inline">Retry</span>
             </button>
           )}
           {onDelete && (
-            <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="btn btn-danger btn-sm" aria-label={`Delete ${s.name}`}>
+            <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="btn btn-danger btn-sm" aria-label={`Delete ${name}`}>
               <Trash2 className="h-3.5 w-3.5" aria-hidden />
             </button>
           )}

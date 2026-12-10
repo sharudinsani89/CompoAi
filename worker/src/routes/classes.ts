@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { matchName, normaliseName, type NameMatch } from "../lib/names";
 import type { AppEnv } from "../types";
 import { CAN_ACCESS } from "./access";
 import { listProjects } from "./projects";
@@ -103,7 +104,56 @@ classes.post("/", async (c) => {
   return c.json({ class: toSummary(row!, user) }, 201);
 });
 
-/** One class: its pupils and the projects the user can see. "others" lists projects with no class. */
+type ScriptRow = {
+  id: string;
+  student_label: string;
+  student: string | null;
+  status: string;
+  project_id: string;
+  project_title: string;
+  guide_id: string | null;
+  scores: string | null;
+  total: number | null;
+  approved_at: string | null;
+  graded_at: string | null;
+  created_at: string;
+};
+
+/** Every script in the class's projects that the user can see, each matched to a pupil on the class list. */
+async function classScripts(db: D1Database, user: string, classId: string, roster: string[]) {
+  const { results } = await db
+    .prepare(
+      `SELECT s.id, s.student_label, s.student, s.status, s.project_id, p.title AS project_title, p.guide_id,
+              r.scores, r.total, r.approved_at, CASE WHEN s.status = 'done' THEN s.updated_at END AS graded_at, s.created_at
+       FROM scripts s JOIN projects p ON p.id = s.project_id LEFT JOIN reports r ON r.script_id = s.id
+       WHERE p.class_id = ? AND ${CAN_ACCESS}
+       ORDER BY p.created_at DESC, s.created_at`,
+    )
+    .bind(classId, user, user)
+    .all<ScriptRow>();
+  return results.map((r) => ({ row: r, ...matchName(r.student_label, roster, r.student) }));
+}
+
+const scriptView = (r: ScriptRow, m: NameMatch) => ({
+  id: r.id,
+  name: r.student_label,
+  student: m.student,
+  match: m.match,
+  projectId: r.project_id,
+  projectTitle: r.project_title,
+  guideId: r.guide_id,
+  status: r.status,
+  scores: r.scores ? JSON.parse(r.scores) : null,
+  total: r.total,
+  approved: Boolean(r.approved_at),
+  gradedAt: r.graded_at,
+  createdAt: r.created_at,
+});
+
+/**
+ * One class: its pupils (with how many scripts each has), the projects the user can see, and scripts whose name
+ * isn't on the class list yet. "others" lists projects with no class.
+ */
 classes.get("/:id", async (c) => {
   const user = c.var.username;
   const id = c.req.param("id");
@@ -114,7 +164,31 @@ classes.get("/:id", async (c) => {
   const row = await getVisibleClass(c.env.DB, user, id);
   if (!row) return c.json({ error: "Class not found" }, 404);
   const projects = await listProjects(c.env.DB, user, "p.class_id = ?", [id]);
-  return c.json({ class: toSummary(row, user), students: JSON.parse(row.students) as string[], projects });
+  const students = JSON.parse(row.students) as string[];
+  const scripts = await classScripts(c.env.DB, user, id, students);
+  const counts = new Map<string, number>();
+  for (const s of scripts) if (s.student) counts.set(s.student, (counts.get(s.student) ?? 0) + 1);
+  return c.json({
+    class: toSummary(row, user),
+    students,
+    scriptCounts: students.map((n) => counts.get(n) ?? 0),
+    unmatched: scripts.filter((s) => !s.student).map((s) => ({ ...scriptView(s.row, s), suggestions: s.suggestions })),
+    projects,
+  });
+});
+
+/** One pupil on the class list and every script matched to them, across the class's projects (newest project first). */
+classes.get("/:id/pupils/:name", async (c) => {
+  const user = c.var.username;
+  const id = c.req.param("id");
+  const row = id === OTHERS ? null : await getVisibleClass(c.env.DB, user, id);
+  if (!row) return c.json({ error: "Class not found" }, 404);
+  const students = JSON.parse(row.students) as string[];
+  const wanted = normaliseName(c.req.param("name"));
+  const student = students.find((n) => normaliseName(n) === wanted);
+  if (!student) return c.json({ error: "This pupil isn't on the class list." }, 404);
+  const scripts = (await classScripts(c.env.DB, user, id, students)).filter((s) => s.student === student);
+  return c.json({ class: toSummary(row, user), student, scripts: scripts.map((s) => scriptView(s.row, s)) });
 });
 
 /** Rename a class or replace its pupil list (owner only). */

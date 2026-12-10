@@ -9,6 +9,7 @@ import { Classes } from "./pages/Classes";
 import { Login } from "./pages/Login";
 import { NewSubmission } from "./pages/NewSubmission";
 import { ProjectDetail } from "./pages/ProjectDetail";
+import { PupilDetail } from "./pages/PupilDetail";
 import { ScriptReport } from "./pages/ScriptReport";
 import { StudentComments } from "./pages/StudentComments";
 
@@ -59,6 +60,7 @@ export function App() {
               <Route path="classes/new" element={<ClassForm />} />
               <Route path="classes/:id" element={<ClassDetail />} />
               <Route path="classes/:id/edit" element={<ClassForm />} />
+              <Route path="classes/:id/pupils/:name" element={<PupilDetail />} />
               <Route path="new" element={<NewSubmission />} />
               <Route path="projects/:id" element={<ProjectDetail />} />
               <Route path="scripts/:id" element={<ScriptReport />} />

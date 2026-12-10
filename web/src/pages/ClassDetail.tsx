@@ -1,13 +1,13 @@
 import { ChevronRight, FolderOpen, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { api, OTHERS, type ClassSummary, type Guide, type Project } from "../api";
+import { api, OTHERS, type ClassDetailData, type Guide } from "../api";
 import { ClassIcon } from "../components/ClassIcon";
 import { BackLink } from "../components/Layout";
 
 const dateFmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-type Data = { class: ClassSummary | null; students: string[]; projects: Project[] };
+type Data = ClassDetailData;
 
 /** One class: its marking projects and its pupils. The "others" id lists projects without a class. */
 export function ClassDetail() {
@@ -94,6 +94,31 @@ export function ClassDetail() {
         )}
       </section>
 
+      {data && !others && (data.unmatched?.length ?? 0) > 0 && (
+        <section className="mt-8" aria-label="Scripts not matched to a pupil">
+          <h2 className="list-header">Not on the class list ({data.unmatched!.length})</h2>
+          <p className="mb-2 px-4 text-sm text-slate-500">
+            The name read from these scripts didn't match a pupil. Open each one to choose the right pupil.
+          </p>
+          <ul className="list-group">
+            {data.unmatched!.map((u) => (
+              <li key={u.id}>
+                <Link to={`/scripts/${u.id}`} className="list-row">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium text-slate-900">“{u.name}”</span>
+                    <span className="block text-sm text-slate-500">
+                      {u.projectTitle}
+                      {u.suggestions.length > 0 && ` · maybe ${u.suggestions.join(" or ")}`}
+                    </span>
+                  </span>
+                  <ChevronRight className="chevron" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {data && !others && (
         <section className="mt-8" aria-label="Pupils">
           <h2 className="list-header">Pupils ({data.students.length})</h2>
@@ -104,12 +129,19 @@ export function ClassDetail() {
             </div>
           ) : (
             <ol className="list-group sm:columns-2 sm:gap-0" style={{ ["--row-inset" as string]: "3.25rem" }}>
-              {data.students.map((s, i) => (
-                <li key={s} className="list-row min-h-11 break-inside-avoid py-2">
-                  <span className="num w-6 text-right text-sm text-slate-500">{i + 1}</span>
-                  <span className="min-w-0 flex-1 break-words">{s}</span>
-                </li>
-              ))}
+              {data.students.map((s, i) => {
+                const n = data.scriptCounts?.[i] ?? 0;
+                return (
+                  <li key={s} className="break-inside-avoid">
+                    <Link to={`/classes/${id}/pupils/${encodeURIComponent(s)}`} className="list-row min-h-11 py-2">
+                      <span className="num w-6 text-right text-sm text-slate-500">{i + 1}</span>
+                      <span className="min-w-0 flex-1 break-words">{s}</span>
+                      <span className="num text-sm text-slate-500" aria-label={`${n} ${n === 1 ? "composition" : "compositions"}`}>{n}</span>
+                      <ChevronRight className="chevron" aria-hidden />
+                    </Link>
+                  </li>
+                );
+              })}
             </ol>
           )}
         </section>
