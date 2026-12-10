@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.11 | Created: 14 October 2026 | Updated: 10 December 2026 (v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.11.1 | Created: 14 October 2026 | Updated: 10 December 2026 (v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -358,8 +358,10 @@ decide the mark. Three things matter more:
   phrases in otherwise plain writing is **12–13**.
 - **Sentence control drives Accuracy.** Judge how well the sentences are built and how smoothly they read. Well-controlled
   sentences with surface slips (spelling, tense, missing articles, punctuation) that never make the reader reread: **12**.
-  Some tangled, awkward or run-on sentences that must be reread: **10–11**. A stretch of the script (for example the middle)
-  where sentences break down, so that accuracy varies across the script: Band 2, **7–8**.
+  Some tangled, awkward or run-on sentences that must be reread: **10–11**. One stretch of the script (for example the
+  middle or one page) where sentences break down, while the rest is mostly well constructed: **9–10**, still Band 3.
+  Band 2 (**7–8**) only when hard-to-follow or Singlish sentences outweigh the well-controlled ones across the whole
+  script (see below).
 - **Weigh each error by its effect on the reader (teacher's decision, v1.11).** Spelling and grammar slips that do not make
   the reader slow down or reread (a wrong tense, a missing article, a misspelt word that is still obvious) are penalised
   less. Language that makes the reader slow down or reread to understand it is penalised more, even when each word is
@@ -400,7 +402,8 @@ aspect by its descriptor:
 | B: fairly good sequencing, paragraphing and linking; fairly adequate vocabulary; fairly accurate | 12 (Band 3, upper) | 12 (Band 3) | 12 (Band 3) | **12** |
 | C: fairly good sequencing, paragraphing and linking; fairly adequate vocabulary; varying accuracy | 7 (Band 2) | 12 (Band 3) | 12 (Band 3) | **10** |
 
-Script A's paragraphs flow into each other and its vocabulary is adequate throughout, so Range and Organisation are Band 4
+Scripts A and B both have many slips, a few awkward or Singlish-flavoured sentences and one muddled stretch, but most of
+their sentences are well constructed, so Accuracy stays in Band 3 (11 and 12). Script A's paragraphs flow into each other and its vocabulary is adequate throughout, so Range and Organisation are Band 4
 even though it is not vivid in every paragraph. Scripts B and C share the same Range and Organisation wording, so the same
 marks; accuracy alone separates them. Script C has some well-controlled complex sentences and effective similes, but its accuracy
 varies across the script (Band 2): the teacher judged its Singlish phrasing and sentence arrangement (the two v1.11
