@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.10 | Created: 14 October 2026 | Updated: 10 December 2026 (v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.11 | Created: 14 October 2026 | Updated: 10 December 2026 (v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -360,6 +360,19 @@ decide the mark. Three things matter more:
   sentences with surface slips (spelling, tense, missing articles, punctuation) that never make the reader reread: **12**.
   Some tangled, awkward or run-on sentences that must be reread: **10–11**. A stretch of the script (for example the middle)
   where sentences break down, so that accuracy varies across the script: Band 2, **7–8**.
+- **Weigh each error by its effect on the reader (teacher's decision, v1.11).** Spelling and grammar slips that do not make
+  the reader slow down or reread (a wrong tense, a missing article, a misspelt word that is still obvious) are penalised
+  less. Language that makes the reader slow down or reread to understand it is penalised more, even when each word is
+  spelt correctly.
+- **Singlish phrasing and sentence arrangement lower Accuracy (teacher's decision, v1.11).** Sentences built on Singlish
+  or spoken patterns, not standard written English, are expression errors and count heavily, because the reader must
+  slow down to rebuild the sentence. Examples: "the first few questions were kind of easy - not so hard but not so easy
+  either" (spoken hedging, not a written sentence) and "he always carry with him 2 belt in case a student is a bit too
+  naughty" (Singlish word order and verb and plural forms). Weigh how often they recur against the well-controlled
+  sentences: when Singlish or hard-to-follow sentences outweigh the well-controlled ones, Accuracy is **Band 2 (7–8)**;
+  when they are few and most of the story is still well-constructed sentences, keep Accuracy in **Band 3** and lower it
+  within the band. Do not credit Singlish or casual spoken phrases
+  ("kind of", "a bit too", "so-so") as range.
 - **Paragraph flow and linking drive Organisation.** Smooth transitions, with each paragraph clearly leading into the
   next: **13–14**. An abrupt jump in time or place, an unsignposted flashback, or paragraphs that do not link: **10–11**.
 
@@ -389,8 +402,10 @@ aspect by its descriptor:
 
 Script A's paragraphs flow into each other and its vocabulary is adequate throughout, so Range and Organisation are Band 4
 even though it is not vivid in every paragraph. Scripts B and C share the same Range and Organisation wording, so the same
-marks; accuracy alone separates them. Script C's middle slips into awkward sentences that must be reread, so its accuracy
-varies across the script (Band 2).
+marks; accuracy alone separates them. Script C has some well-controlled complex sentences and effective similes, but its accuracy
+varies across the script (Band 2): the teacher judged its Singlish phrasing and sentence arrangement (the two v1.11
+examples above come from it), which make the reader slow down and reread, to outweigh its well-controlled sentences. Its organisation is "fairly good", not Band 4: it has a
+frame and time markers, but the flashback is abrupt.
 
 **Band 5 language with minor slips (teacher's decision, v1.9).** Top-band language need not be error-free:
 
