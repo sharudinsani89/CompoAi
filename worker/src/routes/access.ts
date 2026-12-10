@@ -5,3 +5,9 @@ export const CAN_ACCESS = `(p.owner = ? OR EXISTS (SELECT 1 FROM project_members
 export async function getOwnClass(db: D1Database, user: string, id: string) {
   return db.prepare("SELECT id, name FROM classes WHERE id = ? AND owner = ?").bind(id, user).first<{ id: string; name: string }>();
 }
+
+/** A class's pupil names, in the teacher's order ([] if the class is gone). */
+export async function classRoster(db: D1Database, classId: string) {
+  const row = await db.prepare("SELECT students FROM classes WHERE id = ?").bind(classId).first<{ students: string }>();
+  return row ? (JSON.parse(row.students) as string[]) : [];
+}

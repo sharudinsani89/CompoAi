@@ -1,9 +1,10 @@
 import { Hono, type Context } from "hono";
+import { matchName, normaliseName } from "../lib/names";
 import { getGuide } from "../marking/guides";
 import { reportPrefix } from "../marking/pipeline";
 import { MarkingReport } from "../marking/schema";
 import type { AppEnv } from "../types";
-import { CAN_ACCESS } from "./projects";
+import { CAN_ACCESS, classRoster } from "./access";
 import { deleteScriptFiles } from "./submissions";
 
 export const scripts = new Hono<AppEnv>();
@@ -14,6 +15,8 @@ type Row = {
   project_title: string;
   guide_id: string | null;
   student_label: string;
+  student: string | null;
+  class_id: string | null;
   class_label: string | null;
   image_keys: string;
   page_numbers: string;
@@ -32,7 +35,7 @@ type Row = {
 const getOwnedScript = (db: D1Database, user: string, id: string) =>
   db
     .prepare(
-      `SELECT s.id, s.project_id, p.title AS project_title, sub.guide_id, s.student_label, s.class_label, s.image_keys,
+      `SELECT s.id, s.project_id, p.title AS project_title, sub.guide_id, s.student_label, s.student, p.class_id, s.class_label, s.image_keys,
               s.page_numbers, s.split_confidence, s.status, s.error, r.file_key, r.approved_at, r.model,
               s.submission_id, p.owner AS project_owner, sub.use_teacher_marks
        FROM scripts s JOIN projects p ON p.id = s.project_id JOIN submissions sub ON sub.id = s.submission_id
@@ -47,12 +50,16 @@ scripts.get("/:id", async (c) => {
   const row = await getOwnedScript(c.env.DB, c.var.username, c.req.param("id"));
   if (!row) return c.json({ error: "Not found" }, 404);
   const guide = getGuide(row.guide_id);
+  const roster = row.class_id ? await classRoster(c.env.DB, row.class_id) : null;
   const script = {
     id: row.id,
     projectId: row.project_id,
     projectTitle: row.project_title,
     guide: guide && { id: guide.id, name: guide.name, totalMarks: guide.totalMarks, components: guide.components },
     name: row.student_label,
+    ...(roster ? matchName(row.student_label, roster, row.student) : { student: null, match: null, suggestions: [] }),
+    classId: row.class_id,
+    roster,
     classLabel: row.class_label,
     pageCount: (JSON.parse(row.image_keys) as string[]).length,
     uploadedPages: JSON.parse(row.page_numbers) as number[],
@@ -77,15 +84,34 @@ scripts.get("/:id", async (c) => {
   });
 });
 
-/** Correct a pupil's name (the split step reads it from handwriting). */
+/**
+ * Correct the name read from the script ({ name }), or match the script to a pupil on its class list
+ * ({ student: "<listed name>" }; null goes back to matching automatically).
+ */
 scripts.patch("/:id", async (c) => {
   const row = await getOwnedScript(c.env.DB, c.var.username, c.req.param("id"));
   if (!row) return c.json({ error: "Not found" }, 404);
-  const body = await c.req.json<{ name?: unknown }>().catch(() => ({}) as Record<string, unknown>);
-  const name = typeof body.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";
-  if (!name || name.length > 80) return c.json({ error: "Enter a name of 1 to 80 characters." }, 400);
-  await c.env.DB.prepare("UPDATE scripts SET student_label = ?, updated_at = ? WHERE id = ?").bind(name, new Date().toISOString(), row.id).run();
-  return c.json({ name });
+  const body = await c.req.json<{ name?: unknown; student?: unknown }>().catch(() => ({}) as Record<string, unknown>);
+  const now = new Date().toISOString();
+  if (body.name !== undefined) {
+    const name = typeof body.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";
+    if (!name || name.length > 80) return c.json({ error: "Enter a name of 1 to 80 characters." }, 400);
+    await c.env.DB.prepare("UPDATE scripts SET student_label = ?, updated_at = ? WHERE id = ?").bind(name, now, row.id).run();
+    row.student_label = name;
+  }
+  if (body.student !== undefined) {
+    if (!row.class_id) return c.json({ error: "Put this project in a class first." }, 400);
+    const roster = await classRoster(c.env.DB, row.class_id);
+    let student: string | null = null;
+    if (body.student !== null && body.student !== "") {
+      student = typeof body.student === "string" ? (roster.find((r) => normaliseName(r) === normaliseName(body.student as string)) ?? null) : null;
+      if (!student) return c.json({ error: "Choose a pupil from the class list." }, 400);
+    }
+    await c.env.DB.prepare("UPDATE scripts SET student = ?, updated_at = ? WHERE id = ?").bind(student, now, row.id).run();
+    row.student = student;
+  }
+  const roster = row.class_id ? await classRoster(c.env.DB, row.class_id) : null;
+  return c.json({ name: row.student_label, ...(roster ? matchName(row.student_label, roster, row.student) : { student: null, match: null, suggestions: [] }) });
 });
 
 /** Script page photo n (1 = first page in reading order). */

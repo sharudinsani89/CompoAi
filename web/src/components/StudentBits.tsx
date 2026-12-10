@@ -43,3 +43,53 @@ export function Chip({ kind }: { kind: ChipKind }) {
     </span>
   );
 }
+
+const AUTO = "__auto__";
+
+/**
+ * Chooses the class-list pupil a script belongs to. Suggestions (likeliest first) come before the full list.
+ * Once the teacher has chosen, "Match automatically" goes back to matching by the name read from the script.
+ */
+export function PupilPicker({
+  roster,
+  suggestions = [],
+  student,
+  manual,
+  onPick,
+  label,
+  className = "",
+}: {
+  roster: string[];
+  suggestions?: string[];
+  student: string | null;
+  manual: boolean;
+  onPick: (student: string | null) => void;
+  label: string;
+  className?: string;
+}) {
+  const rest = roster.filter((n) => !suggestions.includes(n));
+  return (
+    <select
+      aria-label={label}
+      value={student ?? ""}
+      onClick={(e) => e.stopPropagation()}
+      onChange={(e) => onPick(e.target.value === AUTO ? null : e.target.value)}
+      className={`min-h-9 max-w-full rounded-lg bg-white px-2 text-sm font-medium text-brand-800 ring-1 ring-[var(--color-line)] ${className}`}
+    >
+      {!student && <option value="">Match to a pupil…</option>}
+      {suggestions.length > 0 && (
+        <optgroup label="Suggested">
+          {suggestions.map((n) => (
+            <option key={n} value={n}>{n}</option>
+          ))}
+        </optgroup>
+      )}
+      <optgroup label="Class list">
+        {rest.map((n) => (
+          <option key={n} value={n}>{n}</option>
+        ))}
+      </optgroup>
+      {manual && <option value={AUTO}>Match automatically</option>}
+    </select>
+  );
+}
