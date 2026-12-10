@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.12 | Created: 14 October 2026 | Updated: 10 December 2026 (v1.12: shown feelings and reactions count as range like similes; a few similes in simple, unvaried writing stay Band 3; accuracy recalibrated by reader effect. v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.13 | Created: 14 October 2026 | Updated: 10 December 2026 (v1.13: insertions and handwriting do not count for or against Organisation; pronoun errors are surface slips, not awkward arrangement. v1.12: shown feelings and reactions count as range like similes; a few similes in simple, unvaried writing stay Band 3; accuracy recalibrated by reader effect. v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -383,8 +383,17 @@ decide the mark. Three things matter more:
   when they are few and most of the story is still well-constructed sentences, keep Accuracy in **Band 3** and lower it
   within the band. Do not credit Singlish or casual spoken phrases
   ("kind of", "a bit too", "so-so") as range.
+- **Pronoun and other word-level errors are surface slips, not awkward arrangement (teacher's decision, v1.13).** A
+  sentence in standard English word order whose only fault is a wrong or unclear pronoun, article, tense or word form is a
+  surface grammar slip. Do not treat it as Singlish, awkward phrasing or a sentence that must be reread when its meaning is
+  clear on first reading. Examples: "She could have bought it but she chose not to and returned it", "To her, it was a big
+  lesson learnt" and "It was when Lily was walking back home" (pronoun errors only).
 - **Paragraph flow and linking drive Organisation.** Smooth transitions, with each paragraph clearly leading into the
   next: **13–14**. An abrupt jump in time or place, an unsignposted flashback, or paragraphs that do not link: **10–11**.
+- **Insertions and handwriting do not count for or against Organisation (teacher's decision, v1.13).** Words or lines
+  the pupil has added with arrows or above the line, crossings-out, and neat or untidy handwriting are not evidence of
+  organisation. Read the text as the pupil intends it, with insertions in place, and judge only its sequencing,
+  paragraphing and linking.
 
 **Place each sub-mark by the words of its own descriptor (teacher's decision, v1.10).** Decide which band's wording fits
 each aspect, then choose the mark within that band:
