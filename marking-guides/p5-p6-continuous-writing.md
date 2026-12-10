@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.13 | Created: 14 October 2026 | Updated: 10 December 2026 (v1.13: insertions and handwriting do not count for or against Organisation; pronoun errors are surface slips, not awkward arrangement. v1.12: shown feelings and reactions count as range like similes; a few similes in simple, unvaried writing stay Band 3; accuracy recalibrated by reader effect. v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.14 | Created: 14 October 2026 | Updated: 10 December 2026 (v1.14: Range driven mainly by vocabulary and expressions; sentence variety carries less weight. v1.13: insertions and handwriting do not count for or against Organisation; pronoun errors are surface slips, not awkward arrangement. v1.12: shown feelings and reactions count as range like similes; a few similes in simple, unvaried writing stay Band 3; accuracy recalibrated by reader effect. v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -348,6 +348,10 @@ fits that aspect, then take the average. One weak aspect does not pull the other
 2. **Vocabulary and range:** the range and effectiveness of vocabulary, expressions and sentence structures. Credit
    ambitious, vivid word choices and imagery even when a few are slightly misused (an ambitious phrase with one wrong word
    still shows range; the wrong word is an accuracy point).
+   **Weighting (teacher's decision, v1.14):** Range is driven mainly by vocabulary and expressions. Varied sentence
+   structures and openings carry less weight: they can nudge the mark within a band, but do not move Range up or down a
+   band on sentence variety alone, and do not mark Range down because sentence structures are simple when the
+   vocabulary and expressions are effective.
 3. **Organisation:** sequencing, paragraphing and linking of ideas. Judge it on structure and flow, not on grammar slips.
 
 **What separates scripts with similar error counts (teacher's decision, v1.8).** Do not let the number of minor slips
@@ -361,9 +365,9 @@ decide the mark. Three things matter more:
   wide") with the same weight as established similes and idioms. A script whose range comes from such phrases can be
   Band 4.
 - **Judge Range on the whole script, not on its best phrases (teacher's decision, v1.12).** A few similes or idioms set in
-  vocabulary and sentence structures that are otherwise largely simple and unvaried stay in **Band 3 (10–12)**. Look at
-  the ordinary sentences between the highlights: are the words precise and are the sentence openings and structures
-  varied?
+  vocabulary that is otherwise largely simple and plain stay in **Band 3 (10–12)**. Look at the ordinary sentences between
+  the highlights: are the words precise and expressive? (Sentence variety counts for less; see the v1.14 weighting
+  above.)
 - **Sentence control drives Accuracy.** Judge how well the sentences are built and how smoothly they read. Well-controlled
   sentences with surface slips (spelling, tense, missing articles, punctuation) that never make the reader reread: **12**.
   Some tangled, awkward or run-on sentences that must be reread: **10–11**. One stretch of the script (for example the
@@ -426,8 +430,8 @@ each other, so Organisation is Band 4 even though it is not vivid in every parag
 Script C has effective similes and idioms ("as sweaty as a frog's skin", "at wit's end") and some well-controlled
 sentences, but its spelling mistakes combine with Singlish phrasing and awkward sentence arrangement (the two v1.11
 examples above come from it) to make the reader slow down. These sentences do not outweigh the well-controlled ones, so
-Accuracy stays in Band 3, at its lower end (9). Outside the similes, its vocabulary and sentence structures are largely
-simple and unvaried, so Range is Band 3 (11), below Script A. Its organisation is "fairly good", not Band 4: it has a
+Accuracy stays in Band 3, at its lower end (9). Outside the similes, its vocabulary is largely simple and plain, so Range is
+Band 3 (11), below Script A. Its organisation is "fairly good", not Band 4: it has a
 frame and time markers, but the flashback is abrupt.
 
 Ranking: A (13) above B (12) above C (10). Do not rank C above A because C has more similes or more complex sentences.
