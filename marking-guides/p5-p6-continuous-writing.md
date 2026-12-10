@@ -368,8 +368,10 @@ decide the mark. Three things matter more:
   or spoken patterns, not standard written English, are expression errors and count heavily, because the reader must
   slow down to rebuild the sentence. Examples: "the first few questions were kind of easy - not so hard but not so easy
   either" (spoken hedging, not a written sentence) and "he always carry with him 2 belt in case a student is a bit too
-  naughty" (Singlish word order and verb and plural forms). When such sentences recur across the script, Accuracy is
-  **Band 2 (7–8)**, even if other sentences are complex and controlled. Do not credit Singlish or casual spoken phrases
+  naughty" (Singlish word order and verb and plural forms). Weigh how often they recur against the well-controlled
+  sentences: when Singlish or hard-to-follow sentences outweigh the well-controlled ones, Accuracy is **Band 2 (7–8)**;
+  when they are few and most of the story is still well-constructed sentences, keep Accuracy in **Band 3** and lower it
+  within the band. Do not credit Singlish or casual spoken phrases
   ("kind of", "a bit too", "so-so") as range.
 - **Paragraph flow and linking drive Organisation.** Smooth transitions, with each paragraph clearly leading into the
   next: **13–14**. An abrupt jump in time or place, an unsignposted flashback, or paragraphs that do not link: **10–11**.
@@ -401,8 +403,8 @@ aspect by its descriptor:
 Script A's paragraphs flow into each other and its vocabulary is adequate throughout, so Range and Organisation are Band 4
 even though it is not vivid in every paragraph. Scripts B and C share the same Range and Organisation wording, so the same
 marks; accuracy alone separates them. Script C has some well-controlled complex sentences and effective similes, but its accuracy
-varies across the script (Band 2) because of recurring Singlish phrasing and sentence arrangement (the two v1.11 examples
-above come from it) that make the reader slow down and reread. Its organisation is "fairly good", not Band 4: it has a
+varies across the script (Band 2): the teacher judged its Singlish phrasing and sentence arrangement (the two v1.11
+examples above come from it), which make the reader slow down and reread, to outweigh its well-controlled sentences. Its organisation is "fairly good", not Band 4: it has a
 frame and time markers, but the flashback is abrupt.
 
 **Band 5 language with minor slips (teacher's decision, v1.9).** Top-band language need not be error-free:
