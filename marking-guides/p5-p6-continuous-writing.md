@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.9.1 | Created: 14 October 2026 | Updated: 8 December 2026 (v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.10 | Created: 14 October 2026 | Updated: 10 December 2026 (v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -359,13 +359,38 @@ decide the mark. Three things matter more:
 - **Sentence control drives Accuracy.** Judge how well the sentences are built and how smoothly they read. Well-controlled
   sentences with surface slips (spelling, tense, missing articles, punctuation) that never make the reader reread: **12**.
   Some tangled, awkward or run-on sentences that must be reread: **10–11**. A stretch of the script (for example the middle)
-  where sentences break down: **9–10**.
+  where sentences break down, so that accuracy varies across the script: Band 2, **7–8**.
 - **Paragraph flow and linking drive Organisation.** Smooth transitions, with each paragraph clearly leading into the
   next: **13–14**. An abrupt jump in time or place, an unsignposted flashback, or paragraphs that do not link: **10–11**.
 
-Calibration: three P5 "being honest" scripts each had about 25–35 confirmed errors, mostly minor. The one with sustained
-vivid expression and controlled sentences was Language 14; the one with some ambitious words but more awkward sentences was
-12; the one whose middle slipped into awkward sentences and which jumped in time was 11.
+**Place each sub-mark by the words of its own descriptor (teacher's decision, v1.10).** Decide which band's wording fits
+each aspect, then choose the mark within that band:
+
+| Descriptor wording | Accuracy | Range | Organisation | Band |
+|---|---|---|---|---|
+| "accurate … overall" / "wide range" / "very good" | 16–18 | 16–18 | 16–18 | 5 |
+| "mostly accurate" / "adequate range" / "good" sequencing, paragraphing, linking | 13–15 | 13–15 | 13–15 | 4 |
+| "some accuracy" (upper part: "fairly accurate") / "fairly adequate range" / "fairly good" | 9–12 | 9–12 | 9–12 | 3 |
+| "varying accuracy, meaning generally clear" / "mostly simple" / "some attempt" | 5–8 | 5–8 | 5–8 | 2 |
+
+The "Band 5 language" tests below (vivid expression in **every** paragraph, a clean frame) apply only when deciding
+between Band 4 and Band 5. Do not use them to hold a Band 4 Range or Organisation down to Band 3: a script with an
+adequate range used mostly appropriately is Range 13–15 even if some paragraphs are plain. Scripts given the same
+descriptor wording for an aspect get the same sub-mark for it.
+
+Calibration: three P5 "being honest" scripts each had about 25–35 confirmed errors, mostly minor. The teacher placed each
+aspect by its descriptor:
+
+| Script | Accuracy | Range | Organisation | Language |
+|---|---|---|---|---|
+| A: good sequencing, paragraphing and linking; adequate vocabulary; some accuracy | 11 (Band 3) | 14 (Band 4) | 14 (Band 4) | **13** |
+| B: fairly good sequencing, paragraphing and linking; fairly adequate vocabulary; fairly accurate | 12 (Band 3, upper) | 12 (Band 3) | 12 (Band 3) | **12** |
+| C: fairly good sequencing, paragraphing and linking; fairly adequate vocabulary; varying accuracy | 7 (Band 2) | 12 (Band 3) | 12 (Band 3) | **10** |
+
+Script A's paragraphs flow into each other and its vocabulary is adequate throughout, so Range and Organisation are Band 4
+even though it is not vivid in every paragraph. Scripts B and C share the same Range and Organisation wording, so the same
+marks; accuracy alone separates them. Script C's middle slips into awkward sentences that must be reread, so its accuracy
+varies across the script (Band 2).
 
 **Band 5 language with minor slips (teacher's decision, v1.9).** Top-band language need not be error-free:
 
