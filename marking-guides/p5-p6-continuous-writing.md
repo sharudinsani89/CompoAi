@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.11.1 | Created: 14 October 2026 | Updated: 10 December 2026 (v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.12 | Created: 14 October 2026 | Updated: 10 December 2026 (v1.12: shown feelings and reactions count as range like similes; a few similes in simple, unvaried writing stay Band 3; accuracy recalibrated by reader effect. v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -356,6 +356,14 @@ decide the mark. Three things matter more:
 - **Vivid expression lifts Range.** Sustained, original, effective expression across the script (several strong images,
   idioms or precise verbs, not one or two) puts Range at **15–16**, even when there are many minor slips. One or two good
   phrases in otherwise plain writing is **12–13**.
+- **Expressive phrases count as much as similes and idioms (teacher's decision, v1.12).** Credit phrases that show
+  feelings and reactions through the face and body ("her eyes lit up in mischief", "her eyebrows raised, mouth opened
+  wide") with the same weight as established similes and idioms. A script whose range comes from such phrases can be
+  Band 4.
+- **Judge Range on the whole script, not on its best phrases (teacher's decision, v1.12).** A few similes or idioms set in
+  vocabulary and sentence structures that are otherwise largely simple and unvaried stay in **Band 3 (10–12)**. Look at
+  the ordinary sentences between the highlights: are the words precise and are the sentence openings and structures
+  varied?
 - **Sentence control drives Accuracy.** Judge how well the sentences are built and how smoothly they read. Well-controlled
   sentences with surface slips (spelling, tense, missing articles, punctuation) that never make the reader reread: **12**.
   Some tangled, awkward or run-on sentences that must be reread: **10–11**. One stretch of the script (for example the
@@ -390,25 +398,30 @@ each aspect, then choose the mark within that band:
 
 The "Band 5 language" tests below (vivid expression in **every** paragraph, a clean frame) apply only when deciding
 between Band 4 and Band 5. Do not use them to hold a Band 4 Range or Organisation down to Band 3: a script with an
-adequate range used mostly appropriately is Range 13–15 even if some paragraphs are plain. Scripts given the same
-descriptor wording for an aspect get the same sub-mark for it.
+adequate range used mostly appropriately is Range 13–15 even if some paragraphs are plain.
 
 Calibration: three P5 "being honest" scripts each had about 25–35 confirmed errors, mostly minor. The teacher placed each
 aspect by its descriptor:
 
 | Script | Accuracy | Range | Organisation | Language |
 |---|---|---|---|---|
-| A: good sequencing, paragraphing and linking; adequate vocabulary; some accuracy | 11 (Band 3) | 14 (Band 4) | 14 (Band 4) | **13** |
+| A: good sequencing, paragraphing and linking; adequate vocabulary; mostly accurate | 13 (Band 4) | 13 (Band 4) | 14 (Band 4) | **13** |
 | B: fairly good sequencing, paragraphing and linking; fairly adequate vocabulary; fairly accurate | 12 (Band 3, upper) | 12 (Band 3) | 12 (Band 3) | **12** |
-| C: fairly good sequencing, paragraphing and linking; fairly adequate vocabulary; varying accuracy | 7 (Band 2) | 12 (Band 3) | 12 (Band 3) | **10** |
+| C: fairly good sequencing, paragraphing and linking; largely simple vocabulary with a few similes; some accuracy, often slowing the reader | 9 (Band 3, lower) | 11 (Band 3) | 11 (Band 3) | **10** |
 
-Scripts A and B both have many slips, a few awkward or Singlish-flavoured sentences and one muddled stretch, but most of
-their sentences are well constructed, so Accuracy stays in Band 3 (11 and 12). Script A's paragraphs flow into each other and its vocabulary is adequate throughout, so Range and Organisation are Band 4
-even though it is not vivid in every paragraph. Scripts B and C share the same Range and Organisation wording, so the same
-marks; accuracy alone separates them. Script C has some well-controlled complex sentences and effective similes, but its accuracy
-varies across the script (Band 2): the teacher judged its Singlish phrasing and sentence arrangement (the two v1.11
-examples above come from it), which make the reader slow down and reread, to outweigh its well-controlled sentences. Its organisation is "fairly good", not Band 4: it has a
+Script A has many spelling and grammar slips, but none makes the reader pause, reread or slow down, and it has no Singlish
+or awkward sentence arrangement, so Accuracy is Band 4. It has few established similes or idioms, but its expressive
+phrases ("her eyes lit up in mischief", "eyebrows raised, mouth opened wide") earn Band 4 Range. Its paragraphs flow into
+each other, so Organisation is Band 4 even though it is not vivid in every paragraph.
+
+Script C has effective similes and idioms ("as sweaty as a frog's skin", "at wit's end") and some well-controlled
+sentences, but its spelling mistakes combine with Singlish phrasing and awkward sentence arrangement (the two v1.11
+examples above come from it) to make the reader slow down. These sentences do not outweigh the well-controlled ones, so
+Accuracy stays in Band 3, at its lower end (9). Outside the similes, its vocabulary and sentence structures are largely
+simple and unvaried, so Range is Band 3 (11), below Script A. Its organisation is "fairly good", not Band 4: it has a
 frame and time markers, but the flashback is abrupt.
+
+Ranking: A (13) above B (12) above C (10). Do not rank C above A because C has more similes or more complex sentences.
 
 **Band 5 language with minor slips (teacher's decision, v1.9).** Top-band language need not be error-free:
 
