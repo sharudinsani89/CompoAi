@@ -74,6 +74,31 @@ describe("submission flow", () => {
     expect(res.status).toBe(400);
   });
 
+  it("reuses the project's question paper when a later upload has none", async () => {
+    const first = (await open("alice", { newProjectTitle: "Reuse", guideId: P34 })).data.submission;
+    await upload("alice", first.id, "question", 1);
+    await upload("alice", first.id, "question", 2, "image/png");
+    await upload("alice", first.id, "page", 1);
+    expect((await call("alice", "POST", `/submissions/${first.id}/submit`, { questionPages: 2, scriptPages: 1 })).status).toBe(200);
+
+    const proj = (await (await call("alice", "GET", `/projects/${first.projectId}`)).json()) as { project: { questionPaper: unknown } };
+    expect(proj.project.questionPaper).toEqual({ submissionId: first.id, pages: 2 });
+
+    const second = (await open("alice", { projectId: first.projectId })).data.submission;
+    await upload("alice", second.id, "page", 1);
+    expect((await call("alice", "POST", `/submissions/${second.id}/submit`, { questionPages: 0, scriptPages: 1 })).status).toBe(200);
+
+    // The copy survives deleting the first upload.
+    expect((await call("alice", "DELETE", `/submissions/${first.id}`)).status).toBe(200);
+    const q2 = await call("alice", "GET", `/submissions/${second.id}/files/question/2`);
+    expect(q2.status).toBe(200);
+    expect(q2.headers.get("content-type")).toBe("image/png");
+    const detail = (await (await call("alice", "GET", `/projects/${first.projectId}`)).json()) as {
+      submissions: { id: string; questionPages: number }[];
+    };
+    expect(detail.submissions).toEqual([expect.objectContaining({ id: second.id, questionPages: 2 })]);
+  });
+
   it("replacing a slot with a different file type leaves only the new file", async () => {
     const { data } = await open("alice", { newProjectTitle: "Replace", guideId: P34 });
     await upload("alice", data.submission.id, "page", 1, "image/png");

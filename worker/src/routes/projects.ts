@@ -17,6 +17,8 @@ export type ProjectSummary = {
   /** The class the project is tagged to; null means "Others". */
   classId: string | null;
   className: string | null;
+  /** The question paper new scripts are marked against unless the teacher uploads another: the latest one uploaded. */
+  questionPaper: { submissionId: string; pages: number } | null;
 };
 
 type Row = {
@@ -28,6 +30,8 @@ type Row = {
   composition_count: number;
   class_id: string | null;
   class_name: string | null;
+  qp_submission: string | null;
+  qp_pages: number | null;
 };
 const toSummary = (r: Row, user: string): ProjectSummary => ({
   id: r.id,
@@ -39,12 +43,20 @@ const toSummary = (r: Row, user: string): ProjectSummary => ({
   role: r.owner === user ? "owner" : "member",
   classId: r.class_id,
   className: r.class_name,
+  questionPaper: r.qp_submission ? { submissionId: r.qp_submission, pages: Number(r.qp_pages) } : null,
 });
+
+/** SQL: the id of project p's latest submitted upload that has a question paper. */
+export const LATEST_QUESTION_PAPER = `SELECT q.id FROM submissions q
+   WHERE q.project_id = p.id AND q.status != 'uploading' AND q.question_paper_keys != '[]'
+   ORDER BY q.submitted_at DESC, q.created_at DESC LIMIT 1`;
 
 const SELECT_SUMMARY = `
   SELECT p.id, p.owner, p.title, p.guide_id, p.created_at, p.class_id, cl.name AS class_name,
-         (SELECT COUNT(*) FROM scripts s WHERE s.project_id = p.id) AS composition_count
-  FROM projects p LEFT JOIN classes cl ON cl.id = p.class_id`;
+         (SELECT COUNT(*) FROM scripts s WHERE s.project_id = p.id) AS composition_count,
+         qp.id AS qp_submission, json_array_length(qp.question_paper_keys) AS qp_pages
+  FROM projects p LEFT JOIN classes cl ON cl.id = p.class_id
+  LEFT JOIN submissions qp ON qp.id = (${LATEST_QUESTION_PAPER})`;
 
 export { CAN_ACCESS };
 
@@ -103,6 +115,7 @@ export async function createProject(
     role: "owner",
     classId: cls?.id ?? null,
     className: cls?.name ?? null,
+    questionPaper: null,
   };
   await db
     .prepare("INSERT INTO projects (id, owner, title, title_key, guide_id, class_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")

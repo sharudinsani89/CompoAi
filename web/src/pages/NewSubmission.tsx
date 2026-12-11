@@ -1,7 +1,7 @@
 import { Camera, FileImage } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { api, ApiError, OTHERS, type ClassSummary, type FileKind, type Guide, type Project } from "../api";
+import { api, ApiError, fileUrl, OTHERS, type ClassSummary, type FileKind, type Guide, type Project } from "../api";
 import { CameraCapture, cameraSupported } from "../components/CameraCapture";
 import { BackLink } from "../components/Layout";
 import { compressImage } from "../lib/compress-image";
@@ -146,9 +146,14 @@ export function NewSubmission() {
   const lockedGuide = mode === "existing" ? selectedProject?.guideId ?? null : null;
   const effectiveGuide = lockedGuide ?? guideId;
   const [useTeacherMarks, setUseTeacherMarks] = useState(false);
+  // Adding scripts to a project reuses its question paper unless the teacher chooses to upload another.
+  const [newQuestion, setNewQuestion] = useState(false);
+  const savedQuestion = mode === "existing" ? (selectedProject?.questionPaper ?? null) : null;
+  const reuseQuestion = savedQuestion !== null && !newQuestion;
+  const questionPages = reuseQuestion ? [] : question.pages;
   const busy = phase.step !== "idle";
-  const preparing = [...question.pages, ...scripts.pages].some((p) => !p.blob && !p.error);
-  const broken = [...question.pages, ...scripts.pages].some((p) => p.error);
+  const preparing = [...questionPages, ...scripts.pages].some((p) => !p.blob && !p.error);
+  const broken = [...questionPages, ...scripts.pages].some((p) => p.error);
 
   function problem(): string | null {
     if (!classId) return "Choose a class.";
@@ -156,7 +161,7 @@ export function NewSubmission() {
     if (mode === "existing" && !selectedProject) return "Choose a project.";
     if (mode === "new" && !title.trim()) return "Enter a title for the new project.";
     if (!effectiveGuide) return "Choose a marking guide.";
-    if (question.pages.length === 0) return "Add the question paper.";
+    if (!reuseQuestion && question.pages.length === 0) return "Add the question paper.";
     if (scripts.pages.length === 0) return "Add the pupils' scripts.";
     if (scripts.pages.length > MAX_PAGES || question.pages.length > MAX_PAGES) return `Up to ${MAX_PAGES} pages per upload.`;
     if (broken) return "Remove the photos marked with a problem.";
@@ -182,7 +187,7 @@ export function NewSubmission() {
       }
       const sub = submissionRef.current;
       const jobs: { kind: FileKind; index: number; page: Page }[] = [
-        ...question.pages.map((page, i) => ({ kind: "question" as const, index: i + 1, page })),
+        ...questionPages.map((page, i) => ({ kind: "question" as const, index: i + 1, page })),
         ...scripts.pages.map((page, i) => ({ kind: "page" as const, index: i + 1, page })),
       ];
       const slot = (j: (typeof jobs)[number]) => `${j.kind}/${j.index}/${j.page.id}`;
@@ -208,7 +213,8 @@ export function NewSubmission() {
       await Promise.all(Array.from({ length: UPLOAD_CONCURRENCY }, worker));
 
       setPhase({ step: "submitting" });
-      await api.submit(sub.id, question.pages.length, scripts.pages.length);
+      // 0 question pages: the server copies the project's latest question paper.
+      await api.submit(sub.id, questionPages.length, scripts.pages.length);
       navigate(`/projects/${sub.projectId}`, { replace: true });
     } catch (e) {
       setPhase({ step: "idle" });
@@ -341,8 +347,49 @@ export function NewSubmission() {
         </label>
       </Section>
 
-      <Section n={4} title="Question paper" hint="Every page of the question, including the pictures.">
-        <PagePicker label="question paper" pages={question} disabled={busy} />
+      <Section
+        n={4}
+        title="Question paper"
+        hint={reuseQuestion ? "These scripts are marked against this project's question paper." : "Every page of the question, including the pictures."}
+      >
+        {reuseQuestion && savedQuestion ? (
+          <div className="card p-4">
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {Array.from({ length: savedQuestion.pages }, (_, i) => (
+                <a
+                  key={i}
+                  href={fileUrl(savedQuestion.submissionId, "question", i + 1)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="relative shrink-0 rounded-md"
+                >
+                  <img
+                    src={fileUrl(savedQuestion.submissionId, "question", i + 1)}
+                    alt={`Question paper page ${i + 1}`}
+                    loading="lazy"
+                    className="h-24 w-[72px] rounded-md object-cover ring-1 ring-slate-200"
+                  />
+                  <span className="absolute left-1 top-1 rounded bg-black/70 px-1 text-[10px] font-semibold text-white">Q{i + 1}</span>
+                </a>
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-slate-600">
+              Using the question paper already in this project ({savedQuestion.pages} {savedQuestion.pages === 1 ? "page" : "pages"}).
+            </p>
+            <button type="button" disabled={busy} onClick={() => setNewQuestion(true)} className="btn btn-secondary btn-sm mt-3">
+              Upload a different question paper
+            </button>
+          </div>
+        ) : (
+          <>
+            <PagePicker label="question paper" pages={question} disabled={busy} />
+            {savedQuestion && (
+              <button type="button" disabled={busy} onClick={() => setNewQuestion(false)} className="mt-3 text-sm font-medium text-brand-800">
+                Use this project's question paper instead
+              </button>
+            )}
+          </>
+        )}
       </Section>
 
       <Section
