@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.16 | Created: 14 October 2026 | Updated: 11 December 2026 (v1.16: awkward sentences judged in proportion to the whole script; a repeated error counts once; sentence variety in Range, with Band 5 for wide vocabulary and well-varied sentences; Band 5 Organisation for clear flow and paragraphing. v1.15: Range starts at Band 4 for good expressions and pulls down to Band 3 for simple, unvaried sentences; awkward sentences weigh more than word errors in Accuracy. v1.14: Range driven mainly by vocabulary and expressions; sentence variety carries less weight. v1.13: insertions and handwriting do not count for or against Organisation; pronoun errors are surface slips, not awkward arrangement. v1.12: shown feelings and reactions count as range like similes; a few similes in simple, unvaried writing stay Band 3; accuracy recalibrated by reader effect. v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.17 | Created: 14 October 2026 | Updated: 11 December 2026 (v1.17: Accuracy band set by the share of sentences that must be reread, with counts stated; spoken patterns defined; slight sentence variety does not count. v1.16: awkward sentences judged in proportion to the whole script; a repeated error counts once; sentence variety in Range, with Band 5 for wide vocabulary and well-varied sentences; Band 5 Organisation for clear flow and paragraphing. v1.15: Range starts at Band 4 for good expressions and pulls down to Band 3 for simple, unvaried sentences; awkward sentences weigh more than word errors in Accuracy. v1.14: Range driven mainly by vocabulary and expressions; sentence variety carries less weight. v1.13: insertions and handwriting do not count for or against Organisation; pronoun errors are surface slips, not awkward arrangement. v1.12: shown feelings and reactions count as range like similes; a few similes in simple, unvaried writing stay Band 3; accuracy recalibrated by reader effect. v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -359,6 +359,9 @@ fits that aspect, then take the average. One weak aspect does not pull the other
    structures (complex sentences, participle phrases, subordinate clauses) and different openings (an "-ing" phrase, an
    "Although…" clause, an adverb, dialogue). Vivid expression in every paragraph (the "Range 17" test below) is needed
    for 17–18, not for 16.
+   **What counts as variety (teacher's decision, v1.17):** sound effects ("Ring! Ring! Ring!") and stock connectives
+   ("Just then", "And then", "Suddenly") are too slight to count as sentence variety. Count real differences in length,
+   structure and opening across the script. Script A below has enough variety to keep its Range in Band 4.
 3. **Organisation:** sequencing, paragraphing and linking of ideas. Judge it on structure and flow, not on grammar slips.
 
 **What separates scripts with similar error counts (teacher's decision, v1.8).** Do not let the number of minor slips
@@ -397,9 +400,8 @@ decide the mark. Three things matter more:
   must be reread because the sentence itself is awkward (its arrangement, Singlish phrasing, or a structure that does
   not work in written English) than one with a single wrong word. One such awkward sentence counts for more than several
   word-level slips. A script whose errors are mainly word-level slips can still reach Accuracy **12–13**, even with many
-  of them. A script with several awkward or Singlish sentences that must be reread goes to the lower part of Band 3
-  (**9–10**), even if its spelling and grammar are otherwise sound; when they outweigh the well-controlled sentences,
-  Band 2 (as above).
+  of them. How far awkward or Singlish sentences lower Accuracy depends on their share of the script (see the v1.17
+  ratio below); when they outweigh the well-controlled sentences, Band 2 (as above).
 - **Judge awkward sentences in proportion to the whole script (teacher's decision, v1.16).** "Several" above means
   several relative to the length of the script. A handful of awkward sentences in a long script (for example three in
   more than 50 sentences) does not put Accuracy in Band 3. With no other serious accuracy issues, they lower it to
@@ -408,6 +410,34 @@ decide the mark. Three things matter more:
   for "I" throughout, the same word misspelt each time, the same verb form repeated) counts as one error when judging
   Accuracy, and is judged less harshly than the same number of different spelling or grammar errors. Still list every
   occurrence in the corrections so the pupil can fix them all.
+- **Count before choosing the Accuracy band (teacher's decision, v1.17).** In the Accuracy reason, state:
+  1. the total number of sentences in the story (count each sentence the pupil ends with a full stop, question mark or
+     exclamation mark, and count a run-on as one sentence);
+  2. the number of unique errors, with a repeated error counted once (see above);
+  3. the number of sentences that must be reread, quoting each one with the reason (awkward arrangement, Singlish or
+     spoken pattern, missing subject, run-on, confused speaker or reference).
+
+  Then let the share of rereading sentences set the band:
+
+  | Sentences that must be reread | Accuracy |
+  |---|---|
+  | Under 15% of all sentences | **Band 4 (13–15)**; Band 5 is still possible when there are very few and no other serious issues (v1.16) |
+  | 15–20% | **Upper Band 3 (11–12)** |
+  | Over 20% | **Lower Band 3 (9–10)** |
+  | More than the well-controlled sentences | **Band 2 (7–8)** |
+
+  Within the band, many different word-level errors place the mark lower and few place it higher.
+- **What is and is not a rereading sentence (teacher's decision, v1.17).**
+  - A sentence whose meaning is clear on first reading is **never** a rereading sentence, whatever word-level slips it
+    has (wrong tense, pronoun, article, word form, spelling). For example, "It seems like she lost something and is
+    finding for it" (tense and one wrong word) and "She wished she would just disappear in a snap of a finger" (clear:
+    she wished she could vanish) are not rereading sentences.
+  - Spoken patterns count as rereading sentences: sentences that start with "And" or "And then" ("And he wrote it
+    down."), spoken fillers and fragments ("It was like that for the next few questions, too.", "Not even open a
+    textbook."), spoken hedging ("kind of easy - not so hard, but not so easy either") and Singlish arrangement ("he
+    always carry with him 2 belt").
+  - Check line breaks before calling a sentence jumbled: a sentence that continues onto the next line, or two clear
+    sentences on neighbouring lines, are not jumbled.
 - **Pronoun and other word-level errors are surface slips, not awkward arrangement (teacher's decision, v1.13).** A
   sentence in standard English word order whose only fault is a wrong or unclear pronoun, article, tense or word form is a
   surface grammar slip. Do not treat it as Singlish, awkward phrasing or a sentence that must be reread when its meaning is
