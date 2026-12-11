@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronRight, ChevronsUpDown, MessageSquareText, Plus, RotateCw, Trash2, Users, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, ChevronsUpDown, MessageSquareText, Pencil, Plus, RotateCw, Trash2, Users, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, fileUrl, OTHERS, type ClassSummary, type Guide, type Project, type Script, type Submission } from "../api";
@@ -119,6 +119,18 @@ export function ProjectDetail() {
   const failedUploads = data?.submissions.filter((s) => s.status === "failed") ?? [];
   const reload = () => api.project(id).then(setData, (e: Error) => setError(e.message));
   const act = (p: Promise<unknown>) => p.then(reload, (e: Error) => setError(e.message));
+  const rename = async () => {
+    if (!data) return;
+    const title = window.prompt("Project name", data.project.title)?.trim();
+    if (!title || title === data.project.title) return;
+    try {
+      const project = await api.updateProject(id, { title });
+      setData((d) => (d ? { ...d, project } : d));
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
   const moveToClass = (classId: string) =>
     api.updateProject(id, { classId: classId === OTHERS ? null : classId }).then(
       (project) => setData((d) => (d ? { ...d, project } : d)),
@@ -132,7 +144,14 @@ export function ProjectDetail() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 max-w-full">
           <BackLink to={`/classes/${data?.project.classId ?? OTHERS}`}>{data ? (data.project.className ?? "Others") : "Class"}</BackLink>
-          <h1 className="title-large mt-1 break-words">{data?.project.title ?? "Results"}</h1>
+          <div className="mt-1 flex items-center gap-1">
+            <h1 className="title-large min-w-0 break-words">{data?.project.title ?? "Results"}</h1>
+            {isOwner && (
+              <button type="button" onClick={rename} className="btn btn-ghost min-h-10 shrink-0 rounded-lg px-2.5" aria-label="Rename this project" title="Rename">
+                <Pencil className="h-4 w-4" aria-hidden />
+              </button>
+            )}
+          </div>
           {data && (
             <p className="mt-1 text-sm text-slate-600">
               {guide?.name ?? "No guide chosen yet"} · {data.project.compositionCount} {data.project.compositionCount === 1 ? "pupil" : "pupils"}

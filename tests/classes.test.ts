@@ -51,6 +51,16 @@ describe("classes API", () => {
     expect(others.projects.map((p) => p.title)).toEqual(["Old project"]);
   });
 
+  it("renames a project, refusing blanks, clashes and non-owners", async () => {
+    const p = await newProject("alice", "Compo 1");
+    await newProject("alice", "Compo 2");
+    const renamed = await json<{ project: Proj }>(await call("alice", `/projects/${p.id}`, "PATCH", { title: "  SA2   practice " }));
+    expect(renamed.project.title).toBe("SA2 practice");
+    expect((await call("alice", `/projects/${p.id}`, "PATCH", { title: " " })).status).toBe(400);
+    expect((await call("alice", `/projects/${p.id}`, "PATCH", { title: "compo 2" })).status).toBe(409);
+    expect((await call("bob", `/projects/${p.id}`, "PATCH", { title: "Mine" })).status).toBe(404);
+  });
+
   it("moves a project between classes and back to Others", async () => {
     const a = await newClass("alice", "A");
     const b = await newClass("alice", "B");
