@@ -16,6 +16,7 @@ export function fakeR2() {
       return {
         body: new Blob([o.body as BlobPart]).stream(),
         httpMetadata: { contentType: o.contentType },
+        arrayBuffer: async () => o.body.slice().buffer,
         text: async () => new TextDecoder().decode(o.body),
         json: async () => JSON.parse(new TextDecoder().decode(o.body)),
       };

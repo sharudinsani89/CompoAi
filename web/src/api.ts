@@ -17,6 +17,8 @@ export type Project = {
   /** The class it's tagged to; null shows it under "Others". */
   classId: string | null;
   className: string | null;
+  /** The latest question paper uploaded to this project; later uploads reuse it unless the teacher adds another. */
+  questionPaper: { submissionId: string; pages: number } | null;
 };
 export type ClassSummary = {
   id: string;

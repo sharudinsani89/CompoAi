@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { getGuide } from "../marking/guides";
 import { MAX_SPLIT_PAGES, reportPrefix } from "../marking/pipeline";
 import type { AppEnv } from "../types";
-import { CAN_ACCESS, createProject, getAccessibleProject } from "./projects";
+import { CAN_ACCESS, createProject, getAccessibleProject, LATEST_QUESTION_PAPER } from "./projects";
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_PAGES = 200;
@@ -109,14 +109,40 @@ submissions.put("/:id/files/:kind/:index", async (c) => {
   return c.json({ key });
 });
 
-/** Step 3: confirm every page arrived, then hand the submission over for marking. */
+/**
+ * Copies the project's latest question paper into this upload, so later uploads to a project needn't repeat it.
+ * Copied (not shared) so deleting the earlier upload doesn't break this one.
+ */
+async function reuseQuestionPaper(env: AppEnv["Bindings"], sub: Submission): Promise<string[] | null> {
+  const src = await env.DB.prepare(
+    `SELECT question_paper_keys FROM submissions WHERE id = (${LATEST_QUESTION_PAPER.replaceAll("p.id", "?")})`,
+  )
+    .bind(sub.project_id)
+    .first<{ question_paper_keys: string }>();
+  const from = src ? (JSON.parse(src.question_paper_keys) as string[]) : [];
+  if (!from.length) return null;
+  const keys: string[] = [];
+  for (const [i, key] of from.entries()) {
+    const obj = await env.FILES.get(key);
+    if (!obj) return null;
+    const to = `${keyPrefix(sub.id, "question")}${pad(i + 1)}.${key.split(".").pop()}`;
+    await env.FILES.put(to, await obj.arrayBuffer(), { httpMetadata: obj.httpMetadata, customMetadata: { owner: sub.owner, submission: sub.id } });
+    keys.push(to);
+  }
+  return keys;
+}
+
+/**
+ * Step 3: confirm every page arrived, then hand the submission over for marking.
+ * questionPages 0 reuses the project's latest question paper.
+ */
 submissions.post("/:id/submit", async (c) => {
   const sub = await getOwnedSubmission(c.env.DB, c.var.username, c.req.param("id"));
   if (!sub) return c.json({ error: "Upload not found" }, 404);
   if (sub.status !== "uploading") return c.json({ error: "This upload has already been submitted." }, 409);
   const body = await c.req.json<{ questionPages?: unknown; scriptPages?: unknown }>().catch(() => ({}) as Record<string, unknown>);
   const expected = { question: Number(body.questionPages), page: Number(body.scriptPages) };
-  if (!Number.isInteger(expected.question) || expected.question < 1) return c.json({ error: "Add the question paper." }, 400);
+  if (!Number.isInteger(expected.question) || expected.question < 0) return c.json({ error: "Add the question paper." }, 400);
   if (!Number.isInteger(expected.page) || expected.page < 1) return c.json({ error: "Add the pupils' scripts." }, 400);
   if (expected.page > MAX_SPLIT_PAGES) {
     return c.json({ error: `Up to ${MAX_SPLIT_PAGES} script pages per upload. Split the class into two uploads.` }, 400);
@@ -134,6 +160,12 @@ submissions.post("/:id/submit", async (c) => {
       if (!key) return c.json({ error: `A ${kind === "question" ? "question paper" : "script"} page (${i}) did not upload. Please submit again.` }, 400);
       keys[kind].push(key);
     }
+  }
+
+  if (expected.question === 0) {
+    const reused = await reuseQuestionPaper(c.env, sub);
+    if (!reused) return c.json({ error: "This project has no question paper yet. Add the question paper." }, 400);
+    keys.question = reused;
   }
 
   const now = new Date().toISOString();
