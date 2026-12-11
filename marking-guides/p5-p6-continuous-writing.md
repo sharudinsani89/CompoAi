@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.15 | Created: 14 October 2026 | Updated: 10 December 2026 (v1.15: Range starts at Band 4 for good expressions and pulls down to Band 3 for simple, unvaried sentences; awkward sentences weigh more than word errors in Accuracy. v1.14: Range driven mainly by vocabulary and expressions; sentence variety carries less weight. v1.13: insertions and handwriting do not count for or against Organisation; pronoun errors are surface slips, not awkward arrangement. v1.12: shown feelings and reactions count as range like similes; a few similes in simple, unvaried writing stay Band 3; accuracy recalibrated by reader effect. v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.16 | Created: 14 October 2026 | Updated: 11 December 2026 (v1.16: awkward sentences judged in proportion to the whole script; a repeated error counts once; sentence variety in Range, with Band 5 for wide vocabulary and well-varied sentences; Band 5 Organisation for clear flow and paragraphing. v1.15: Range starts at Band 4 for good expressions and pulls down to Band 3 for simple, unvaried sentences; awkward sentences weigh more than word errors in Accuracy. v1.14: Range driven mainly by vocabulary and expressions; sentence variety carries less weight. v1.13: insertions and handwriting do not count for or against Organisation; pronoun errors are surface slips, not awkward arrangement. v1.12: shown feelings and reactions count as range like similes; a few similes in simple, unvaried writing stay Band 3; accuracy recalibrated by reader effect. v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -353,6 +353,12 @@ fits that aspect, then take the average. One weak aspect does not pull the other
    sentences: if they are largely simple and lack variation in structure (the same patterns and openings again and
    again), pull Range down to **Band 3 (10–12)**. If the sentences are varied, keep it in Band 4. Without such
    expressions or vocabulary, Range starts in Band 3.
+   **Band 5 Range (teacher's decision, v1.16):** sentence-structure variety belongs in this sub-mark. Many good
+   expressions and a wide range of vocabulary, together with good variation in sentences, put Range in **Band 5
+   (16–18)**. Good variation means a mix of sentence lengths (short sentences for effect beside longer ones), different
+   structures (complex sentences, participle phrases, subordinate clauses) and different openings (an "-ing" phrase, an
+   "Although…" clause, an adverb, dialogue). Vivid expression in every paragraph (the "Range 17" test below) is needed
+   for 17–18, not for 16.
 3. **Organisation:** sequencing, paragraphing and linking of ideas. Judge it on structure and flow, not on grammar slips.
 
 **What separates scripts with similar error counts (teacher's decision, v1.8).** Do not let the number of minor slips
@@ -394,6 +400,14 @@ decide the mark. Three things matter more:
   of them. A script with several awkward or Singlish sentences that must be reread goes to the lower part of Band 3
   (**9–10**), even if its spelling and grammar are otherwise sound; when they outweigh the well-controlled sentences,
   Band 2 (as above).
+- **Judge awkward sentences in proportion to the whole script (teacher's decision, v1.16).** "Several" above means
+  several relative to the length of the script. A handful of awkward sentences in a long script (for example three in
+  more than 50 sentences) does not put Accuracy in Band 3. With no other serious accuracy issues, they lower it to
+  Band 4 at most, and the script may still be Band 5 (see "Band 5 language with minor slips" below).
+- **A repeated error counts once (teacher's decision, v1.16).** The same error made again and again (a lower-case "i"
+  for "I" throughout, the same word misspelt each time, the same verb form repeated) counts as one error when judging
+  Accuracy, and is judged less harshly than the same number of different spelling or grammar errors. Still list every
+  occurrence in the corrections so the pupil can fix them all.
 - **Pronoun and other word-level errors are surface slips, not awkward arrangement (teacher's decision, v1.13).** A
   sentence in standard English word order whose only fault is a wrong or unclear pronoun, article, tense or word form is a
   surface grammar slip. Do not treat it as Singlish, awkward phrasing or a sentence that must be reread when its meaning is
@@ -401,6 +415,10 @@ decide the mark. Three things matter more:
   lesson learnt" and "It was when Lily was walking back home" (pronoun errors only).
 - **Paragraph flow and linking drive Organisation.** Smooth transitions, with each paragraph clearly leading into the
   next: **13–14**. An abrupt jump in time or place, an unsignposted flashback, or paragraphs that do not link: **10–11**.
+- **Band 5 Organisation (teacher's decision, v1.16).** A story that flows clearly, with a clear sequence and appropriate
+  paragraphing throughout, is **Band 5 (16)**. Some time jumps or small gaps pull it down to the low end of Band 5 or the
+  high end of Band 4 (**15–16**); they do not drop it further when the rest flows. Reserve 10–11 for scripts where jumps
+  or unlinked paragraphs are frequent enough to disturb the flow.
 - **Insertions and handwriting do not count for or against Organisation (teacher's decision, v1.13).** Words or lines
   the pupil has added with arrows or above the line, crossings-out, and neat or untidy handwriting are not evidence of
   organisation. Read the text as the pupil intends it, with insertions in place, and judge only its sequencing,
@@ -442,6 +460,16 @@ variation in structure, so Range is pulled down to Band 3 (11), below Script A. 
 frame and time markers, but the flashback is abrupt.
 
 Ranking: A (13) above B (12) above C (10). Do not rank C above A because C has more similes or more complex sentences.
+
+Calibration (v1.16): a P5/P6 exam-hall dilemma story of more than 50 sentences had about 35 corrections, nearly all
+minor (a lower-case "i" repeated through the script, capital letters after speech, some spelling and tense slips) and
+three awkward sentences ("the fear of failing, retaining and made fun of clouded my judgment", a fragment beginning
+"Although I could not turn back time", "Fear gripping me as my hopes … slipping away"). It has many good expressions
+("as free as a bird", "pull out all the stops", "make or break", "desperately willing the answer to magically appear")
+and well-varied sentences, and its story flows clearly with appropriate paragraphing, apart from a jump from the opening
+dialogue to the exam. The teacher's Language mark is **15–16**: Accuracy Band 4 to low Band 5 (14–15, as the repeated
+"i" counts once and three awkward sentences are few for the length), Range Band 5 (16–17), Organisation low Band 5 or
+high Band 4 (15–16). Do not mark such a script at Accuracy 10.
 
 **Band 5 language with minor slips (teacher's decision, v1.9).** Top-band language need not be error-free:
 
