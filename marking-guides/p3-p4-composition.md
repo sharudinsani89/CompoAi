@@ -1,6 +1,6 @@
 # p3-p4 composition marking scheme
 
-Version: 1.8 | Created: 29 November 2026 | Updated: 8 December 2026 (v1.8: what a 9–10 story looks like; time-bridging summaries and earned lessons are not thin parts; top-range language sub-marks. v1.6–1.7: development judged across every part of the story; teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
+Version: 1.9 | Created: 29 November 2026 | Updated: 13 December 2026 (v1.9: P5/P6 v1.10–v1.17.1 language rules adapted for P3/P4: each sub-mark placed by its own descriptor; Accuracy band set by the share of sentences that must be reread, with counts stated, and surface slips move the mark only within it; Singlish and spoken patterns lower Accuracy, but "and then" sentences stay one punctuation pattern; awkward sentences weigh more than word errors, in proportion to the script; a repeated error counts once; pronoun errors are surface slips; shown feelings count as range; Range starts at 7–8 for good expressions, pulled to 5–6 only for same-pattern sentences; Range 9 and Organisation 9 no longer need every paragraph vivid or a frame (those give 10); insertions and handwriting neutral for Organisation. v1.8: what a 9–10 story looks like; time-bridging summaries and earned lessons are not thin parts; top-range language sub-marks. v1.6–1.7: development judged across every part of the story; teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
 
 ## 1. Purpose and status
 
@@ -115,7 +115,7 @@ This is qualitative guidance, not a mechanical calculation.
 
 Top-range language need not be flawless: the mark scheme itself says "hardly any errors". A composition may merit 9-10 when its overall accuracy, well-chosen vocabulary, sentence control and organisation strongly fit that range despite one or two minor slips. Do not award 9-10 solely because the script contains a few impressive words; equally, do not deny it solely because a few minor errors can be annotated.
 
-The key boundary between 5-6 and 3-4 is whether the errors slow down reading. If a reader can follow the story comfortably despite frequent but simple errors, that points to 5-6. If the reader must regularly pause or reread to work out the meaning, that points to 3-4.
+The key boundary between 5-6 and 3-4 is whether the errors slow down reading. If a reader can follow the story comfortably despite frequent but simple errors, that points to 5-6. If the reader must regularly pause or reread to work out the meaning, that points to 3-4. For the Accuracy sub-mark, the share of sentences that must be reread sets the range (see "Count before choosing the Accuracy range" in Section 7, v1.9).
 
 ## 5. Read the evidence accurately
 
@@ -293,7 +293,7 @@ Specific safeguards:
 - Accept standard spelling variants unless the task specifies a convention.
 - Recognise natural Singapore usage where it suits the register. Do not mark an expression wrong simply because another regional variety prefers different wording.
 - Do not label awkwardness as grammatical error unless the grammatical problem is real.
-- Run-on sentences joined with "and then" are common at this level. Mark them as an organisation or punctuation pattern, not as many separate errors.
+- Run-on sentences joined with "and then", and sentences that start with "And" or "And then", are common at this level. Mark them as one punctuation pattern, not as many separate errors, and do not count them as sentences that must be reread (teacher's decision, v1.9).
 - Prefer the smallest correction that preserves meaning. Keep an optional stylistic rewrite separate from the necessary correction.
 
 ### Repeated spelling rule
@@ -326,21 +326,115 @@ Good vocabulary cannot automatically rescue persistently confusing writing. Mino
 Give three sub-marks on the full 10-mark scale. Judge each **on its own evidence**, placing it in the range whose descriptor
 fits that aspect, then take the average. One weak aspect does not pull the others down or cap the whole mark.
 
-1. **Accuracy:** grammar, spelling and punctuation. This is the only sub-mark that errors lower.
-2. **Vocabulary and range:** vocabulary and sentence variety. Credit ambitious word choices even when a few are slightly
-   misused (the wrong word is an accuracy point).
+1. **Accuracy:** grammar, expression, spelling and punctuation. This is the only sub-mark that errors lower.
+2. **Vocabulary and range:** the range of vocabulary and expressions, and sentence variety. Credit ambitious word choices
+   even when a few are slightly misused (the wrong word is an accuracy point).
 3. **Organisation:** sequencing, paragraphing and linking, judged on structure and flow, not on grammar slips.
 
-**Top-range language with minor slips (teacher's decision, v1.8, as for P5/P6).** Language in the 9–10 range need not be
-error-free. Do not let the number of minor slips decide the mark; judge the rate against the length of the script:
+**Place each sub-mark by the words of its own descriptor (teacher's decision, v1.9, as for P5/P6 v1.10).** Decide which
+range's wording fits each aspect, then choose the mark within that range:
 
-- **Accuracy 8** when the pupil writes longer, joined sentences (with "when", "as", "because", "-ing" phrases) that are
-  mostly controlled, and the errors are mainly minor surface slips (a wrong past tense such as "catched", a missing comma,
-  a misspelt longer word) that never make the reader reread.
-- **Vocabulary and range 9** when good word choices appear in **every** paragraph (similes, idioms, sound words, precise
-  verbs such as "scrambled", "dashed", "wailed"), not just in one scene.
-- **Organisation 9** when the story starts and ends in the same place, or looks back on a memory, and handles it clearly,
-  with time words between scenes ("The next morning", "As soon as", "This time").
+| Range | Accuracy | Vocabulary and range | Organisation |
+|---|---|---|---|
+| 9–10 | "hardly any errors" | "good and appropriate" vocabulary | "very good" sequencing, paragraphing and linking |
+| 7–8 | "largely accurate", "a few errors" | "adequate and mostly appropriate" | "good" |
+| 5–6 | "some errors … communication is not affected" | "mundane words", some not appropriate | "fairly good" |
+| 3–4 | "numerous errors that slow down reading" | "limited" | "poor" |
+| 1–2 | "communication is affected" | "very limited" | "very poor" |
+
+The top-range tests below apply only when deciding between 7–8 and 9–10. Do not use them to hold a 7–8 Range or
+Organisation down to 5–6: a script with adequate, mostly appropriate vocabulary is Range 7–8 even if some paragraphs are
+plain.
+
+#### Accuracy
+
+- **Weigh each error by its effect on the reader (v1.9).** Slips that do not make the reader slow down or reread (a wrong
+  tense, a missing article, a misspelt word that is still obvious) weigh less. Language that makes the reader slow down or
+  reread weighs more, even when every word is spelt correctly.
+- **Awkward sentences weigh more than word errors (v1.9).** A sentence that must be reread because the sentence itself is
+  awkward (its arrangement, Singlish phrasing, or a structure that does not work in written English) counts for more than
+  several word-level slips. A script whose errors are mainly word-level slips can still reach Accuracy **7**, even with
+  many of them.
+- **Singlish and spoken patterns lower Accuracy (v1.9).** Sentences built on Singlish or spoken patterns, not standard
+  written English, are expression errors and must be reread. Illustrative examples (not from a calibration script): "I
+  very scared", "My mother scold me already", "The test was quite easy lah, not so hard". Do not credit Singlish or casual
+  spoken phrases ("kind of", "a bit too", "so-so") as range. Sentences that start with "And" or "And then" are **not**
+  spoken patterns at P3/P4 (see Pass B).
+- **What is and is not a rereading sentence (v1.9).**
+  - A sentence whose meaning is clear on first reading is **never** a rereading sentence, whatever word-level slips it
+    has (wrong tense, pronoun, article, word form, spelling).
+  - **Pronoun and other word-level errors are surface slips.** A sentence in standard word order whose only fault is a
+    wrong or unclear pronoun, article, tense or word form is not awkward phrasing.
+  - Rereading sentences are those with awkward arrangement, Singlish or spoken patterns (fillers, fragments, hedging),
+    a missing subject that hides who acts, or a confused speaker or reference.
+  - Check line breaks before calling a sentence jumbled: a sentence that continues onto the next line, or two clear
+    sentences on neighbouring lines, are not jumbled.
+- **A repeated error counts once (v1.9).** The same error made again and again (a lower-case "i" for "I", the same word
+  misspelt each time, the same verb form repeated) counts as one error when judging Accuracy, and weighs less than the
+  same number of different errors. Still list every occurrence in the corrections.
+- **Judge awkward sentences in proportion to the whole script (v1.9).** P3/P4 scripts are usually about 20–35 sentences.
+  Two awkward sentences in about 30, with no other serious issues, lower Accuracy to 7–8 at most; the script may still
+  reach 9.
+- **Count before choosing the Accuracy range (v1.9).** In the Accuracy reason, state:
+  1. the total number of sentences in the story (count each sentence the pupil ends with a full stop, question mark or
+     exclamation mark, and count a run-on as one sentence);
+  2. the number of unique errors, with a repeated error counted once;
+  3. the number of sentences that must be reread, quoting each one with the reason.
+
+  Then let the share of rereading sentences set the range (teacher's decision):
+
+  | Sentences that must be reread | Accuracy |
+  |---|---|
+  | Under 15% of all sentences | **7–8**; 9 is still possible when there are very few and no other serious issues |
+  | 15–20% | **5–6** |
+  | Over 20% | **4** |
+  | More than the well-controlled sentences | **3** (1–2 only when communication is affected throughout) |
+
+  **One weak stretch (v1.9).** When one part of the script (for example one paragraph or one page) breaks down while the
+  rest is mostly well constructed, judge the share across the whole script; do not drop the whole script to 3–4 because
+  of that stretch alone.
+- **The share sets the range; surface slips do not override it (v1.9).** Choose the range from the table first.
+  Word-level surface slips (spelling, tense, punctuation, pronouns) then move the mark only within that range: many
+  different slips give the lower mark, few give the higher. Never drop a script into a lower range because of the
+  number of surface slips.
+
+#### Vocabulary and range
+
+- **Starting point (v1.9).** When the pupil uses good expressions, similes, idioms, sound words or precise everyday
+  vocabulary that is varied for a P3/P4 pupil, start Range at **7–8**. Pull it down to **5–6** only when nearly every
+  sentence follows the same simple pattern and opening ("I went… Then I… Then I…"). Accurate simple and compound
+  sentences with some "when", "because" or "as" clauses and varied openings are adequate variety at P3/P4 and do not pull
+  Range down (teacher's decision). Without such expressions or vocabulary, Range starts at 5–6.
+- **Shown feelings count as range (v1.9).** Phrases that show feelings and reactions through the face and body ("my legs
+  turned to jelly", "tears rolled down my cheeks", "her eyes lit up") count as much as similes and idioms. A script
+  whose range comes from such phrases can be 7–8.
+- **Judge Range on the whole script (v1.9).** Look at the ordinary sentences between the highlights. A few similes set in
+  same-pattern sentences stay at **5–6**.
+- **What counts as variety (v1.9).** Sound effects ("Ring! Ring!") and stock connectives ("Just then", "Suddenly", "And
+  then") are too slight to count as sentence variety. Count real differences in length, structure and opening.
+- **Range 9–10 (teacher's decision, v1.9; replaces the v1.8 every-paragraph test for 9).** A wide range of good
+  vocabulary and expressions with well-varied sentences (short sentences for effect beside longer ones, "when"/"as"/
+  "because" clauses, "-ing" openings, dialogue) is **9**. Good word choices in **every** paragraph (similes, idioms,
+  sound words, precise verbs such as "scrambled", "dashed", "wailed"), not just in one scene, give **10**.
+
+#### Organisation
+
+- **Paragraph flow and linking drive Organisation.** Smooth transitions, with each paragraph leading into the next:
+  **7–8**. An abrupt jump in time or place, or paragraphs that do not link: **5–6**. Reserve 5–6 for jumps frequent
+  enough to disturb the flow.
+- **Organisation 9–10 (teacher's decision, v1.9; replaces the v1.8 frame test for 9).** A story that flows clearly, with
+  a clear sequence and appropriate paragraphing throughout, is **9**. Some time jumps or small gaps put it at **8–9**;
+  they do not drop it further when the rest flows. **10** when, in addition, the story starts and ends in the same
+  place, or looks back on a memory, and handles it clearly, with time words between scenes ("The next morning", "As soon
+  as", "This time").
+- **Insertions and handwriting do not count for or against Organisation (v1.9).** Words or lines added with arrows or
+  above the line, crossings-out, and neat or untidy handwriting are not evidence of organisation. Read the text as the
+  pupil intends it, with insertions in place.
+
+**Top-range language with minor slips (teacher's decision, v1.8, as for P5/P6).** Language in the 9–10 range need not be
+error-free. **Accuracy 8** when the pupil writes longer, joined sentences (with "when", "as", "because", "-ing" phrases)
+that are mostly controlled, and the errors are mainly minor surface slips (a wrong past tense such as "catched", a
+missing comma, a misspelt longer word) that never make the reader reread.
 
 **Language & Organisation = the average of the three, rounded (halves round up).** Example: accuracy in 5–6 (6) with
 vocabulary and organisation in 7–8 (8 each) gives 7.3, so 7. Do not limit the whole mark to 5–6 just because one sub-mark
