@@ -1,6 +1,6 @@
 # p5-p6 cw marking scheme
 
-Version: 1.17.1 | Created: 14 October 2026 | Updated: 12 December 2026 (v1.17.1: the rereading share sets the Accuracy band; surface slips move the mark only within it. v1.17: Accuracy band set by the share of sentences that must be reread, with counts stated; spoken patterns defined; slight sentence variety does not count. v1.16: awkward sentences judged in proportion to the whole script; a repeated error counts once; sentence variety in Range, with Band 5 for wide vocabulary and well-varied sentences; Band 5 Organisation for clear flow and paragraphing. v1.15: Range starts at Band 4 for good expressions and pulls down to Band 3 for simple, unvaried sentences; awkward sentences weigh more than word errors in Accuracy. v1.14: Range driven mainly by vocabulary and expressions; sentence variety carries less weight. v1.13: insertions and handwriting do not count for or against Organisation; pronoun errors are surface slips, not awkward arrangement. v1.12: shown feelings and reactions count as range like similes; a few similes in simple, unvaried writing stay Band 3; accuracy recalibrated by reader effect. v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
+Version: 1.17.2 | Created: 14 October 2026 | Updated: 14 December 2026 (v1.17.2: averages with a half round down. v1.17.1: the rereading share sets the Accuracy band; surface slips move the mark only within it. v1.17: Accuracy band set by the share of sentences that must be reread, with counts stated; spoken patterns defined; slight sentence variety does not count. v1.16: awkward sentences judged in proportion to the whole script; a repeated error counts once; sentence variety in Range, with Band 5 for wide vocabulary and well-varied sentences; Band 5 Organisation for clear flow and paragraphing. v1.15: Range starts at Band 4 for good expressions and pulls down to Band 3 for simple, unvaried sentences; awkward sentences weigh more than word errors in Accuracy. v1.14: Range driven mainly by vocabulary and expressions; sentence variety carries less weight. v1.13: insertions and handwriting do not count for or against Organisation; pronoun errors are surface slips, not awkward arrangement. v1.12: shown feelings and reactions count as range like similes; a few similes in simple, unvaried writing stay Band 3; accuracy recalibrated by reader effect. v1.11.1: one weak stretch keeps Accuracy in Band 3. v1.11: Singlish phrasing and sentence arrangement lower Accuracy; errors weighted by whether the reader must slow down or reread. v1.10: each Language sub-mark placed by its own band descriptor; mid-band P5 calibration 13/12/10. v1.9.1: calibration arithmetic corrected. v1.9: what a Band 5 story looks like; time-bridging summaries and earned lessons are not thin parts; Band 5 language sub-marks. v1.8: a shown dilemma counts as development; how the teacher separates Language marks. v1.7: development judged across every part of the story, as in P3/P4; teacher's marking method: sub-marks averaged for Content and Language)
 
 ## 1. Purpose and status
 
@@ -241,8 +241,9 @@ Give two sub-marks on the full 18-mark scale, each with its own band from the ta
 
    An unexplained jump in time or place between paragraphs also lowers it.
 
-**Content = the average of the two, rounded (halves round up).** Examples: relevance 15 and development and interest 13 give
-14; relevance 14 and 13 give 13.5, so 14; relevance 14 and a mostly-told 11 give 12.5, so 13; relevance 13 and a mostly-told
+**Content = the average of the two, rounded (halves round down; teacher's decision, v1.17.2).** Examples: relevance 15 and
+development and interest 13 give 14; relevance 14 and 13 give 13.5, so 13; relevance 14 and a mostly-told 11 give 12.5,
+so 12; relevance 13 and a mostly-told
 story with a barely-there theme moment (9) give 11.
 
 Report each told or thin part as a content gap, and report an unexplained jump in time or place as a content gap with a
@@ -520,7 +521,8 @@ sustained imagery ("the rain sang its own melodious song", "rooted to the ground
 flying colours", "etched in my mind forever") and a clean frame. The teacher marked Language 16 (accuracy 14, range 17,
 organisation 17).
 
-**Language & Organisation = the average of the three, rounded (halves round up).** Example: accuracy in Band 3 (11) with
+**Language & Organisation = the average of the three, rounded to the nearest whole mark (halves round down, v1.17.2; an
+average of three marks never ends in a half).** Example: accuracy in Band 3 (11) with
 vocabulary and organisation in Band 4 (14 each) gives 13. Do not limit the whole mark to 9–12 just because one sub-mark
 falls there.
 
