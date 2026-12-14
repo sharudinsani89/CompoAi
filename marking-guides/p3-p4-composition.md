@@ -1,6 +1,6 @@
 # p3-p4 composition marking scheme
 
-Version: 1.9 | Created: 29 November 2026 | Updated: 13 December 2026 (v1.9: P5/P6 v1.10–v1.17.1 language rules adapted for P3/P4: each sub-mark placed by its own descriptor; Accuracy band set by the share of sentences that must be reread, with counts stated, and surface slips move the mark only within it; Singlish and spoken patterns lower Accuracy, but "and then" sentences stay one punctuation pattern; awkward sentences weigh more than word errors, in proportion to the script; a repeated error counts once; pronoun errors are surface slips; shown feelings count as range; Range starts at 7–8 for good expressions, pulled to 5–6 only for same-pattern sentences; Range 9 and Organisation 9 no longer need every paragraph vivid or a frame (those give 10); insertions and handwriting neutral for Organisation. v1.8: what a 9–10 story looks like; time-bridging summaries and earned lessons are not thin parts; top-range language sub-marks. v1.6–1.7: development judged across every part of the story; teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
+Version: 1.9.1 | Created: 29 November 2026 | Updated: 14 December 2026 (v1.9.1: P5/P6 Content rules added: shown dilemma counts as a developed climax (development 7), told dilemma with a bare choice is thin (development 5); an echoing closing speech is not padding; drifting material lowers relevance; content-gap advice at the key moment and for time jumps; no dilemma or problem-and-solution route required; exaggeration not penalised; passing picture mentions. v1.9: P5/P6 v1.10–v1.17.1 language rules adapted for P3/P4: each sub-mark placed by its own descriptor; Accuracy band set by the share of sentences that must be reread, with counts stated, and surface slips move the mark only within it; Singlish and spoken patterns lower Accuracy, but "and then" sentences stay one punctuation pattern; awkward sentences weigh more than word errors, in proportion to the script; a repeated error counts once; pronoun errors are surface slips; shown feelings count as range; Range starts at 7–8 for good expressions, pulled to 5–6 only for same-pattern sentences; Range 9 and Organisation 9 no longer need every paragraph vivid or a frame (those give 10); insertions and handwriting neutral for Organisation. v1.8: what a 9–10 story looks like; time-bridging summaries and earned lessons are not thin parts; top-range language sub-marks. v1.6–1.7: development judged across every part of the story; teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
 
 ## 1. Purpose and status
 
@@ -84,7 +84,7 @@ For example, **trembled** shows fear more precisely than **was scared**, if that
 
 Mark the story the pupil wrote. A suggested improvement is not automatically a requirement that has been missed.
 
-Unless the question or supplied mark scheme requires them, do not insist on a particular opening, direct dialogue, a dramatic climax, an explicit moral, a specific consequence or a novel plot. This does not excuse thin parts: whatever route the pupil chooses, each part of the story still needs descriptive details (see "How the teacher marks Content" in Section 6).
+Unless the question or supplied mark scheme requires them, do not insist on a particular opening, direct dialogue, a dramatic climax, an internal dilemma, an explicit moral, a specific consequence, a novel plot or a problem-and-solution route. This does not excuse thin parts: whatever route the pupil chooses, each part of the story still needs descriptive details (see "How the teacher marks Content" in Section 6).
 
 ## 4. Default scoring framework: 20 marks
 
@@ -156,12 +156,13 @@ Construct a short task-specific assessment map before selecting Content:
 Apply these rules:
 
 - Use the actual question. If it asks the pupil to write a story based on a series of pictures, check that the story follows the series and that each picture's event is identifiable. If it asks for one or more pictures, one meaningful picture connection is enough.
+- Distinguish a meaningful picture link from a passing mention; explain any concern without inventing a numerical cap (v1.9.1).
 - Accept reasonable interpretations of the topic and pictures. Do not require the examiner's imagined plot.
 - A picture can be developed imaginatively without copying every visual detail, provided the required connection remains identifiable.
 - Where helping words are given, using them is not automatically required unless the question says so. Do not penalise their absence on its own.
 - Judge interest through relevant development and engagement, not plot novelty alone.
 - Keep the standard appropriate to P3/P4. Do not demand adult reasoning or a complex plot. However, a clear beginning, middle and end is not development on its own: each part needs relevant descriptive details and feelings (see "How the teacher marks Content" below).
-- Do not automatically penalise familiar storylines, simple endings or age-appropriate imaginative reactions.
+- Do not automatically penalise exaggeration, familiar storylines, simple endings or age-appropriate imaginative reactions.
 - Distinguish a minor unexplained detail from a contradiction that genuinely disrupts the story.
 - If a minimum word count is supplied, check it where feasible. If a penalty is not supplied, describe any shortfall and its effect on development without inventing an automatic deduction or cap.
 - Do not reward length for its own sake or penalise length alone without an explicit requirement. Consider focus and development instead.
@@ -172,7 +173,7 @@ This replaces the single holistic Content judgement and the "no separately score
 Give two sub-marks on the full 10-mark scale, each with its own range from the table, then take their average:
 
 1. **Relevance.** Does the whole story revolve around the topic? A story whose set-up and build-up lead to the main event is
-   relevant; do not mark the build-up down here. A story built around the topic is typically 7–8; fully focused, 9–10.
+   relevant; do not mark the build-up down here. A story built around the topic is typically 7–8; fully focused, 9–10. Drifting or only partly related material lowers it (v1.9.1).
 2. **Development and interest (v1.7: the whole story).** Judge how well **every part** of the composition is developed,
    not only the key moment.
 
@@ -200,6 +201,8 @@ Give two sub-marks on the full 10-mark scale, each with its own range from the t
    | Every part developed with descriptive details; showing, not just telling, throughout; parts roughly equal | 9–10 |
    | **Top-range story (v1.8):** the key moment, what happens after it and the ending each have their own developed scene (not a line or two after the key moment), and the story has a deliberate shape: it starts and ends in the same place, looks back on a memory, or repeats an earlier moment with a different result | **9** (10 when every part is as vivid as the key moment) |
    | Most parts developed with descriptive details; one part, often the climax or the ending, is thinner | 7–8 (7 when the thinner part is the climax) |
+   | **Developed build-up and shown dilemma (v1.9.1, as for P5/P6):** the build-up has descriptive details AND the dilemma is shown (the character's thoughts and feelings as they decide what to do, e.g. body reactions, a rush of questions, remembering a rule or a parent's words); the choice itself, the resolution and the ending are brief | **7** (lower end of 7–8). This is **not** "mostly told" |
+   | **Told dilemma, thin choice, otherwise sufficient (v1.9.1):** the parts are sufficiently developed, but the dilemma is only listed (options stated, without shown feelings) and the choice is a line with no thoughts or feelings | **5**, so that Content is about **6** |
    | **Mostly told:** at most one or two parts (often the build-up) have some details or feelings; the rest report events | **5–6** (6 when two parts are developed) |
    | **Mostly told AND the key moment is barely there** (a single sentence, with no reason and no feelings) | **4** (one step lower) |
    | Hardly any descriptive detail in any part | 3–4 |
@@ -211,6 +214,13 @@ Give two sub-marks on the full 10-mark scale, each with its own range from the t
    - **A stated lesson at the end** does not make the ending thin when the story has already shown that lesson in action
      (for example, the next time, the character remembers and the reader sees it). A lesson stated *instead of* shown is
      still thin.
+   - **A closing speech that echoes an earlier speech** is part of the story's shape, not padding (v1.9.1).
+
+   **Shown dilemma or told dilemma (teacher's decision, v1.9.1, as for P5/P6).** In a story about a choice (for example
+   being honest or doing the right thing), the dilemma is part of the climax. When the character's struggle is shown, the
+   climax counts as developed even if the decision is then stated briefly. When the dilemma is only a list of options and
+   the decision is a bare statement, the climax is thin. Many P3/P4 topics have no choice; this applies only when one is
+   central to the story.
 
    **The key moment still matters most.** In a story that is otherwise developed, use these caps:
    - If the key moment is **thin** (brief, told rather than shown, or rushed, but with some reasons or
@@ -230,7 +240,8 @@ Give two sub-marks on the full 10-mark scale, each with its own range from the t
 
 Report each told or thin part of the story as a content gap, and report any unexplained jump in time or place. The feasible
 revision names the paragraph and the descriptive details to add there (what the character sees, hears, does, thinks or
-feels). A minor unexplained detail is not penalised.
+feels). For an unexplained jump, suggest a bridging sentence. At the key moment, the revision names the character's
+thoughts at that moment, their reasons, and how they felt afterwards (v1.9.1). A minor unexplained detail is not penalised.
 
 ### Reporting content gaps
 
