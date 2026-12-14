@@ -1,6 +1,6 @@
 # p3-p4 composition marking scheme
 
-Version: 1.9.1 | Created: 29 November 2026 | Updated: 14 December 2026 (v1.9.1: P5/P6 Content rules added: shown dilemma counts as a developed climax (development 7), told dilemma with a bare choice is thin (development 5); an echoing closing speech is not padding; drifting material lowers relevance; content-gap advice at the key moment and for time jumps; no dilemma or problem-and-solution route required; exaggeration not penalised; passing picture mentions. v1.9: P5/P6 v1.10–v1.17.1 language rules adapted for P3/P4: each sub-mark placed by its own descriptor; Accuracy band set by the share of sentences that must be reread, with counts stated, and surface slips move the mark only within it; Singlish and spoken patterns lower Accuracy, but "and then" sentences stay one punctuation pattern; awkward sentences weigh more than word errors, in proportion to the script; a repeated error counts once; pronoun errors are surface slips; shown feelings count as range; Range starts at 7–8 for good expressions, pulled to 5–6 only for same-pattern sentences; Range 9 and Organisation 9 no longer need every paragraph vivid or a frame (those give 10); insertions and handwriting neutral for Organisation. v1.8: what a 9–10 story looks like; time-bridging summaries and earned lessons are not thin parts; top-range language sub-marks. v1.6–1.7: development judged across every part of the story; teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
+Version: 1.9.2 | Created: 29 November 2026 | Updated: 14 December 2026 (v1.9.2: first P3/P4 language calibration (four scripts): over 20% rereading is always 4; an error in almost every sentence gives Accuracy 4; errors in most sentences give the lower mark in 5–6; a few good expressions in plain writing give Range 5–6; an abrupt ending, rushed beginning or awkward linking keeps Organisation at 5–6. v1.9.1: P5/P6 Content rules added: shown dilemma counts as a developed climax (development 7), told dilemma with a bare choice is thin (development 5); an echoing closing speech is not padding; drifting material lowers relevance; content-gap advice at the key moment and for time jumps; no dilemma or problem-and-solution route required; exaggeration not penalised; passing picture mentions. v1.9: P5/P6 v1.10–v1.17.1 language rules adapted for P3/P4: each sub-mark placed by its own descriptor; Accuracy band set by the share of sentences that must be reread, with counts stated, and surface slips move the mark only within it; Singlish and spoken patterns lower Accuracy, but "and then" sentences stay one punctuation pattern; awkward sentences weigh more than word errors, in proportion to the script; a repeated error counts once; pronoun errors are surface slips; shown feelings count as range; Range starts at 7–8 for good expressions, pulled to 5–6 only for same-pattern sentences; Range 9 and Organisation 9 no longer need every paragraph vivid or a frame (those give 10); insertions and handwriting neutral for Organisation. v1.8: what a 9–10 story looks like; time-bridging summaries and earned lessons are not thin parts; top-range language sub-marks. v1.6–1.7: development judged across every part of the story; teacher's marking method: sub-marks averaged for Content and Language) | Adapted from: p5-p6 cw marking scheme v1.0
 
 ## 1. Purpose and status
 
@@ -398,21 +398,26 @@ plain.
   |---|---|
   | Under 15% of all sentences | **7–8**; 9 is still possible when there are very few and no other serious issues |
   | 15–20% | **5–6** |
-  | Over 20% | **4** |
+  | Over 20% | **4**, always: word-level errors never lift it to 5 (v1.9.2) |
   | More than the well-controlled sentences | **3** (1–2 only when communication is affected throughout) |
 
   **One weak stretch (v1.9).** When one part of the script (for example one paragraph or one page) breaks down while the
   rest is mostly well constructed, judge the share across the whole script; do not drop the whole script to 3–4 because
   of that stretch alone.
-- **The share sets the range; surface slips do not override it (v1.9).** Choose the range from the table first.
-  Word-level surface slips (spelling, tense, punctuation, pronouns) then move the mark only within that range: many
-  different slips give the lower mark, few give the higher. Never drop a script into a lower range because of the
-  number of surface slips.
+- **The share sets the range; surface slips move the mark within it (v1.9).** Choose the range from the table first.
+  Word-level surface slips (spelling, tense, punctuation, pronouns) then move the mark within that range: errors in most
+  sentences give the lower mark (5 in 5–6, 7 in 7–8); few give the higher (v1.9.2).
+- **Error density at P3/P4 (teacher's decision, v1.9.2; the one exception to the rule above).** When there is an error in
+  almost every sentence (confirmed errors, repeated errors counted once, about as many as the sentences or more),
+  Accuracy is **4** even when under 20% of sentences must be reread. This is the P3/P4 descriptor "numerous errors in
+  grammar, spelling and punctuation that slow down reading". State the error count beside the sentence count.
 
 #### Vocabulary and range
 
-- **Starting point (v1.9).** When the pupil uses good expressions, similes, idioms, sound words or precise everyday
-  vocabulary that is varied for a P3/P4 pupil, start Range at **7–8**. Pull it down to **5–6** only when nearly every
+- **Starting point (v1.9, v1.9.2).** When the pupil uses good expressions, similes, idioms, sound words or precise
+  everyday vocabulary **across the script**, varied for a P3/P4 pupil, start Range at **7–8**. A few good expressions in
+  otherwise plain, everyday vocabulary are **5–6**: **6** when there are several (three or more), **5** when there are
+  one or two (teacher's calibration, v1.9.2). Pull it down to **5–6** only when nearly every
   sentence follows the same simple pattern and opening ("I went… Then I… Then I…"). Accurate simple and compound
   sentences with some "when", "because" or "as" clauses and varied openings are adequate variety at P3/P4 and do not pull
   Range down (teacher's decision). Without such expressions or vocabulary, Range starts at 5–6.
@@ -430,9 +435,12 @@ plain.
 
 #### Organisation
 
-- **Paragraph flow and linking drive Organisation.** Smooth transitions, with each paragraph leading into the next:
-  **7–8**. An abrupt jump in time or place, or paragraphs that do not link: **5–6**. Reserve 5–6 for jumps frequent
-  enough to disturb the flow.
+- **Paragraph flow and linking drive Organisation.** Smooth transitions, with each paragraph leading into the next, and
+  a complete beginning and ending: **7–8**. An abrupt jump in time or place, or paragraphs that do not link: **5–6**.
+- **A clear order of events is not enough for 7 (teacher's calibration, v1.9.2).** A clear sequence whose resolution or
+  ending is abrupt is **6**. A clear sequence with a rushed beginning, an abrupt or cut-off ending, only one or two
+  paragraphs for the whole story, or awkward links ("Meanwhile", "At the same time" used where they do not fit) is
+  **5**.
 - **Organisation 9–10 (teacher's decision, v1.9; replaces the v1.8 frame test for 9).** A story that flows clearly, with
   a clear sequence and appropriate paragraphing throughout, is **9**. Some time jumps or small gaps put it at **8–9**;
   they do not drop it further when the rest flows. **10** when, in addition, the story starts and ends in the same
@@ -446,6 +454,19 @@ plain.
 error-free. **Accuracy 8** when the pupil writes longer, joined sentences (with "when", "as", "because", "-ing" phrases)
 that are mostly controlled, and the errors are mainly minor surface slips (a wrong past tense such as "catched", a
 missing comma, a misspelt longer word) that never make the reader reread.
+
+**Calibration: the teacher's P3/P4 language marks (v1.9.2).** Four scripts, two P4 "Being Forgetful" and two P3 "A
+cycling accident":
+
+| Script | Accuracy | Range | Organisation | Language |
+|---|---|---|---|---|
+| P4 A: about 17 sentences, 3 reread (about 18%), 14 different slips (capitals, spelling, run-ons); a simile ("like a thousand drums") and a few precise verbs in plain writing; clear order but abrupt resolution | 5 | 6 | 6 | **6** |
+| P4 B: about 12 sentences, many confused run-ons (over 20% reread); mostly plain vocabulary; sequence followable but run-ons blur the links | 4 | 5 | 5 | **5** |
+| P3 A: about 13 sentences, over 20% reread; two good expressions ("the sound of cracking bones", "her heart raced as fast as a cheetah") in plain writing; two paragraphs, rushed beginning, abrupt ending | 4 | 5 | 5 | **5** |
+| P3 B: about 18 sentences, about 3 reread (17%) but 17 errors (an error in almost every sentence); several good expressions ("the fog rolled in", "came sprinting", "flung him up", sound words); clear order but awkward links and a cut-off ending | 4 | 6 | 5 | **5** |
+
+Before v1.9.2 the AI placed P4 A, P3 A and P3 B each one mark higher on every sub-mark, and matched P4 B. The four Language marks are 6 / 5 / 5 /
+5: do not let a few good expressions lift Range to 7, or a clear order of events lift Organisation to 7.
 
 **Language & Organisation = the average of the three, rounded (halves round up).** Example: accuracy in 5–6 (6) with
 vocabulary and organisation in 7–8 (8 each) gives 7.3, so 7. Do not limit the whole mark to 5–6 just because one sub-mark
